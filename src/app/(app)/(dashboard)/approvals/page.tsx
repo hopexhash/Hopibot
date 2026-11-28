@@ -1,5 +1,6 @@
 import { and, desc, eq, inArray, isNull, ne } from "drizzle-orm";
 import Link from "next/link";
+import { designName } from "@/sites/designs";
 import { ShieldCheck } from "lucide-react";
 import { PageHeader, Section } from "@/components/app/page";
 import { StatusBadge } from "@/components/app/status";
@@ -45,13 +46,18 @@ export default async function ApprovalsPage() {
       .where(and(eq(schema.businesses.organizationId, orgId), eq(schema.businesses.qualification, "review"), eq(schema.businesses.isMock, false), isNull(schema.businesses.erasedAt)))
       .limit(50),
     db()
-      .select({ id: schema.websiteProjects.id, name: schema.businesses.name, template: schema.websiteProjects.templateKey })
+      .select({ id: schema.websiteProjects.id, businessId: schema.websiteProjects.businessId, name: schema.businesses.name, template: schema.websiteProjects.templateKey })
       .from(schema.websiteProjects)
       .innerJoin(schema.businesses, eq(schema.businesses.id, schema.websiteProjects.businessId))
       .where(and(eq(schema.websiteProjects.organizationId, orgId), eq(schema.websiteProjects.approvalStatus, "pending"), eq(schema.websiteProjects.status, "ready"), isNull(schema.websiteProjects.deletedAt), eq(schema.businesses.isMock, false)))
       .orderBy(desc(schema.websiteProjects.updatedAt))
       .limit(50),
   ]);
+
+  // One row per company: a lead to check that already has a design shows both in a single row.
+  const designOf = new Map(newDesigns.map((d) => [d.businessId, d]));
+  const reviewIds = new Set(reviewLeads.map((l) => l.id));
+  const designsOnly = newDesigns.filter((d) => !reviewIds.has(d.businessId));
 
   // Load exactly what each request would do, from the records it points at.
   const ids = (type: string) => pending.filter((p) => p.subjectType === type).map((p) => p.subjectId);
@@ -152,20 +158,26 @@ export default async function ApprovalsPage() {
         <Section className="mt-10" title="Waiting for your review">
           <p className="mb-3 text-[13px] text-muted">Nothing here is sent or published. These are leads and designs the agents want you to look at.</p>
           <Card className="divide-y divide-border">
-            {reviewLeads.map((l) => (
-              <Link key={l.id} href={`/businesses/${l.id}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-surface-2">
-                <span className="min-w-0">
-                  <span className="block truncate text-[13.5px] font-medium">{l.name}</span>
-                  <span className="block truncate text-[12px] text-subtle">Lead to check{l.city ? ` · ${l.city}` : ""}{l.quality != null ? ` · website scored ${l.quality}/100` : ""}: is a redesign worth pitching?</span>
-                </span>
-                <span className="shrink-0 text-[12.5px] font-medium text-accent">Review →</span>
-              </Link>
-            ))}
-            {newDesigns.map((d) => (
+            {reviewLeads.map((l) => {
+              const design = designOf.get(l.id);
+              return (
+                <Link key={l.id} href={`/businesses/${l.id}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-surface-2">
+                  <span className="min-w-0">
+                    <span className="block truncate text-[13.5px] font-medium">{l.name}</span>
+                    <span className="block text-[12px] leading-snug text-subtle">
+                      Lead to check{l.city ? ` · ${l.city}` : ""}{l.quality != null ? ` · current website scored ${l.quality}/100` : ""}
+                      {design ? ` · new design ready (${designName(design.template)})` : ""}
+                    </span>
+                  </span>
+                  <span className="shrink-0 text-[12.5px] font-medium text-accent">Review →</span>
+                </Link>
+              );
+            })}
+            {designsOnly.map((d) => (
               <Link key={d.id} href={`/websites/${d.id}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-surface-2">
                 <span className="min-w-0">
                   <span className="block truncate text-[13.5px] font-medium">{d.name}</span>
-                  <span className="block truncate text-[12px] text-subtle">New design ready to look at · {d.template}</span>
+                  <span className="block truncate text-[12px] text-subtle">New design ready to look at · {designName(d.template)}</span>
                 </span>
                 <span className="shrink-0 text-[12.5px] font-medium text-accent">Open →</span>
               </Link>
