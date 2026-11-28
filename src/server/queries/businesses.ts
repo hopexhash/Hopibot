@@ -61,9 +61,11 @@ const SORT = {
 export async function listBusinesses(orgId: string, f: BusinessFilters) {
   const b = schema.businesses;
   const order = f.dir === "asc" ? asc(SORT[f.sort]) : desc(SORT[f.sort]);
+  // Written out in full: in a single-table select Drizzle renders ${b.id} as a bare "id", which
+  // inside this subquery means business_contacts.id, so no address was ever found.
   const email = sql<string | null>`(
     SELECT c.value FROM business_contacts c
-    WHERE c.business_id = ${b.id} AND c.type = 'email' AND c.verification_status <> 'invalid'
+    WHERE c.business_id = "businesses"."id" AND c.type = 'email' AND c.verification_status <> 'invalid'
     ORDER BY (c.verification_status = 'valid') DESC, c.is_generic DESC LIMIT 1)`;
   const [rows, [{ total }]] = await Promise.all([
     db()

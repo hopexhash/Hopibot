@@ -28,7 +28,7 @@ export default async function WebsitesPage({ searchParams }: { searchParams: Pro
     .select({
       project: p,
       business: { id: schema.businesses.id, name: schema.businesses.name, city: schema.businesses.city, isMock: schema.businesses.isMock },
-      versions: sql<number>`(SELECT count(*) FROM website_versions v WHERE v.project_id = ${p.id})`,
+      versions: sql<number>`(SELECT count(*) FROM website_versions v WHERE v.project_id = "website_projects"."id")`,
     })
     .from(p)
     .innerJoin(schema.businesses, eq(schema.businesses.id, p.businessId))
