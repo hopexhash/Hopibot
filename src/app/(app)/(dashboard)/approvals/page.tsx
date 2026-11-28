@@ -1,4 +1,5 @@
-import { and, desc, eq, inArray, ne } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, ne } from "drizzle-orm";
+import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
 import { PageHeader, Section } from "@/components/app/page";
 import { StatusBadge } from "@/components/app/status";
@@ -33,6 +34,23 @@ export default async function ApprovalsPage() {
       .where(and(eq(schema.approvals.organizationId, orgId), ne(schema.approvals.status, "pending")))
       .orderBy(desc(schema.approvals.decidedAt))
       .limit(20),
+  ]);
+
+  // Not approvals (nothing is sent or published by them), but they wait for the owner's eye too:
+  // leads the inspection could not decide on, and new designs nobody has looked at yet.
+  const [reviewLeads, newDesigns] = await Promise.all([
+    db()
+      .select({ id: schema.businesses.id, name: schema.businesses.name, city: schema.businesses.city, quality: schema.businesses.websiteQuality })
+      .from(schema.businesses)
+      .where(and(eq(schema.businesses.organizationId, orgId), eq(schema.businesses.qualification, "review"), eq(schema.businesses.isMock, false), isNull(schema.businesses.erasedAt)))
+      .limit(50),
+    db()
+      .select({ id: schema.websiteProjects.id, name: schema.businesses.name, template: schema.websiteProjects.templateKey })
+      .from(schema.websiteProjects)
+      .innerJoin(schema.businesses, eq(schema.businesses.id, schema.websiteProjects.businessId))
+      .where(and(eq(schema.websiteProjects.organizationId, orgId), eq(schema.websiteProjects.approvalStatus, "pending"), eq(schema.websiteProjects.status, "ready"), isNull(schema.websiteProjects.deletedAt), eq(schema.businesses.isMock, false)))
+      .orderBy(desc(schema.websiteProjects.updatedAt))
+      .limit(50),
   ]);
 
   // Load exactly what each request would do, from the records it points at.
@@ -128,6 +146,32 @@ export default async function ApprovalsPage() {
         </Card>
       ) : (
         <ApprovalQueue items={items} canDecide={hasRole(auth.role, "admin")} />
+      )}
+
+      {(reviewLeads.length > 0 || newDesigns.length > 0) && (
+        <Section className="mt-10" title="Waiting for your review">
+          <p className="mb-3 text-[13px] text-muted">Nothing here is sent or published. These are leads and designs the agents want you to look at.</p>
+          <Card className="divide-y divide-border">
+            {reviewLeads.map((l) => (
+              <Link key={l.id} href={`/businesses/${l.id}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-surface-2">
+                <span className="min-w-0">
+                  <span className="block truncate text-[13.5px] font-medium">{l.name}</span>
+                  <span className="block truncate text-[12px] text-subtle">Lead to check{l.city ? ` · ${l.city}` : ""}{l.quality != null ? ` · website scored ${l.quality}/100` : ""}: is a redesign worth pitching?</span>
+                </span>
+                <span className="shrink-0 text-[12.5px] font-medium text-accent">Review →</span>
+              </Link>
+            ))}
+            {newDesigns.map((d) => (
+              <Link key={d.id} href={`/websites/${d.id}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-surface-2">
+                <span className="min-w-0">
+                  <span className="block truncate text-[13.5px] font-medium">{d.name}</span>
+                  <span className="block truncate text-[12px] text-subtle">New design ready to look at · {d.template}</span>
+                </span>
+                <span className="shrink-0 text-[12.5px] font-medium text-accent">Open →</span>
+              </Link>
+            ))}
+          </Card>
+        </Section>
       )}
 
       <Section className="mt-10" title="Recently decided">
