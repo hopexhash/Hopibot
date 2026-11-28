@@ -47,11 +47,11 @@ export default async function DemoPage({ params, searchParams }: { params: Promi
 
   return (
     <div className="hopi">
-      <header className="sticky top-0 z-40 border-b border-[var(--line)] bg-[rgba(247,248,250,.82)] backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-[var(--line)] bg-[rgba(242,238,230,.86)] backdrop-blur-xl">
         <div className="wrap flex h-[68px] items-center justify-between gap-4">
-          <p className="flex min-w-0 items-center gap-2.5 text-[17px] font-extrabold tracking-[-0.03em]">
-            <span className="grid h-8 w-8 flex-none place-items-center rounded-[10px] bg-[var(--dark)] text-[15px] text-[var(--lime)]">{agency.charAt(0).toUpperCase()}</span>
-            <span className="truncate">{agency}</span>
+          <p className="min-w-0 truncate font-[family-name:var(--f-display)] text-[22px] font-bold tracking-[-0.04em]">
+            {agency}
+            <span className="text-[var(--lime)]">.</span>
           </p>
           <a href="#order" className="btn btn-dark !min-h-11 !px-5 !text-[14.5px]">
             {s.ctaGet} <ArrowRight className="h-4 w-4" />
@@ -75,7 +75,7 @@ export default async function DemoPage({ params, searchParams }: { params: Promi
           {/* Presentation */}
           <section className="rise pb-10 pt-12 sm:pb-14 sm:pt-20">
             <p className="inline-flex max-w-full items-center gap-2.5 rounded-full border border-[var(--line)] bg-white py-2 pl-2.5 pr-4 text-[14px] font-semibold shadow-[var(--shadow-sm)]">
-              <span className="h-2.5 w-2.5 flex-none rounded-full bg-[var(--lime)] shadow-[0_0_0_4px_rgba(182,255,59,.3)]" />
+              <span className="h-2.5 w-2.5 flex-none rounded-full bg-[var(--lime)] shadow-[0_0_0_4px_rgba(255,77,35,.22)]" />
               <span className="truncate">
                 <span className="muted font-medium">{s.madeFor}</span> {name}
               </span>
@@ -115,7 +115,7 @@ export default async function DemoPage({ params, searchParams }: { params: Promi
                       </svg>
                       <div className="absolute inset-0 grid place-items-center text-center">
                         <div>
-                          <p className="text-[52px] font-extrabold leading-none tracking-[-0.05em]">{opportunity.score}</p>
+                          <p className="text-[52px] font-semibold font-[family-name:var(--f-display)] leading-none tracking-[-0.05em]">{opportunity.score}</p>
                           <p className="mt-1 text-[13px] font-medium text-white/60">{s.scoreOf}</p>
                         </div>
                       </div>

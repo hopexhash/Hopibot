@@ -1,8 +1,4 @@
-import { Manrope } from "next/font/google";
-
-const manrope = Manrope({ variable: "--font-manrope", subsets: ["latin", "latin-ext"], weight: ["400", "500", "600", "700", "800"], display: "swap" });
-
-/** The customer-facing purchase experience has its own light, Manrope-based identity. */
+/** The customer-facing purchase experience: HOPI's own identity (paper, ink, orange; Space Grotesk, General Sans, IBM Plex Mono from the app layout). */
 export default function DemoLayout({ children }: { children: React.ReactNode }) {
-  return <div className={manrope.variable}>{children}</div>;
+  return <>{children}</>;
 }

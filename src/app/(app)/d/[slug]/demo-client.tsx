@@ -99,8 +99,8 @@ export function PreviewShowcase({ slug, title, label, s }: { slug: string; title
       </div>
 
       <div ref={box} className="relative">
-        {/* soft lime light behind the product */}
-        <div aria-hidden className="pointer-events-none absolute -inset-x-6 -bottom-10 top-1/3 -z-10 rounded-[60px] opacity-70 blur-3xl" style={{ background: "radial-gradient(60% 60% at 50% 60%, rgba(182,255,59,.5), transparent 70%)" }} />
+        {/* soft orange light behind the product */}
+        <div aria-hidden className="pointer-events-none absolute -inset-x-6 -bottom-10 top-1/3 -z-10 rounded-[60px] opacity-70 blur-3xl" style={{ background: "radial-gradient(60% 60% at 50% 60%, rgba(255,77,35,.28), transparent 70%)" }} />
         <div className="mx-auto overflow-hidden border border-[var(--line-strong)] bg-white shadow-[var(--shadow-lg)] transition-all duration-700 ease-[cubic-bezier(.2,.7,.3,1)]" style={{ width: device === "desktop" ? "100%" : "min(340px, 100%)", borderRadius: device === "desktop" ? 22 : 44, borderWidth: device === "desktop" ? 1 : 10, borderColor: device === "desktop" ? "var(--line-strong)" : "var(--dark)" }}>
           {device === "desktop" && (
             <div className="flex items-center gap-3 border-b border-[var(--line)] bg-[#fbfbfc] px-4 py-3">
@@ -235,7 +235,7 @@ export function Configurator({ slug, catalog, recommended, paymentsLive, busines
         <span className="pop mx-auto grid h-20 w-20 place-items-center rounded-full bg-[var(--lime)] text-[var(--dark)]">
           <Check className="h-10 w-10" strokeWidth={3} />
         </span>
-        <h3 className="mt-7 text-[30px] font-extrabold tracking-[-0.035em]">{s.thanksTitle}</h3>
+        <h3 className="mt-7 text-[30px] font-semibold font-[family-name:var(--f-display)] tracking-[-0.035em]">{s.thanksTitle}</h3>
         <p className="muted mx-auto mt-3 max-w-md text-[17px]">{s.thanksBody}</p>
         <ol className="mx-auto mt-9 max-w-md space-y-3 text-left">
           {s.nextRequest.map((x, i) => (
@@ -303,7 +303,7 @@ export function Configurator({ slug, catalog, recommended, paymentsLive, busines
             {s.totalOnce} <span className="muted text-[13px] font-medium">{s.inclVat}</span>
           </dt>
           <dd>
-            <Amount cents={once + vat(once)} className="text-[28px] font-extrabold tracking-[-0.03em]" />
+            <Amount cents={once + vat(once)} className="text-[28px] font-semibold font-[family-name:var(--f-display)] tracking-[-0.03em]" />
           </dd>
         </div>
       </dl>
@@ -324,7 +324,7 @@ export function Configurator({ slug, catalog, recommended, paymentsLive, busines
               {s.totalMonthly} <span className="muted text-[13px] font-medium">{s.inclVat}</span>
             </span>
             <span>
-              <Amount cents={monthly + vat(monthly)} className="text-[20px] font-extrabold tracking-[-0.02em]" />
+              <Amount cents={monthly + vat(monthly)} className="text-[20px] font-semibold font-[family-name:var(--f-display)] tracking-[-0.02em]" />
             </span>
           </div>
         </div>
@@ -366,7 +366,7 @@ export function Configurator({ slug, catalog, recommended, paymentsLive, busines
                     <Tick />
                   </span>
                   <span className="mt-5 flex items-baseline gap-2">
-                    <span className="text-[44px] font-extrabold leading-none tracking-[-0.045em]">{eur(p.priceCents!)}</span>
+                    <span className="text-[44px] font-semibold font-[family-name:var(--f-display)] leading-none tracking-[-0.045em]">{eur(p.priceCents!)}</span>
                     <span className="muted text-[15px] font-medium">{s.oneTime}</span>
                   </span>
                   <span className="muted mt-3 block text-[15.5px] leading-snug">{p.description}</span>
@@ -397,7 +397,7 @@ export function Configurator({ slug, catalog, recommended, paymentsLive, busines
                       <Tick />
                     </span>
                     <span className="mt-3 flex items-baseline gap-1.5">
-                      <span className="text-[34px] font-extrabold leading-none tracking-[-0.04em]">{eur(p.priceCents!)}</span>
+                      <span className="text-[34px] font-semibold font-[family-name:var(--f-display)] leading-none tracking-[-0.04em]">{eur(p.priceCents!)}</span>
                       <span className="muted text-[15px] font-medium">{s.perMonth}</span>
                     </span>
                     <span className="muted mt-2.5 block text-[15px] leading-snug">{p.description}</span>
@@ -539,7 +539,7 @@ export function Configurator({ slug, catalog, recommended, paymentsLive, busines
                 <ChevronUp className={`h-5 w-5 transition-transform duration-300 ${sheet ? "rotate-180" : ""}`} />
               </span>
               <span className="min-w-0">
-                <span className="block text-[19px] font-extrabold leading-tight tracking-[-0.03em]">
+                <span className="block text-[19px] font-semibold font-[family-name:var(--f-display)] leading-tight tracking-[-0.03em]">
                   <Amount cents={once + vat(once)} />
                 </span>
                 <span className="muted block truncate text-[12.5px] font-medium leading-tight">
