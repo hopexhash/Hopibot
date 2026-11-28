@@ -161,16 +161,22 @@ export default async function ApprovalsPage() {
             {reviewLeads.map((l) => {
               const design = designOf.get(l.id);
               return (
-                <Link key={l.id} href={`/businesses/${l.id}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-surface-2">
-                  <span className="min-w-0">
-                    <span className="block truncate text-[13.5px] font-medium">{l.name}</span>
-                    <span className="block text-[12px] leading-snug text-subtle">
-                      Lead to check{l.city ? ` · ${l.city}` : ""}{l.quality != null ? ` · current website scored ${l.quality}/100` : ""}
-                      {design ? ` · new design ready (${designName(design.template)})` : ""}
-                    </span>
-                  </span>
-                  <span className="shrink-0 text-[12.5px] font-medium text-accent">Review →</span>
-                </Link>
+                <div key={l.id} className="px-4 py-3">
+                  <p className="truncate text-[13.5px] font-medium">{l.name}</p>
+                  <p className="text-[12px] leading-snug text-subtle">
+                    Lead to check{l.city ? ` · ${l.city}` : ""}{l.quality != null ? ` · current website scored ${l.quality}/100` : ""}
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <Link href={`/businesses/${l.id}`} className="rounded-md border border-border px-3 py-1.5 text-[12.5px] font-medium text-accent hover:bg-surface-2">
+                      Review lead →
+                    </Link>
+                    {design && (
+                      <Link href={`/websites/${design.id}`} className="rounded-md border border-border px-3 py-1.5 text-[12.5px] font-medium text-accent hover:bg-surface-2">
+                        Open design ({designName(design.template)}) →
+                      </Link>
+                    )}
+                  </div>
+                </div>
               );
             })}
             {designsOnly.map((d) => (
