@@ -111,4 +111,23 @@ describe("template families", () => {
       expect(text(html)).not.toMatch(/★|\b\d(?:[.,]\d)?\s?\/\s?5\b|\b\d(?:[.,]\d)?\s?sterren|reviews?\b|award|gecertificeerd|jaar ervaring/i);
     });
   }
+  it("never shows the opening hours twice when a site has both a booking and an hours section", () => {
+    const HOURS = ["Maandag: 08:47–18:00", "Dinsdag: 08:47–18:00", "Woensdag: 08:47–18:00", "Donderdag: 08:47–18:00", "Vrijdag: 08:47–18:00", "Zaterdag: 09:30–17:00", "Zondag: Gesloten"];
+    const count = (key: string, types: string[]) => {
+      const spec = sampleSpec(key, "all");
+      spec.business.openingHours = HOURS;
+      const extra = [
+        { type: "booking", id: "afspraak", title: "Afspraak aanvragen", body: "Vul het formulier in.", kind: "appointment", options: ["Onderhoud"] },
+        { type: "hours", id: "openingstijden", title: "Openingstijden", note: "" },
+      ].filter((x) => types.includes(x.type));
+      spec.sections = [...spec.sections.filter((x) => !["booking", "hours", "contact"].includes(x.type)).slice(0, 8), ...(extra as never[])];
+      const html = renderSite(spec, { assetBase: "/site-assets/" } as never)[0].content.replace(/<footer[\s\S]*?<\/footer>/g, "").replace(/<script[\s\S]*?<\/script>/g, "");
+      return (html.match(/08:47/g) ?? []).length;
+    };
+    for (const key of Object.keys(FAMILIES)) {
+      const both = count(key, ["booking", "hours"]);
+      // A table lists Monday to Friday (5 times 08:47); a single line elsewhere (an "open today" fact) is fine.
+      expect(both, key).toBeLessThan(Math.max(count(key, ["booking"]), count(key, ["hours"])) + 4);
+    }
+  });
 });

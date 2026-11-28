@@ -30,10 +30,25 @@ export type RenderedFile = { path: string; content: string; contentType: string 
  * `assetBase` is where the self-hosted fonts are served from: "/site-assets/" for the
  * in-app preview, "assets/" in the exported project.
  */
+/**
+ * Designs whose booking section already shows the full opening hours beside the form. With a
+ * separate opening-hours section as well, the same table would appear twice in a row.
+ * (tests/unit/families.test.ts checks every design for a doubled table.)
+ */
+const BOOKING_SHOWS_HOURS = new Set(["vesper", "sage", "kade", "meridiaan", "obsidian", "helder", "veldwerk", "ostara", "antipode", "brasa", "noord", "ambacht", "velours", "pulse", "ledger", "kiosk", "apex", "nimbus", "vigor", "serene", "ivoor", "aurum", "etoile", "kinetik", "vow"]);
+
 export function renderSite(spec: SiteSpec, opts: RenderOptions & { assetBase: string }): RenderedFile[] {
-  const valid = siteSpecSchema.parse(spec);
+  let valid = siteSpecSchema.parse(spec);
   // A demo design (template family) brings its own document; the others share the classic one.
   const base = familyOf(valid.theme.design);
+  // The hours section is left out where the booking section already shows the hours.
+  let moved: [string, string] | null = null;
+  const booking = valid.sections.find((s) => s.type === "booking");
+  const hoursSection = valid.sections.find((s) => s.type === "hours");
+  if (base && BOOKING_SHOWS_HOURS.has(base.key) && booking && hoursSection) {
+    valid = { ...valid, sections: valid.sections.filter((s) => s !== hoursSection) };
+    moved = [hoursSection.id, booking.id];
+  }
   const cw = base ? colorwayOf(base.key, valid.theme.variation) : null;
   // The icon carries the accent URL-encoded, out of reach of the recolouring below: shift it here.
   const fam = base && cw ? { ...base, accent: shiftHex(base.accent, cw), onAccent: shiftHex(base.onAccent, cw) } : base;
@@ -48,6 +63,12 @@ export function renderSite(spec: SiteSpec, opts: RenderOptions & { assetBase: st
     const design = designForSpec(valid.theme);
     const css = fontFaces(opts.assetBase, designFonts(design)) + siteCss(design.skin ?? design.key);
     markup = renderToStaticMarkup(<SiteDocument spec={valid} opts={opts} css={css} script={SITE_JS} />);
+  }
+  if (moved) {
+    // The hours section's anchor stays, on the booking section that now shows the hours, so menu links still land there.
+    const at = markup.indexOf(`id="${moved[1]}"`);
+    const start = at < 0 ? -1 : markup.lastIndexOf("<", at);
+    if (start >= 0) markup = `${markup.slice(0, start)}<span id="${moved[0]}" aria-hidden="true"></span>${markup.slice(start)}`;
   }
   const html = `<!DOCTYPE html>${markup}`;
   return [
