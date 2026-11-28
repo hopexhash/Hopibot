@@ -1,4 +1,4 @@
-import { and, eq, ne, sql } from "drizzle-orm";
+import { and, eq, isNull, ne, sql } from "drizzle-orm";
 import type { UsedLook } from "@/lib/design-select";
 import { familyOf } from "@/sites/families";
 import { db, schema } from "../db";
@@ -17,7 +17,7 @@ export async function usedLooks(organizationId: string, exceptProjectId?: string
     .from(p)
     .innerJoin(b, eq(b.id, p.businessId))
     .leftJoin(v, eq(v.id, p.currentVersionId))
-    .where(and(eq(p.organizationId, organizationId), eq(b.isMock, false), exceptProjectId ? ne(p.id, exceptProjectId) : undefined))
+    .where(and(eq(p.organizationId, organizationId), eq(b.isMock, false), isNull(p.deletedAt), exceptProjectId ? ne(p.id, exceptProjectId) : undefined))
     .limit(2000);
   return rows.filter((r) => familyOf(r.family)).map((r) => ({ family: r.family, variation: r.variation ?? 0, category: r.category, city: r.city }));
 }
