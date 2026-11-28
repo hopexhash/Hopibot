@@ -178,7 +178,9 @@ export function looksFor(b: { category: string; name: string; text?: string | nu
 export function selectLook(b: { category: string; name: string; city?: string | null; text?: string | null }, used: UsedLook[]): LookChoice {
   const families = looksFor(b);
   const city = norm(b.city);
-  const peers = used.filter((u) => u.category === b.category);
+  // Same kind of business, or a business in the same city that has one of the designs this one could
+  // get (an Italian restaurant next to a restaurant): neither should end up looking like the other.
+  const peers = used.filter((u) => u.category === b.category || (Boolean(city) && norm(u.city) === city && families.includes(u.family) && (LOOKS_OF_CATEGORY[u.category] ?? []).includes(u.family)));
   let best: { family: string; variation: number; score: number; tie: number } | null = null;
   families.forEach((family, rank) => {
     for (let variation = 0; variation < colorwayCount(family); variation++) {

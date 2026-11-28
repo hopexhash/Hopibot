@@ -165,7 +165,11 @@ export const websiteBuilder: AgentHandler = async (ctx) => {
   const current = DESIGN_KEYS.includes(project.templateKey) ? getDesign(project.templateKey) : null;
   // A new site gets the best-fitting look (design + colourway) that no other business of the same
   // kind has, nearby first; a site that already has a design keeps it, colours included.
-  const keep = Boolean(current && (type !== "generate_website" || current.demo));
+  // A brand-new project only carries the default design of its category (ensureProject), so it is
+  // kept only when it was chosen by hand ("use / create with this template" passes a colourway);
+  // otherwise every new site of a kind would get the same design.
+  const chosenByHand = typeof input.variation === "number";
+  const keep = Boolean(current && (type !== "generate_website" || (current.demo && (project.currentVersionId || chosenByHand))));
   const look = keep ? null : selectLook({ category: b.category, name: b.name, city: b.city, text: researchText }, await usedLooks(ctx.organizationId, project.id));
   const chosen = look ?? { design: current!, reason: "kept from the project" };
   // A template chosen by hand ("use this template") brings its colourway along in the task.
