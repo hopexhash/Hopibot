@@ -40,6 +40,7 @@ export default async function BusinessesPage({ searchParams }: { searchParams: P
               { value: "high_priority", label: "High-priority leads" },
               { value: "qualified", label: "Qualified leads" },
               { value: "review", label: "Needs review" },
+              { value: "no_email", label: "No e-mail found" },
               { value: "rejected", label: "Rejected websites" },
               { value: "all", label: "Everything" },
             ],
@@ -57,7 +58,7 @@ export default async function BusinessesPage({ searchParams }: { searchParams: P
         <p className="mb-4 rounded-lg border border-border bg-surface-2 px-4 py-3 text-[13.5px] leading-relaxed text-muted">
           <b className="font-semibold text-foreground">{checked}</b> businesses checked so far: <b className="font-semibold text-foreground">{count(["qualified", "high_priority", "website_down"])}</b> qualified,{" "}
           <b className="font-semibold text-foreground">{count(["review"])}</b> need your review, <b className="font-semibold text-foreground">{goodSites}</b> turned down because their website is already good,{" "}
-          <b className="font-semibold text-foreground">{count(["no_email"])}</b> without a public email.{" "}
+          <Link href="/businesses?view=no_email" className="font-medium text-accent hover:underline"><b className="font-semibold">{count(["no_email"])}</b> without a public email</Link>.{" "}
           {rejected > 0 && (
             <Link href="/businesses?view=rejected" className="font-medium text-accent hover:underline">
               See what was turned down and why →
