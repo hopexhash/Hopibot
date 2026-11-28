@@ -36,6 +36,7 @@ import {
   deleteWebsiteAction,
   deployPreviewAction,
   logWebsiteShareAction,
+  sendDesignEmailAction,
   editWebsiteAction,
   improveWebsiteAction,
   regenerateWebsiteAction,
@@ -575,9 +576,9 @@ function defaultMessage(name: string, url: string, lang: string, agency: string)
  */
 function ShareCard({ projectId, businessName, ready, share }: { projectId: string; businessName: string; ready: boolean; share: ShareInfo }) {
   const [msg, setMsg] = useState(() => defaultMessage(businessName, share.url, share.lang, share.agency));
+  const [mailOpen, setMailOpen] = useState(false);
   const wa = whatsappNumber(share.phone);
   const log = (channel: "whatsapp" | "email" | "link") => void logWebsiteShareAction(projectId, channel);
-  const subject = share.lang === "fr" ? `Le design de votre nouveau site web` : share.lang === "en" ? "The design of your new website" : "Het ontwerp van jullie nieuwe website";
   return (
     <Card>
       <CardHeader>
@@ -617,16 +618,66 @@ function ShareCard({ projectId, businessName, ready, share }: { projectId: strin
               <MessageCircle /> WhatsApp
             </a>
           </Button>
-          <Button asChild>
-            <a href={`mailto:${share.email ?? ""}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(msg)}`} onClick={() => log("email")}>
-              <Mail /> E-mail
-            </a>
+          <Button onClick={() => setMailOpen(true)}>
+            <Mail /> E-mail
           </Button>
         </div>
+        {mailOpen && <DesignEmailDialog projectId={projectId} defaultTo={share.email} onClose={() => setMailOpen(false)} />}
         <p className="text-[11.5px] leading-relaxed text-subtle">
-          {wa ? `WhatsApp opens a chat with ${share.phone}.` : "WhatsApp opens with the message; choose the contact yourself."} E-mail opens your own mail app{share.email ? ` addressed to ${share.email}` : ""}. HOPI sends nothing itself; each share is noted in the CRM.
+          {wa ? `WhatsApp opens a chat with ${share.phone}.` : "WhatsApp opens with the message; choose the contact yourself."} E-mail sends the designed HOPI e-mail with the preview. Each share is noted in the CRM.
         </p>
       </CardContent>
     </Card>
+  );
+}
+
+/** Sends the designed "your website is ready" e-mail (HOPI template, with the preview) to someone who asked for it. */
+function DesignEmailDialog({ projectId, defaultTo, onClose }: { projectId: string; defaultTo: string | null; onClose: () => void }) {
+  const router = useRouter();
+  const [f, setF] = useState({ to: defaultTo ?? "", contactName: "", how: "WhatsApp", confirmed: false });
+  const [pending, start] = useTransition();
+  const ok = /.+@.+\..+/.test(f.to) && f.how.trim().length >= 3 && f.confirmed;
+  const send = () =>
+    start(async () => {
+      const r = await sendDesignEmailAction(projectId, { to: f.to, contactName: f.contactName || undefined, how: f.how, confirmed: f.confirmed as true });
+      if (!r.ok) return void toast.error(r.error);
+      if (r.data.sent === "queued") toast.success(`The design e-mail is on its way to ${f.to}. You can follow it in the Email Centre.`);
+      else toast.warning(`The e-mail is written but NOT sent: ${r.data.reason} It is waiting in the Email Centre.`, { duration: 12000 });
+      onClose();
+      router.refresh();
+    });
+  return (
+    <Dialog
+      open
+      onOpenChange={(o) => !o && onClose()}
+      title="E-mail the design"
+      description="Sends the HOPI e-mail “your website is ready” with a preview image and a button to the customer page. Only send it to someone who asked you for it."
+      footer={
+        <>
+          <Button variant="ghost" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button variant="primary" onClick={send} loading={pending} disabled={!ok}>
+            <Send className="h-4 w-4" /> Send e-mail
+          </Button>
+        </>
+      }
+    >
+      <div className="grid gap-3">
+        <Field label="E-mail address" htmlFor="de-to">
+          <Input id="de-to" type="email" inputMode="email" autoComplete="email" value={f.to} onChange={(e) => setF({ ...f, to: e.target.value })} placeholder="name@business.nl" />
+        </Field>
+        <Field label="Name (optional, for the greeting)" htmlFor="de-name">
+          <Input id="de-name" value={f.contactName} onChange={(e) => setF({ ...f, contactName: e.target.value })} placeholder="e.g. Sanne" />
+        </Field>
+        <Field label="How did they ask for it?" htmlFor="de-how">
+          <Input id="de-how" value={f.how} onChange={(e) => setF({ ...f, how: e.target.value })} placeholder="WhatsApp, phone, in person…" />
+        </Field>
+        <label className="flex items-start gap-2.5 rounded-md border border-border bg-surface-2 p-3 text-[13px] leading-relaxed">
+          <input type="checkbox" className="mt-0.5 h-4 w-4" checked={f.confirmed} onChange={(e) => setF({ ...f, confirmed: e.target.checked })} />
+          This person asked me for this design. (Recorded as their permission, with the date; the e-mail has an unsubscribe link.)
+        </label>
+      </div>
+    </Dialog>
   );
 }

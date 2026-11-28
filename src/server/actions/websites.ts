@@ -19,6 +19,9 @@ import { BUSINESS_CATEGORIES } from "@/lib/constants";
 import { marketCountry } from "@/lib/markets";
 import { saveLead } from "../leads/save";
 import { slugify } from "@/lib/utils";
+import { designReadyEmail } from "@/lib/email/templates";
+import { demoUrl, emailContext, unsubscribeLink } from "../sales/email-html";
+import { isSuppressed } from "../suppression";
 
 async function ownedProject(orgId: string, projectId: string) {
   const [p] = await db()
@@ -256,6 +259,76 @@ export async function logWebsiteShareAction(projectId: string, channel: "whatsap
     const label = how === "whatsapp" ? "via WhatsApp" : how === "email" ? "by e-mail (own mail app)" : "as a copied link";
     await db().insert(schema.crmActivities).values({ organizationId: auth.org.id, businessId: p.businessId, userId: auth.user.id, type: "note", content: `Website design shared ${label}: /d/${p.slug}` });
     return null;
+  });
+}
+
+const designEmailSchema = z.object({
+  to: z.string().trim().toLowerCase().email("Enter a valid e-mail address."),
+  contactName: z.string().trim().max(80).optional(),
+  /** How the person asked for the design: the recorded basis for sending (e.g. "WhatsApp, 28 Nov"). */
+  how: z.string().trim().min(3, "Say how they asked for it, for example “WhatsApp”.").max(160),
+  confirmed: z.literal(true, { message: "Confirm that this person asked you for the design." }),
+});
+
+/**
+ * Send the designed "your website is ready" e-mail (the HOPI template with the preview) to someone
+ * who asked the operator for it, for example on WhatsApp. The operator's confirmation is recorded
+ * as the contact permission with its source and proof; suppression, unsubscribe link and the
+ * send-time checks of the sales agent all still apply. Never reported as sent when it was not.
+ */
+export async function sendDesignEmailAction(projectId: string, input: z.input<typeof designEmailSchema>) {
+  return action({ name: "website.send_design_email", revalidate: ["/websites", "/emails"], limit: 20, auditTarget: () => ({ type: "website_project", id: projectId }) }, async (auth) => {
+    const p = await ownedProject(auth.org.id, projectId);
+    const f = designEmailSchema.parse(input);
+    if (!p.currentVersionId || p.status === "failed") throw new UserError("There is no finished website to send yet.");
+    const [b] = await db().select().from(schema.businesses).where(and(eq(schema.businesses.id, p.businessId), eq(schema.businesses.organizationId, auth.org.id)));
+    if (!b || b.erasedAt) throw new UserError("This business's data was erased.");
+    if (b.contactPermission === "opted_out" || b.contactPermission === "not_allowed") throw new UserError("This business asked not to be contacted. Nothing was sent.");
+    if (await isSuppressed(auth.org.id, f.to)) throw new UserError(`${f.to} unsubscribed earlier. Nothing was sent.`);
+    // Their request is the permission to send this one message; recorded with source and proof.
+    const now = new Date();
+    await db()
+      .update(schema.businesses)
+      .set({ contactPermission: b.contactPermission === "existing_customer" ? b.contactPermission : "consent", permissionSource: `Asked for the website design (${f.how})`, permissionProof: `Confirmed by ${auth.user.email} when sending the design, ${now.toISOString().slice(0, 16).replace("T", " ")} UTC`, permissionAt: now, updatedAt: now })
+      .where(eq(schema.businesses.id, b.id));
+    const [existingContact] = await db()
+      .select()
+      .from(schema.businessContacts)
+      .where(and(eq(schema.businessContacts.businessId, b.id), eq(schema.businessContacts.type, "email"), eq(schema.businessContacts.value, f.to)))
+      .limit(1);
+    const contact = existingContact ?? (await db().insert(schema.businessContacts).values({ organizationId: auth.org.id, businessId: b.id, type: "email", value: f.to, isGeneric: false, source: "requested" }).returning())[0];
+    // Sharing the design is approving it.
+    if (p.approvalStatus !== "approved") await db().update(schema.websiteProjects).set({ approvalStatus: "approved", updatedAt: now }).where(eq(schema.websiteProjects.id, p.id));
+    const [cur] = await db().select({ spec: schema.websiteVersions.spec }).from(schema.websiteVersions).where(eq(schema.websiteVersions.id, p.currentVersionId));
+    const lang = siteSpecSchema.safeParse(cur?.spec).data?.meta.lang === "en" ? "en" : "nl";
+    const s = auth.org.settings;
+    const token = randomToken(24);
+    const text = designReadyEmail({ ctx: emailContext(s, lang), contactName: f.contactName || null, company: b.name, previewUrl: demoUrl(p.slug), unsubscribeUrl: unsubscribeLink(token) });
+    const blocker = inquirySendBlocker({ resendLive: (await integrationMode(auth.org.id, "resend")) === "live", agencyName: s.agencyName, senderEmail: s.senderEmail, agencyAddress: s.agencyAddress });
+    const [email] = await db()
+      .insert(schema.salesEmails)
+      .values({
+        organizationId: auth.org.id,
+        businessId: b.id,
+        projectId: p.id,
+        contactId: contact.id,
+        kind: "intro",
+        subject: text.subject,
+        bodyText: text.text,
+        toEmail: f.to,
+        proposal: { lang, template: "design_ready", contactName: f.contactName || null, previewDescription: `Asked for it (${f.how}).` } as Record<string, unknown>,
+        crmNotes: blocker ? `Design e-mail written, NOT sent: ${blocker}` : `Design e-mail sent on request (${f.how}).`,
+        status: blocker ? "awaiting_approval" : "approved",
+        approvedBy: blocker ? null : auth.user.id,
+        approvedAt: blocker ? null : now,
+        unsubscribeToken: token,
+        isMock: b.isMock,
+      })
+      .returning();
+    await db().insert(schema.crmActivities).values({ organizationId: auth.org.id, businessId: b.id, userId: auth.user.id, type: "note", content: blocker ? `Design e-mail to ${f.to} written but not sent: ${blocker}` : `Design e-mail to ${f.to} queued for sending (asked for it: ${f.how}).` });
+    if (blocker) return { sent: false as const, reason: blocker, emailId: email.id };
+    await createTask(auth.org.id, null, { agentKey: "sales", type: "send_email", businessId: b.id, input: { emailId: email.id }, idempotencyKey: `send:${email.id}`, priority: 1, maxAttempts: 3 });
+    return { sent: "queued" as const, emailId: email.id };
   });
 }
 
