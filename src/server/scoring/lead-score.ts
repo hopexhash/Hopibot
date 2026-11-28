@@ -47,9 +47,18 @@ export function scoreLead(input: ScoreInput, weights: ScoringWeights): ScoreResu
   if (!input.address) missing.push("address");
   if (missing.length) add("incompleteInfo", missing.length / 3, `Missing ${missing.join(", ")}`);
 
+  // The score is measured against what can apply to this business. A business without a website
+  // can only score on "no website" and "incomplete info"; scoring it out of every factor capped it
+  // at 45, below any sensible threshold, so the best prospects could never qualify.
   const total = b.reduce((s, x) => s + x.points, 0);
-  const maxPossible = Object.values(weights).reduce((s, v) => s + v, 0);
-  const normalised = maxPossible > 100 ? Math.round((total / maxPossible) * 100) : total;
+  const noSite = input.websiteStatus === "verified_none" || input.websiteStatus === "none_found" || input.websiteStatus === "unreachable";
+  const applicable: (keyof ScoringWeights)[] = noSite
+    ? ["noWebsite", "incompleteInfo"]
+    : input.audit
+      ? ["outdatedWebsite", "poorMobile", "missingContactForm", "poorSeo", "incompleteInfo"]
+      : (Object.keys(weights) as (keyof ScoringWeights)[]);
+  const maxPossible = applicable.reduce((s, k) => s + (weights[k] ?? 0), 0);
+  const normalised = maxPossible > 0 ? Math.round((total / maxPossible) * 100) : 0;
   return { score: Math.max(0, Math.min(100, normalised)), breakdown: b };
 }
 

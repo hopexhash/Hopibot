@@ -9,7 +9,9 @@ describe("scoreLead", () => {
   it("gives full no-website points only when verified", () => {
     const verified = scoreLead({ websiteStatus: "verified_none", audit: null, phone: "+31", openingHours: ["x"], address: "a" }, W);
     const unverified = scoreLead({ websiteStatus: "none_found", audit: null, phone: "+31", openingHours: ["x"], address: "a" }, W);
-    expect(verified.score).toBe(35);
+    // Scored against what can apply without a website (no website + incomplete info).
+    expect(verified.score).toBe(Math.round((35 / 45) * 100));
+    expect(verified.score).toBeGreaterThanOrEqual(60);
     expect(unverified.score).toBeLessThan(verified.score);
     expect(unverified.breakdown[0].reason).toMatch(/not verified/);
   });
@@ -29,10 +31,15 @@ describe("scoreLead", () => {
     expect(r.score).toBeLessThanOrEqual(100);
   });
 
-  it("is configurable and normalises weights above 100", () => {
+  it("is configurable and scores against the factors that can apply", () => {
     const heavy = { noWebsite: 100, outdatedWebsite: 100, poorMobile: 100, missingContactForm: 100, poorSeo: 100, incompleteInfo: 100 };
     const r = scoreLead({ websiteStatus: "verified_none", audit: null, phone: "1", openingHours: ["x"], address: "a" }, heavy);
-    expect(r.score).toBe(Math.round((100 / 600) * 100));
+    expect(r.score).toBe(Math.round((100 / 200) * 100));
+  });
+
+  it("lets a business without a website reach the default threshold of 60", () => {
+    const r = scoreLead({ websiteStatus: "none_found", audit: null, phone: "+31", openingHours: ["x"], address: "a" }, W);
+    expect(r.score).toBeGreaterThanOrEqual(60);
   });
 
   it("gives a modern, complete website a low score", () => {
