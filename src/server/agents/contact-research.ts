@@ -142,6 +142,12 @@ export const contactResearch: AgentHandler = async (ctx) => {
     await db().update(schema.leads).set({ qualified: true, status: "qualified" }).where(eq(schema.leads.businessId, b.id));
     await advanceStage(b.id, "QUALIFIED", ctx.organizationId);
   }
+  // A lead that was skipped for having no e-mail address now has one: inspect its website so it
+  // gets a real qualification (the inspection decides; an address alone does not make it a lead).
+  if (stored && b.qualification === "no_email" && b.websiteUrl) {
+    await ctx.spawn({ agentKey: "lead_finder", type: "inspect_website", businessId: b.id, input: {}, idempotencyKey: `inspect:${b.id}:after-contact:${ctx.task.id}`, priority: 4, maxAttempts: 2 });
+    await ctx.log("info", `${b.name} now has an e-mail address: its website is queued for inspection.`);
+  }
   // Without any usable email address the business cannot be contacted, so no demo website is built for it.
   if (ctx.settings.requireEmail) {
     const usable = await db()
