@@ -3,6 +3,10 @@
 import {
   Check,
   CircleAlert,
+  Copy,
+  Mail,
+  MessageCircle,
+  Send,
   ExternalLink,
   History,
   Laptop,
@@ -31,6 +35,7 @@ import { cn, timeAgo } from "@/lib/utils";
 import {
   deleteWebsiteAction,
   deployPreviewAction,
+  logWebsiteShareAction,
   editWebsiteAction,
   improveWebsiteAction,
   regenerateWebsiteAction,
@@ -73,9 +78,11 @@ export function WebsiteManager({
   deployments,
   publishApproval,
   canAdmin,
+  share,
 }: {
   project: { id: string; slug: string; status: string; approvalStatus: string; qualityScore: number | null; templateKey: string; currentVersionId: string | null; previewUrl: string | null; updatedAt: string };
   business: { id: string; name: string; city: string | null; stage: string; isMock: boolean; inquiryEmail?: string | null };
+  share?: ShareInfo;
   versions: Version[];
   spec: SiteSpec | null;
   deployments: Deployment[];
@@ -305,6 +312,7 @@ export function WebsiteManager({
         </div>
 
         <div className="space-y-4">
+          {share && project.currentVersionId && <ShareCard projectId={project.id} businessName={business.name} ready={project.status === "ready"} share={share} />}
           <Card>
             <CardHeader>
               <CardTitle>Review</CardTitle>
@@ -539,5 +547,86 @@ function ContentEditor({ spec, onSave, disabled }: { spec: SiteSpec; onSave: (s:
         </Button>
       </div>
     </div>
+  );
+}
+
+type ShareInfo = { url: string; phone: string | null; email: string | null; lang: string; agency: string };
+
+/** A phone number that WhatsApp can open directly: Dutch (06…) and Belgian (04…) mobile numbers only. */
+function whatsappNumber(phone: string | null): string | null {
+  if (!phone) return null;
+  let d = phone.replace(/[^\d+]/g, "");
+  if (d.startsWith("+")) d = d.slice(1);
+  else if (d.startsWith("00")) d = d.slice(2);
+  else if (d.startsWith("06")) d = `31${d.slice(1)}`;
+  else if (d.startsWith("04")) d = `32${d.slice(1)}`;
+  return /^316\d{8}$/.test(d) || /^324\d{8}$/.test(d) ? d : null;
+}
+
+function defaultMessage(name: string, url: string, lang: string, agency: string) {
+  if (lang === "fr") return `Bonjour ${name},\n\nVoici le design de votre nouveau site web : ${url}\n\nRegardez-le tranquillement sur votre téléphone ou votre ordinateur. Il vous plaît ? Vous pouvez choisir une formule directement sur la page.\n\nCordialement,\n${agency}`;
+  if (lang === "en") return `Hi ${name},\n\nHere is the design of your new website: ${url}\n\nTake your time to look at it on your phone or computer. Like it? You can choose a package right on the page.\n\nKind regards,\n${agency}`;
+  return `Hoi ${name},\n\nHierbij het ontwerp van jullie nieuwe website: ${url}\n\nBekijk hem rustig op je telefoon of computer. Bevalt het? Dan kun je op de pagina direct een pakket kiezen.\n\nGroet,\n${agency}`;
+}
+
+/**
+ * Share the customer page by hand. WhatsApp and e-mail open the operator's own app with a prepared
+ * message; HOPI itself sends nothing. Each share is noted in the CRM.
+ */
+function ShareCard({ projectId, businessName, ready, share }: { projectId: string; businessName: string; ready: boolean; share: ShareInfo }) {
+  const [msg, setMsg] = useState(() => defaultMessage(businessName, share.url, share.lang, share.agency));
+  const wa = whatsappNumber(share.phone);
+  const log = (channel: "whatsapp" | "email" | "link") => void logWebsiteShareAction(projectId, channel);
+  const subject = share.lang === "fr" ? `Le design de votre nouveau site web` : share.lang === "en" ? "The design of your new website" : "Het ontwerp van jullie nieuwe website";
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-1.5">
+          <Send className="h-4 w-4" /> Share with the customer
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="grid gap-3">
+        {!ready && <p className="rounded-md border border-border bg-surface-2 px-3 py-2 text-xs text-muted">A new version is still being made. The link shows the current version until it is ready.</p>}
+        <div className="flex items-center gap-2 rounded-md border border-border bg-surface-2 px-3 py-2">
+          <a href={share.url} target="_blank" rel="noopener noreferrer" className="min-w-0 flex-1 truncate text-[13px] font-medium text-accent hover:underline">
+            {share.url.replace(/^https?:\/\//, "")}
+          </a>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(share.url);
+                toast.success("Link copied");
+                log("link");
+              } catch {
+                toast.error("Could not copy. Select the link and copy it by hand.");
+              }
+            }}
+          >
+            <Copy className="h-3.5 w-3.5" /> Copy
+          </Button>
+        </div>
+        <label className="grid gap-1.5 text-xs font-medium text-muted">
+          Message
+          <Textarea rows={7} value={msg} onChange={(e) => setMsg(e.target.value)} className="text-[13px] leading-relaxed text-foreground" />
+        </label>
+        <div className="grid grid-cols-2 gap-2">
+          <Button asChild variant="success">
+            <a href={`https://wa.me/${wa ?? ""}?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener noreferrer" onClick={() => log("whatsapp")}>
+              <MessageCircle /> WhatsApp
+            </a>
+          </Button>
+          <Button asChild>
+            <a href={`mailto:${share.email ?? ""}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(msg)}`} onClick={() => log("email")}>
+              <Mail /> E-mail
+            </a>
+          </Button>
+        </div>
+        <p className="text-[11.5px] leading-relaxed text-subtle">
+          {wa ? `WhatsApp opens a chat with ${share.phone}.` : "WhatsApp opens with the message; choose the contact yourself."} E-mail opens your own mail app{share.email ? ` addressed to ${share.email}` : ""}. HOPI sends nothing itself; each share is noted in the CRM.
+        </p>
+      </CardContent>
+    </Card>
   );
 }

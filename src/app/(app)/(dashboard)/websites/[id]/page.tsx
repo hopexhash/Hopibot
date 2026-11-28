@@ -67,6 +67,14 @@ export default async function WebsitePage({ params }: { params: Promise<{ id: st
       deployments={deployments.map((d) => ({ id: d.id, status: d.status, url: d.url, provider: d.provider, environment: d.environment, error: d.error, createdAt: d.createdAt.toISOString(), versionId: d.versionId, githubRepo: d.githubRepo }))}
       publishApproval={pendingPublish ?? null}
       canAdmin={hasRole(auth.role, "admin")}
+      share={{
+        // The customer page: the design itself, what it improves and the order form.
+        url: `${(process.env.APP_URL ?? "https://wearehopi.nl").replace(/\/+$/, "")}/d/${project.slug}`,
+        phone: business.phone,
+        email: inquiry?.email ?? null,
+        lang: spec?.success ? spec.data.meta.lang : "nl",
+        agency: auth.org.settings.agencyName || "HOPI",
+      }}
     />
     </>
   );

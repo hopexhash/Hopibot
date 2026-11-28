@@ -245,6 +245,20 @@ export async function applyTemplateAction(projectId: string, designKey: string, 
   });
 }
 
+/**
+ * The operator shared the customer page (design + order) by hand: by WhatsApp, their own e-mail or a
+ * copied link. Nothing is sent by HOPI here; the share is noted in the CRM so the history is complete.
+ */
+export async function logWebsiteShareAction(projectId: string, channel: "whatsapp" | "email" | "link") {
+  return action({ name: "website.share", revalidate: ["/websites"], limit: 60 }, async (auth) => {
+    const p = await ownedProject(auth.org.id, projectId);
+    const how = z.enum(["whatsapp", "email", "link"]).parse(channel);
+    const label = how === "whatsapp" ? "via WhatsApp" : how === "email" ? "by e-mail (own mail app)" : "as a copied link";
+    await db().insert(schema.crmActivities).values({ organizationId: auth.org.id, businessId: p.businessId, userId: auth.user.id, type: "note", content: `Website design shared ${label}: /d/${p.slug}` });
+    return null;
+  });
+}
+
 const fromTemplateSchema = z.object({
   designKey: z.string().max(40),
   variation: z.number().int().min(0).max(5).default(0),
