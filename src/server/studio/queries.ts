@@ -187,7 +187,9 @@ export async function listApproved(organizationId: string): Promise<Approved[]> 
     db()
       .select({ businessId: schema.businessContacts.businessId, value: schema.businessContacts.value })
       .from(schema.businessContacts)
-      .where(and(inArray(schema.businessContacts.businessId, ids), eq(schema.businessContacts.type, "email"), ne(schema.businessContacts.verificationStatus, "invalid"))),
+      .where(and(inArray(schema.businessContacts.businessId, ids), eq(schema.businessContacts.type, "email"), ne(schema.businessContacts.verificationStatus, "invalid")))
+      // An address the owner added comes first.
+      .orderBy(sql`(${schema.businessContacts.source} = 'manual') desc`, schema.businessContacts.createdAt),
     db()
       .select({ projectId: schema.salesEmails.projectId, to: schema.salesEmails.toEmail, at: schema.salesEmails.sentAt })
       .from(schema.salesEmails)

@@ -45,7 +45,7 @@ export default async function EditWebsitePage({ params }: { params: Promise<{ id
   return (
     <Editor
       project={{ id: project.id, slug: project.slug, ready: project.status === "ready" && Boolean(project.currentVersionId), approved: project.approvalStatus === "approved", version: project.currentVersionId }}
-      business={{ name: business?.name ?? "", currentSite: business?.site ?? null, sub: [business?.city, business ? categoryLabel(business.category) : null].filter(Boolean).join(" · ") }}
+      business={{ id: project.businessId, name: business?.name ?? "", currentSite: business?.site ?? null, sub: [business?.city, business ? categoryLabel(business.category) : null].filter(Boolean).join(" · ") }}
       working={working}
       editFailed={editFailed}
       changes={versions.filter((v) => v.instruction && v.by === "user_request").map((v) => ({ no: v.no, instruction: v.instruction!, summary: v.summary, at: v.at.toISOString() }))}

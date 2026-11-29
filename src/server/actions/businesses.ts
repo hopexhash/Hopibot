@@ -302,3 +302,52 @@ export async function setContactPermissionAction(businessId: string, input: z.in
     return null;
   });
 }
+
+/** The contact details of a business, for the contact sheet in the console. */
+export async function businessContactsAction(businessId: string) {
+  return action({ name: "business.contacts", limit: 120 }, async (auth) => {
+    const b = await owned(auth.org.id, z.string().uuid().parse(businessId));
+    const C = schema.businessContacts;
+    const emails = await db()
+      .select({ value: C.value, source: C.source, status: C.verificationStatus })
+      .from(C)
+      .where(and(eq(C.businessId, b.id), eq(C.type, "email")))
+      .orderBy(C.createdAt);
+    return { name: b.name, phone: b.phone ?? "", emails: emails.map((e) => ({ value: e.value, found: e.source !== "manual" && e.source !== "requested", invalid: e.status === "invalid" })) };
+  });
+}
+
+const contactsSchema = z.object({
+  phone: z
+    .string()
+    .trim()
+    .max(40)
+    .refine((v) => v === "" || /^[+()\d][\d\s().\-/]{5,}$/.test(v), "Enter a valid phone number"),
+  emails: z.array(z.string().trim().toLowerCase().email("Enter a valid e-mail address").max(254)).max(10),
+});
+
+/**
+ * The owner edits the contact details: the e-mail list replaces what was there (removed addresses
+ * are deleted, new ones are recorded as added by the owner) and the phone number is updated.
+ */
+export async function saveBusinessContactsAction(businessId: string, input: z.input<typeof contactsSchema>) {
+  return action({ name: "business.save_contacts", revalidate: ["/console", "/console/approvals", "/console/approved"], limit: 60, auditTarget: () => ({ type: "business", id: businessId }) }, async (auth) => {
+    const b = await owned(auth.org.id, z.string().uuid().parse(businessId));
+    const f = contactsSchema.parse(input);
+    const emails = [...new Set(f.emails)];
+    const C = schema.businessContacts;
+    const current = await db().select({ id: C.id, value: C.value }).from(C).where(and(eq(C.businessId, b.id), eq(C.type, "email")));
+    const gone = current.filter((c) => !emails.includes(c.value)).map((c) => c.id);
+    if (gone.length) await db().delete(C).where(inArray(C.id, gone));
+    const added = emails.filter((e) => !current.some((c) => c.value === e));
+    if (added.length)
+      await db()
+        .insert(C)
+        .values(added.map((value) => ({ organizationId: auth.org.id, businessId: b.id, type: "email", value, source: "manual", verificationStatus: "unverified", isGeneric: /^(info|contact|hallo|hello|mail|office|receptie)@/.test(value), lawfulBasis: "recorded_by_owner" })))
+        .onConflictDoNothing();
+    if ((b.phone ?? "") !== f.phone) await db().update(schema.businesses).set({ phone: f.phone || null, updatedAt: new Date() }).where(eq(schema.businesses.id, b.id));
+    if (gone.length || added.length || (b.phone ?? "") !== f.phone)
+      await db().insert(schema.crmActivities).values({ organizationId: auth.org.id, businessId: b.id, userId: auth.user.id, type: "system", content: "Contact details updated" });
+    return null;
+  });
+}

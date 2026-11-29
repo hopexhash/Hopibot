@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, Check, Loader2, PencilLine, RotateCcw, X } from "lucide-react";
+import { ArrowUpRight, Check, Contact, Loader2, PencilLine, RotateCcw, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
@@ -10,6 +10,7 @@ import { createWebsiteForLeadAction, regenerateWebsiteAction, setWebsiteApproval
 import type { Draft } from "@/server/studio/queries";
 import { btn, card, Empty } from "../ui";
 import { CancelDialog } from "./cancel-dialog";
+import { ContactDialog } from "./contact-dialog";
 import { Thumb } from "./thumb";
 
 export function DraftList({ drafts }: { drafts: Draft[] }) {
@@ -44,6 +45,7 @@ function DraftCard({ d, index }: { d: Draft; index: number }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [cancelling, setCancelling] = useState(false);
+  const [contact, setContact] = useState(false);
   const approve = () =>
     start(async () => {
       const r = await setWebsiteApprovalAction(d.projectId!, true);
@@ -101,11 +103,15 @@ function DraftCard({ d, index }: { d: Draft; index: number }) {
               <RotateCcw className="h-4 w-4" /> Try again
             </button>
           )}
+          <button type="button" onClick={() => setContact(true)} className={cn(btn.secondary, "h-10 px-4 text-[13.5px]")}>
+            <Contact className="h-4 w-4" /> Contact
+          </button>
           <button type="button" onClick={() => setCancelling(true)} disabled={pending} className={cn(btn.secondary, "h-10 px-4 text-[13.5px] text-[#55534d]")}>
             <X className="h-4 w-4" /> Cancel
           </button>
         </div>
       </div>
+      {contact && <ContactDialog businessId={d.businessId} name={d.name} onClose={() => setContact(false)} />}
       {cancelling && <CancelDialog businessId={d.businessId} name={d.name} onClose={() => setCancelling(false)} />}
     </li>
   );

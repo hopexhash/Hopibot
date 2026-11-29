@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowUp, ArrowUpRight, Check, Loader2, Monitor, Smartphone } from "lucide-react";
+import { ArrowLeft, ArrowUp, ArrowUpRight, Check, Contact, Loader2, Monitor, Smartphone } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { improveWebsiteAction, setWebsiteApprovalAction } from "@/server/actions/websites";
 import { btn } from "../../ui";
+import { ContactDialog } from "../contact-dialog";
 
 const EXAMPLES = ["Make the website more luxurious", "Use a darker colour scheme", "Make the homepage more modern", "Shorten the texts", "Improve the mobile experience"];
 
@@ -21,7 +22,7 @@ export function Editor({
   changes,
 }: {
   project: { id: string; slug: string; ready: boolean; approved: boolean; version: string | null };
-  business: { name: string; sub: string; currentSite: string | null };
+  business: { id: string; name: string; sub: string; currentSite: string | null };
   working: boolean;
   editFailed: string | null;
   changes: Change[];
@@ -32,6 +33,7 @@ export function Editor({
   const [sending, start] = useTransition();
   const [approving, startApprove] = useTransition();
   const [asked, setAsked] = useState(false);
+  const [contact, setContact] = useState(false);
   const box = useRef<HTMLTextAreaElement>(null);
   const busy = working || asked;
 
@@ -92,6 +94,9 @@ export function Editor({
               </button>
             ))}
           </div>
+          <button type="button" onClick={() => setContact(true)} aria-label="Contact details" className={cn(btn.secondary, "h-10 px-3 text-[13.5px] sm:px-4")}>
+            <Contact className="h-4 w-4" /> <span className="hidden sm:inline">Contact</span>
+          </button>
           {business.currentSite && (
             <a href={business.currentSite} target="_blank" rel="noopener noreferrer" className={cn(btn.secondary, "h-10 px-4 text-[13.5px] text-[#55534d]")}>
               Current <ArrowUpRight className="h-4 w-4" />
@@ -150,6 +155,8 @@ export function Editor({
           )}
         </div>
       )}
+
+      {contact && <ContactDialog businessId={business.id} name={business.name} onClose={() => setContact(false)} />}
 
       {/* Prompt */}
       {/* Phones: a bar fixed just above the tab bar. Larger screens: it follows under the preview. */}
