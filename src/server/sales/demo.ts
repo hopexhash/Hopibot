@@ -11,6 +11,10 @@ import { integrationMode } from "../integrations/credentials";
 import { createCheckoutSession } from "../integrations/stripe";
 import { advanceStage, notify } from "../orchestrator/tasks";
 import { getOrgSettings } from "../org";
+import { orderReceivedEmail, ownerAlertEmail } from "@/lib/email/confirmations";
+import { pushSafely } from "../push";
+import { emailContext } from "./email-html";
+import { sendFormEmails } from "./form-mail";
 
 /** Everything the public demo page needs. Only finished (QC-passed) projects are shown. */
 export async function loadDemo(slug: string) {
@@ -129,6 +133,36 @@ export async function placeOrder(raw: unknown): Promise<OrderResult> {
   const total = `€${(priced.oneTimeCents / 100).toFixed(0)}${priced.monthlyCents ? ` + €${(priced.monthlyCents / 100).toFixed(0)}/month` : ""}`;
   await db().insert(schema.crmActivities).values({ organizationId: orgId, businessId: demo.business.id, type: "system", content: `Order placed on the demo page by ${input.name} (${input.email}): ${priced.lines.map((l) => l.name).join(", ")} — ${total}` });
 
+  // The customer gets a confirmation, the owner an e-mail and a notification on the phone.
+  const informed = async (paying: boolean) => {
+    try {
+      const settings = await getOrgSettings(orgId);
+      const lang = demo.lang === "nl" ? "nl" : "en";
+      const ctx = emailContext(settings, lang);
+      const vat = 1 + demo.catalog.vatPct / 100;
+      const eur = (c: number) => `€ ${(c / 100).toLocaleString("nl-NL", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      const totalInc = `${eur(priced.oneTimeCents * vat)}${priced.monthlyCents ? ` + ${eur(priced.monthlyCents * vat)} ${lang === "nl" ? "per maand" : "per month"}` : ""} ${lang === "nl" ? "incl. btw" : "incl. VAT"}`;
+      const base = (process.env.APP_URL ?? "https://wearehopi.nl").replace(/\/+$/, "");
+      const lines = priced.lines.map((l) => `${l.quantity > 1 ? `${l.quantity} × ` : ""}${l.name}`);
+      await Promise.all([
+        pushSafely(orgId, { title: paying ? "Payment started" : "New website order", body: `${demo.business.name} (${input.name}): ${totalInc}`, url: "/console/approved", tag: `order-${order.id}` }),
+        sendFormEmails(orgId, settings, {
+          businessId: demo.business.id,
+          customer: paying ? null : { to: input.email, email: orderReceivedEmail({ ctx, name: input.name, business: demo.business.name, lines, total: totalInc, designUrl: `${base}/d/${input.slug}` }) },
+          owner: ownerAlertEmail({
+            ctx,
+            title: `${paying ? "Betaling gestart" : "Nieuwe bestelaanvraag"}: ${demo.business.name}`,
+            facts: [["Naam", input.name], ["E-mail", input.email], ["Telefoon", input.phone ?? ""], ["Bestelling", lines.join(", ")], ["Totaal", totalInc], ["Ontwerp", `${base}/d/${input.slug}`]],
+            note: note || null,
+            href: `${base}/businesses/${demo.business.id}`,
+          }),
+        }),
+      ]);
+    } catch (err) {
+      console.error("[order mail]", (err as Error).message);
+    }
+  };
+
   if (demo.paymentsLive) {
     try {
       const base = process.env.APP_URL ?? "http://localhost:3000";
@@ -144,6 +178,7 @@ export async function placeOrder(raw: unknown): Promise<OrderResult> {
       await db().update(schema.orders).set({ status: "checkout_started", stripeSessionId: session.id, updatedAt: new Date() }).where(eq(schema.orders.id, order.id));
       await advanceStage(demo.business.id, "CHECKOUT_STARTED", orgId);
       await notify(orgId, "Checkout started", `${demo.business.name} started paying for ${total}.`, `/businesses/${demo.business.id}`, "info");
+      await informed(true);
       return { ok: true, mode: "checkout", url: session.url };
     } catch (err) {
       // Payment could not be started: keep the order as a request so the sale is not lost.
@@ -152,5 +187,6 @@ export async function placeOrder(raw: unknown): Promise<OrderResult> {
   }
   await advanceStage(demo.business.id, "INTERESTED", orgId);
   await notify(orgId, "New website order request", `${demo.business.name} (${input.name}) wants ${total}. Contact them to confirm and arrange payment.`, `/businesses/${demo.business.id}`, "approval");
+  await informed(false);
   return { ok: true, mode: "requested" };
 }

@@ -7,6 +7,9 @@ import { db, schema } from "../db";
 import { saveLead } from "../leads/save";
 import { notify } from "../orchestrator/tasks";
 import { pushSafely } from "../push";
+import { ownerAlertEmail, requestReceivedEmail } from "@/lib/email/confirmations";
+import { emailContext } from "../sales/email-html";
+import { sendFormEmails } from "../sales/form-mail";
 import { rateLimit, RateLimitError } from "../ratelimit";
 import { requestInquiryBuild } from "../sales/inquiry";
 import { getSiteOrg } from "../site";
@@ -116,6 +119,23 @@ export async function submitInquiryAction(_prev: InquiryState, form: FormData): 
       : build === "exists"
         ? "Building their website was approved before."
         : "Start their design from Websites → Requests.";
+  try {
+    const ctx = emailContext(org.settings, p.lang);
+    const base = (process.env.APP_URL ?? "https://wearehopi.nl").replace(/\/+$/, "");
+    await sendFormEmails(org.id, org.settings, {
+      businessId,
+      customer: { to: p.email, email: requestReceivedEmail({ ctx, name: p.name, business: p.company }) },
+      owner: ownerAlertEmail({
+        ctx,
+        title: `Nieuwe aanvraag: ${p.company}`,
+        facts: [["Naam", p.name], ["E-mail", p.email], ["Telefoon", p.phone ?? ""], ["Plaats", p.city ?? ""], ["Website", p.website ?? ""], ["Pakket", p.package ?? ""], ["Pagina", p.source]],
+        note: p.message || null,
+        href: `${base}/live`,
+      }),
+    });
+  } catch (err) {
+    console.error("Could not send the e-mails for an enquiry", err);
+  }
   await pushSafely(org.id, { title: "New website request", body: `${p.company} (${p.name}) filled in the form.`, url: "/console", tag: `request-${businessId}` });
   await notify(org.id, "New enquiry from the website", `${p.company} (${p.name})${p.package ? `, package ${p.package}` : ""}${p.lang === "en" ? ", wrote in English (reply in English)" : ""}. ${next}`, "/approvals", build === "failed" ? "warning" : "success");
   return { ok: true };
