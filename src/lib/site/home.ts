@@ -48,7 +48,7 @@ export const HOME = {
     items: [
       { title: ["Eerst zien.", "Dan beslissen."], text: "Je krijgt een ontwerp van je eigen website voordat je iets betaalt. Bevalt het niet, dan stopt het daar en zit je nergens aan vast. [Zo werkt het gratis ontwerp](/gratis-websiteontwerp)." },
       { title: ["Geen", "sjablonen."], text: "Elk ontwerp krijgt zijn eigen letters, kleuren en opbouw. Geen twee websites hetzelfde, en zeker niet die van je concurrent." },
-      { title: ["Vaste", "prijzen."], text: "Een website heeft bij ons een vast bedrag, vanaf {from} exclusief btw. Je weet vooraf waar je aan toe bent. [Bekijk de prijzen](/prijzen)." },
+      { title: ["Vaste", "prijzen."], text: "Een website heeft bij ons een vast bedrag, vanaf {from} inclusief btw. Je weet vooraf waar je aan toe bent. [Bekijk de prijzen](/prijzen)." },
       { title: ["Eén", "aanspreekpunt."], text: "Van het eerste ontwerp tot hosting en [onderhoud](/website-onderhoud) daarna. Jij hoeft niets technisch te doen." },
     ],
   },
@@ -82,7 +82,7 @@ export const PROCESS = [
 
 export const HOME_FAQ = [
   { q: "Is het ontwerp echt gratis?", a: "Ja. Je ziet eerst een ontwerp van je eigen website. Pas als het bevalt en je een pakket kiest, betaal je. Bevalt het niet, dan zit je nergens aan vast." },
-  { q: "Wat kost een website laten maken bij HOPI?", a: "Een one-page website kost {starter}, een complete website {business} en een op maat ontworpen website {premium}. Dat zijn eenmalige bedragen, exclusief {vat} btw. Hosting en onderhoud kosten vanaf {hosting} per maand. Het volledige overzicht staat op de pagina [prijzen](/prijzen)." },
+  { q: "Wat kost een website laten maken bij HOPI?", a: "Een one-page website kost {starter}, een complete website {business} en een op maat ontworpen website {premium}. Dat zijn eenmalige bedragen, inclusief {vat} btw. Hosting en onderhoud kosten vanaf {hosting} per maand. Het volledige overzicht staat op de pagina [prijzen](/prijzen)." },
   { q: "Is HOPI een website bouwer waarmee ik zelf aan de slag moet?", a: "Nee. Een website bouwer is een programma waarin je zelf sleept en typt. Wij zijn een bureau: wij ontwerpen en bouwen je website voor je. Het verschil lees je in [website laten maken of zelf bouwen](/blog/website-laten-maken-of-zelf-bouwen)." },
   { q: "Hoe snel staat mijn website online?", a: "Dat hangt af van het pakket en van hoe snel teksten en foto's rond zijn. Zodra je akkoord geeft op het ontwerp, spreken we samen een planning af." },
   { q: "Ik heb al een website. Kan die vervangen worden?", a: "Ja. We maken een nieuw ontwerp dat je naast je huidige website kunt leggen. Lees meer over een [website redesign](/website-redesign)." },

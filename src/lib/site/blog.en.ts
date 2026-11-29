@@ -68,7 +68,7 @@ These ongoing costs are often tucked away in the small print of quotes, even tho
 
 ## What does a website from HOPI cost?
 
-We work with fixed prices, excluding {vat} VAT:
+We work with fixed prices, including {vat} VAT:
 
 | Package | Price | What you get |
 | Starter | {starter} | A professional one-page website |
@@ -129,7 +129,7 @@ Estimate how many hours you'll spend building, writing and maintaining it yourse
 
 ## The middle way: see first, then decide
 
-The biggest objection to having a website made is that you don't know beforehand what you'll get. At HOPI we solve that by reversing the order. You first see a free design of your own website, with your name and services in it. If you don't like it, it stops there. If you do, you choose a package from {starter}, excluding VAT.
+The biggest objection to having a website made is that you don't know beforehand what you'll get. At HOPI we solve that by reversing the order. You first see a free design of your own website, with your name and services in it. If you don't like it, it stops there. If you do, you choose a package from {starter}, including VAT.
 
 > Still in two minds? [Request a free design](#contact) and put it next to what you would build yourself.`,
     related: ["/en/website-design", "/en/website-design/freelancers", "/en/blog/get-more-customers-from-your-website", "/en/blog/how-much-does-a-website-cost"],
@@ -360,7 +360,7 @@ If you recognise two or more of these, it's time to sort out maintenance properl
 
 ## What maintenance costs at HOPI
 
-We have three subscriptions, excluding {vat} VAT:
+We have three subscriptions, including {vat} VAT:
 
 | Subscription | Per month | What's included |
 | Hosting & Maintenance | {hosting} | Hosting, SSL, security updates, backups and monitoring |
@@ -597,7 +597,7 @@ Between an off-the-shelf template and fully custom work there's an option you se
 
 We have twelve website designs that we designed ourselves, by hand. They're not in a theme store, so you don't share your website with hundreds of businesses that bought the same theme. Your website gets one of those designs and is filled with your name, services, opening hours and text. We then finalise the text and photos together with you.
 
-What it isn't: fully custom work from a blank page. The basic structure of the design is fixed, and that's exactly why it can be done quickly and for a fixed price. If you need more, such as a fully custom design or a reservation or booking system, that's what the Premium package is for. We make online shops and web applications on a quotation basis. All prices exclude {vat} VAT.
+What it isn't: fully custom work from a blank page. The basic structure of the design is fixed, and that's exactly why it can be done quickly and for a fixed price. If you need more, such as a fully custom design or a reservation or booking system, that's what the Premium package is for. We make online shops and web applications on a quotation basis. All prices include {vat} VAT.
 
 | Route at HOPI | What you get | Price |
 | Our own design, filled in for you | A one-page or complete website in one of our twelve designs | {starter} or {business} |

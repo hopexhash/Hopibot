@@ -1,7 +1,7 @@
 import "./guard";
 import { asc, eq } from "drizzle-orm";
 import { cache } from "react";
-import { DEFAULT_CATALOG, eur, parseCatalog, type Catalog } from "@/lib/catalog";
+import { withVat, DEFAULT_CATALOG, eur, parseCatalog, type Catalog } from "@/lib/catalog";
 import { parseOrgSettings, type OrgSettings } from "@/lib/settings";
 import { db, schema } from "./db";
 
@@ -58,7 +58,8 @@ export const getSiteData = cache(async (): Promise<SiteData> => {
   } catch {
     org = null;
   }
-  const catalog = org?.catalog ?? DEFAULT_CATALOG;
+  // Every price on the website includes btw.
+  const catalog = withVat(org?.catalog ?? DEFAULT_CATALOG);
   const s = org?.settings ?? parseOrgSettings({});
   const pkg = (key: string) => {
     const p = catalog.packages.find((x) => x.key === key && x.enabled);

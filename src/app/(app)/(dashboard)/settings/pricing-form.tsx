@@ -51,7 +51,7 @@ export function PricingForm({ settings, canAdmin }: { settings: OrgSettings; can
         <CardHeader>
           <div>
             <CardTitle>Website packages</CardTitle>
-            <CardDescription>One-time prices shown on every demo page, excluding VAT. Switch a package off to stop offering it.</CardDescription>
+            <CardDescription>Enter one-time prices excluding VAT. Customers always see them including VAT, on the website, demo pages and in e-mails. Switch a package off to stop offering it.</CardDescription>
           </div>
         </CardHeader>
         <CardContent>

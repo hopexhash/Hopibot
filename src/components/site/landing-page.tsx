@@ -291,7 +291,7 @@ export async function LandingPage({ landing: l }: { landing: Landing }) {
                       Fixed prices, <em>no</em> surprises
                     </h2>
                     <p>
-                      The design up front is free. After that you choose a package for a fixed amount, excluding {v.vat} VAT. Hosting and maintenance from {v.hosting} a month. <Link href="/en/pricing">All prices and extras</Link>
+                      The design up front is free. After that you choose a package for a fixed amount, including {v.vat} VAT. Hosting and maintenance from {v.hosting} a month. <Link href="/en/pricing">All prices and extras</Link>
                     </p>
                   </>
                 ) : (
@@ -300,7 +300,7 @@ export async function LandingPage({ landing: l }: { landing: Landing }) {
                       Vaste prijzen, <em>geen</em> verrassingen
                     </h2>
                     <p>
-                      Het ontwerp vooraf is gratis. Daarna kies je een pakket voor een vast bedrag, exclusief {v.vat} btw. Hosting en onderhoud vanaf {v.hosting} per maand. <Link href="/prijzen">Alle prijzen en extra&apos;s</Link>
+                      Het ontwerp vooraf is gratis. Daarna kies je een pakket voor een vast bedrag, inclusief {v.vat} btw. Hosting en onderhoud vanaf {v.hosting} per maand. <Link href="/prijzen">Alle prijzen en extra&apos;s</Link>
                     </p>
                   </>
                 )}

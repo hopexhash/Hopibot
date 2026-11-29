@@ -62,7 +62,18 @@ export function parseCatalog(raw: unknown): Catalog {
   return res.success ? res.data : DEFAULT_CATALOG;
 }
 
-export const eur = (cents: number, digits = 0) => new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR", minimumFractionDigits: digits, maximumFractionDigits: digits }).format(cents / 100);
+/** Euros; whole amounts without cents, anything else to the cent (a price incl. btw is shown exactly). */
+export const eur = (cents: number, digits?: number) => {
+  const d = digits ?? (Math.round(cents) % 100 === 0 ? 0 : 2);
+  return new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR", minimumFractionDigits: d, maximumFractionDigits: d }).format(cents / 100);
+};
+
+/** The catalogue as customers see it: every price including btw (prices are stored excluding btw). */
+export function withVat(catalog: Catalog): Catalog {
+  const f = 1 + catalog.vatPct / 100;
+  const inc = <T extends { priceCents: number | null }>(x: T): T => ({ ...x, priceCents: x.priceCents === null ? null : Math.round(x.priceCents * f) });
+  return { ...catalog, packages: catalog.packages.map(inc), plans: catalog.plans.map(inc), addons: catalog.addons.map(inc) };
+}
 
 export type OrderSelection = { packageKey: string; planKey?: string | null; addons?: Record<string, number> };
 export type OrderLine = { key: string; name: string; kind: "one_time" | "monthly"; unitCents: number; quantity: number };

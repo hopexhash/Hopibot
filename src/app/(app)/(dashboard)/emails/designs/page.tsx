@@ -32,7 +32,7 @@ export default async function EmailDesignsPage({ searchParams }: { searchParams:
     { label: "Business address (required in every email)", ok: Boolean(s.agencyAddress), value: s.agencyAddress || "not set" },
     { label: "KvK number", ok: Boolean(s.kvkNumber), value: s.kvkNumber || "not set (left out of the footer)" },
     { label: "Website", ok: Boolean(s.agencyWebsite), value: s.agencyWebsite || "not set" },
-    { label: "Lowest package price", ok: Boolean(ctx.fromPrice), value: ctx.fromPrice ? `${ctx.fromPrice} excl. ${ctx.vat} VAT (from Settings → Pricing)` : "no fixed price: the price line is left out" },
+    { label: "Lowest package price", ok: Boolean(ctx.fromPrice), value: ctx.fromPrice ? `${ctx.fromPrice} incl. ${ctx.vat} VAT (from Settings → Pricing)` : "no fixed price: the price line is left out" },
   ];
 
   return (

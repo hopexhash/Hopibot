@@ -126,7 +126,7 @@ describe("HTML email", () => {
       design: { bg: "#fbeee6", ink: "#3b1e24", accent: "#b8455b", displayFont: "Georgia" },
       unsubscribeUrl: "https://app.example/u/tok",
     });
-    for (const s of ["Bekijk je websiteconcept", "Bekijk pakketten en prijzen", "https://app.example/d/bakkerij#order", "https://app.example/u/tok", "vanaf € 299 eenmalig, exclusief 21% btw", "openbaar vermeld"]) expect(html).toContain(s);
+    for (const s of ["Bekijk je websiteconcept", "Bekijk pakketten en prijzen", "https://app.example/d/bakkerij#order", "https://app.example/u/tok", "vanaf € 299 eenmalig, inclusief 21% btw", "openbaar vermeld"]) expect(html).toContain(s);
     expect(html).toContain("Bakkerij &amp; Zn");
     expect(html).not.toContain("<b>team</b>");
     expect(html).not.toMatch(/<script/i);

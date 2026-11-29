@@ -46,7 +46,7 @@ export const HOME_EN = {
     items: [
       { title: ["See first.", "Then decide."], text: "You get a design of your own website before you pay anything. If you don't like it, it ends there and you're not tied to anything." },
       { title: ["No", "templates."], text: "Every design gets its own typefaces, colours and layout. No two websites are the same, and certainly not yours and your competitor's." },
-      { title: ["Fixed", "prices."], text: "A website has a fixed price with us, from {from} excluding VAT. You know where you stand beforehand. [See the prices](/en/pricing)." },
+      { title: ["Fixed", "prices."], text: "A website has a fixed price with us, from {from} including VAT. You know where you stand beforehand. [See the prices](/en/pricing)." },
       { title: ["One", "point of contact."], text: "From the first design to hosting and [maintenance](/en/website-maintenance) afterwards. You don't have to do anything technical." },
     ],
   },
@@ -80,7 +80,7 @@ export const PROCESS_EN = [
 
 export const HOME_FAQ_EN = [
   { q: "Is the design really free?", a: "Yes. First you see a design of your own website. You only pay if you like it and choose a package. If you don't like it, you're not tied to anything." },
-  { q: "How much does a website from HOPI cost?", a: "A one-page website costs {starter}, a complete website {business} and a custom-designed website {premium}. These are one-off amounts, excluding {vat} VAT. Hosting and maintenance cost from {hosting} per month. The full overview is on the [pricing](/en/pricing) page." },
+  { q: "How much does a website from HOPI cost?", a: "A one-page website costs {starter}, a complete website {business} and a custom-designed website {premium}. These are one-off amounts, including {vat} VAT. Hosting and maintenance cost from {hosting} per month. The full overview is on the [pricing](/en/pricing) page." },
   { q: "Is HOPI a website builder I have to work with myself?", a: "No. A website builder is a program where you drag and type everything yourself. We are an agency: we design and build your website for you. You can read about the difference in [hiring a web designer or building it yourself](/en/blog/hire-a-web-designer-or-build-it-yourself)." },
   { q: "How quickly will my website be online?", a: "That depends on the package and on how quickly the copy and photos are ready. As soon as you approve the design, we agree on a schedule together." },
   { q: "I already have a website. Can it be replaced?", a: "Yes. We make a new design that you can put next to your current website. Read more about a [website redesign](/en/website-redesign)." },

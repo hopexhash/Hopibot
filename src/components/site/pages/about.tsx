@@ -28,7 +28,7 @@ const T = {
     whatH: "Wat HOPI doet",
     what: (from: string, vat: string) => (
       <>
-        We ontwerpen en bouwen websites voor ondernemers, zetten ze online en houden ze daarna bij. Een website heeft bij ons een vaste prijs, vanaf {from} exclusief {vat} btw. Webshops en maatwerk maken we op offerte. Wat een website precies kost en wat erbij hoort, staat op de pagina <Link href="/prijzen">prijzen</Link>; hoe een traject verloopt lees je bij{" "}
+        We ontwerpen en bouwen websites voor ondernemers, zetten ze online en houden ze daarna bij. Een website heeft bij ons een vaste prijs, vanaf {from} inclusief {vat} btw. Webshops en maatwerk maken we op offerte. Wat een website precies kost en wat erbij hoort, staat op de pagina <Link href="/prijzen">prijzen</Link>; hoe een traject verloopt lees je bij{" "}
         <Link href="/website-laten-maken">website laten maken</Link>.
       </>
     ),
@@ -86,7 +86,7 @@ const T = {
     whatH: "What HOPI does",
     what: (from: string, vat: string) => (
       <>
-        We design and build websites for businesses, put them online and keep them up to date afterwards. A website with us has a fixed price, from {from} excluding {vat} VAT. We make online shops and custom work on a quotation basis. What a website costs exactly and what is included is on the <Link href="/en/pricing">pricing</Link> page; you can read how the process works on{" "}
+        We design and build websites for businesses, put them online and keep them up to date afterwards. A website with us has a fixed price, from {from} including {vat} VAT. We make online shops and custom work on a quotation basis. What a website costs exactly and what is included is on the <Link href="/en/pricing">pricing</Link> page; you can read how the process works on{" "}
         <Link href="/en/website-design">website design</Link>.
       </>
     ),

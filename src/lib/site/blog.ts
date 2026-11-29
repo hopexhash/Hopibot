@@ -91,7 +91,7 @@ Deze doorlopende kosten worden in offertes nogal eens klein gedrukt, terwijl ze 
 
 ## Wat kost een website bij HOPI?
 
-Wij werken met vaste prijzen, exclusief {vat} btw:
+Wij werken met vaste prijzen, inclusief {vat} btw:
 
 | Pakket | Prijs | Wat je krijgt |
 | Starter | {starter} | Een professionele one-page website |
@@ -152,7 +152,7 @@ Schat hoeveel uur je kwijt bent aan zelf bouwen, schrijven en bijhouden, en verm
 
 ## De tussenweg: eerst zien, dan beslissen
 
-Het grootste bezwaar tegen laten maken is dat je vooraf niet weet wat je krijgt. Bij HOPI lossen we dat op door de volgorde om te draaien. Je ziet eerst gratis een ontwerp van je eigen website, met je naam en diensten erin. Bevalt het niet, dan stopt het daar. Bevalt het wel, dan kies je een pakket vanaf {starter}, exclusief btw.
+Het grootste bezwaar tegen laten maken is dat je vooraf niet weet wat je krijgt. Bij HOPI lossen we dat op door de volgorde om te draaien. Je ziet eerst gratis een ontwerp van je eigen website, met je naam en diensten erin. Bevalt het niet, dan stopt het daar. Bevalt het wel, dan kies je een pakket vanaf {starter}, inclusief btw.
 
 > Twijfel je nog? [Vraag een gratis ontwerp aan](#contact) en leg het naast wat je zelf zou bouwen.`,
     related: ["/website-laten-maken", "/website-laten-maken/zzp", "/blog/meer-klanten-via-je-website", "/blog/wat-kost-een-website-laten-maken"],
@@ -383,7 +383,7 @@ Herken je er twee of meer, dan is het tijd om het onderhoud goed te regelen, of 
 
 ## Wat onderhoud bij HOPI kost
 
-Wij hebben drie abonnementen, exclusief {vat} btw:
+Wij hebben drie abonnementen, inclusief {vat} btw:
 
 | Abonnement | Per maand | Wat erin zit |
 | Hosting & Onderhoud | {hosting} | Hosting, SSL, beveiligingsupdates, back-ups en monitoring |
@@ -620,7 +620,7 @@ Tussen een template van de plank en volledig maatwerk zit een vorm die steeds va
 
 We hebben twaalf websiteontwerpen die we zelf met de hand hebben ontworpen. Die staan niet in een themawinkel, dus je deelt je website niet met honderden bedrijven die hetzelfde thema hebben gekocht. Jouw website krijgt een van die ontwerpen en wordt gevuld met jouw naam, diensten, openingstijden en teksten. De teksten en foto's maken we daarna samen met jou definitief.
 
-Wat het niet is: volledig maatwerk vanaf een leeg vel. De basisopbouw van het ontwerp ligt vast, en juist daardoor kan het snel en voor een vaste prijs. Heb je meer nodig, zoals een ontwerp dat helemaal op maat is of een reserverings- of boekingssysteem, dan is daar het Premium-pakket voor. Webshops en webapplicaties maken we op offerte. Alle prijzen zijn exclusief {vat} btw.
+Wat het niet is: volledig maatwerk vanaf een leeg vel. De basisopbouw van het ontwerp ligt vast, en juist daardoor kan het snel en voor een vaste prijs. Heb je meer nodig, zoals een ontwerp dat helemaal op maat is of een reserverings- of boekingssysteem, dan is daar het Premium-pakket voor. Webshops en webapplicaties maken we op offerte. Alle prijzen zijn inclusief {vat} btw.
 
 | Route bij HOPI | Wat je krijgt | Prijs |
 | Eigen ontwerp, ingevuld voor jou | Een one-page of complete website in een van onze twaalf ontwerpen | {starter} of {business} |
@@ -844,7 +844,7 @@ Niet elk bedrijf heeft tien pagina's nodig. Voor veel zelfstandigen en kleine za
 
 ## Wat "professioneel" betekent
 
-Een professionele website hoeft niet groot of duur te zijn. Hij moet vooral kloppen: actuele informatie, snel op een telefoon, contact met één tik en een uitstraling die past bij je bedrijf. Bij HOPI zie je eerst gratis een ontwerp van je eigen website, zodat je kunt beoordelen of het past voordat je iets betaalt. Websites hebben een vaste prijs vanaf {from}, exclusief btw.
+Een professionele website hoeft niet groot of duur te zijn. Hij moet vooral kloppen: actuele informatie, snel op een telefoon, contact met één tik en een uitstraling die past bij je bedrijf. Bij HOPI zie je eerst gratis een ontwerp van je eigen website, zodat je kunt beoordelen of het past voordat je iets betaalt. Websites hebben een vaste prijs vanaf {from}, inclusief btw.
 
 > Benieuwd hoe jouw website eruit kan zien? [Vraag een gratis ontwerp aan](#contact). Je zit nergens aan vast.`,
     related: ["/website-laten-maken", "/gratis-websiteontwerp", "/blog/waar-moet-een-goede-bedrijfswebsite-aan-voldoen", "/blog/beter-vindbaar-in-google"],

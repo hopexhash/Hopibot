@@ -215,7 +215,7 @@ describe("website enquiry: the email with the design", () => {
     expect(e.text.startsWith("Hoi Sanne,")).toBe(true);
     expect(e.text).toMatch(/Je zit nergens aan vast/);
     expect(e.text).toMatch(/Groet,\nUmut/);
-    expect(e.text).toMatch(/€ 299 eenmalig, exclusief 21% btw/);
+    expect(e.text).toMatch(/€ 299 eenmalig, inclusief 21% btw/);
     // Formal "u/uw" never appears in the Dutch copy (links stripped first).
     const words = (x: string) => visible(x).replace(/https?:\/\/\S+/g, "");
     expect(words(e.text)).not.toMatch(/\b(u|uw)\b/i);

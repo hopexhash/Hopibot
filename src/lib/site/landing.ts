@@ -69,7 +69,7 @@ export const PILLAR: Landing = {
     {
       h2: "Wat kost een website laten maken?",
       body: [
-        "Bij HOPI betaal je een vast bedrag: {starter} voor een one-page website, {business} voor een complete website en {premium} voor een op maat ontworpen site met bijvoorbeeld een reserverings- of boekingssysteem. Hosting en onderhoud kosten vanaf {hosting} per maand. Alle prijzen zijn exclusief {vat} btw en staan op de pagina [prijzen](/prijzen).",
+        "Bij HOPI betaal je een vast bedrag: {starter} voor een one-page website, {business} voor een complete website en {premium} voor een op maat ontworpen site met bijvoorbeeld een reserverings- of boekingssysteem. Hosting en onderhoud kosten vanaf {hosting} per maand. Alle prijzen zijn inclusief {vat} btw en staan op de pagina [prijzen](/prijzen).",
         "Wil je weten hoe die bedragen zich verhouden tot de rest van de markt en waar je bij offertes op moet letten? Lees dan [wat kost een website laten maken](/blog/wat-kost-een-website-laten-maken).",
       ],
     },
@@ -157,7 +157,7 @@ export const LANDINGS: Landing[] = [
         h2: "Welk pakket past bij een café of snackbar?",
         body: [
           "Voor een snackbar of koffiezaak met één kaart en vaste tijden is Starter ({starter}) vaak genoeg: een one-page website met de kaart, je openingstijden, een routekaart en een belknop. Een eetcafé of lunchroom met events, een groepsmenu en meerdere pagina's past beter bij Business ({business}).",
-          "Wil je dat gasten online een tafel of groep reserveren via je reserveringssysteem, dan zit die koppeling in Premium ({premium}) of neem je hem als extra. Alle prijzen zijn exclusief {vat} btw.",
+          "Wil je dat gasten online een tafel of groep reserveren via je reserveringssysteem, dan zit die koppeling in Premium ({premium}) of neem je hem als extra. Alle prijzen zijn inclusief {vat} btw.",
         ],
       },
     ],
@@ -463,7 +463,7 @@ export const LANDINGS: Landing[] = [
       {
         h2: "Webshop of een website met een paar producten?",
         body: [
-          "Niet iedereen die iets wil verkopen, heeft een volledige webshop nodig. Verkoop je een handvol producten of vooral diensten, dan kan een gewone website met een duidelijke bestel- of contactknop genoeg zijn. Die maken we wel voor een vaste prijs, vanaf {from} exclusief btw. De vaste pakketten verderop op deze pagina gelden voor zulke websites, niet voor een webshop.",
+          "Niet iedereen die iets wil verkopen, heeft een volledige webshop nodig. Verkoop je een handvol producten of vooral diensten, dan kan een gewone website met een duidelijke bestel- of contactknop genoeg zijn. Die maken we wel voor een vaste prijs, vanaf {from} inclusief btw. De vaste pakketten verderop op deze pagina gelden voor zulke websites, niet voor een webshop.",
           "Wil je echt online afrekenen met een winkelmandje, dan is een webshop de logische keuze. Twijfel je, vertel het bij je aanvraag; dan zeggen we eerlijk wat bij jou past. Ben je zelfstandige, kijk dan ook bij [website laten maken als zzp'er](/website-laten-maken/zzp).",
         ],
       },
@@ -488,7 +488,7 @@ export const LANDINGS: Landing[] = [
     service: "Website laten maken voor zzp'ers",
     keywords: { primary: "website laten maken zzp", secondary: ["zzp website laten maken", "website zzp'er", "betaalbare website zzp"] },
     title: "Website laten maken als zzp'er: vanaf {from} | HOPI",
-    description: "Als zzp'er een professionele website zonder gedoe. Eerst gratis een ontwerp zien, daarna een vaste prijs vanaf {from} excl. btw. Wij regelen de techniek.",
+    description: "Als zzp'er een professionele website zonder gedoe. Eerst gratis een ontwerp zien, daarna een vaste prijs vanaf {from} incl. btw. Wij regelen de techniek.",
     eyebrow: "Website voor zzp'ers",
     h1: "Website laten maken als *zzp'er*",
     intro: "Als zzp'er ben je je eigen directeur, boekhouder en marketingafdeling. Een website bouwen komt daar slecht bij, terwijl klanten je wel eerst online opzoeken. Wij maken een ontwerp van je website klaar, jij bekijkt het en beslist dan pas.",
@@ -518,7 +518,7 @@ export const LANDINGS: Landing[] = [
     addonsTitle: "Handig als je net begint",
     faq: [
       { q: "Ik ben net gestart en heb nog geen logo of huisstijl. Kan dat?", a: "Ja. We kiezen in het ontwerp kleuren en letters die bij je vak passen. Een logo-ontwerp is als extra beschikbaar." },
-      { q: "Wat kost een website voor een zzp'er per maand?", a: "De website zelf is een eenmalig bedrag vanaf {starter}. Daarna betaal je voor hosting en onderhoud vanaf {hosting} per maand. Alle bedragen zijn exclusief btw." },
+      { q: "Wat kost een website voor een zzp'er per maand?", a: "De website zelf is een eenmalig bedrag vanaf {starter}. Daarna betaal je voor hosting en onderhoud vanaf {hosting} per maand. Alle bedragen zijn inclusief btw." },
       { q: "Kan ik ook een zakelijk e-mailadres op mijn eigen domeinnaam krijgen?", a: "Ja. Het instellen van zakelijke e-mail op je eigen domeinnaam is als extra beschikbaar." },
     ],
     related: ["/prijzen", "/website-laten-maken", "/blog/website-laten-maken-of-zelf-bouwen", "/website-laten-maken/mkb"],
@@ -572,7 +572,7 @@ export const LANDINGS: Landing[] = [
     service: "Website onderhoud en hosting",
     keywords: { primary: "website onderhoud", secondary: ["website laten onderhouden", "website onderhoud abonnement", "hosting en onderhoud website"] },
     title: "Website onderhoud en hosting vanaf {hosting} per maand | HOPI",
-    description: "Hosting, SSL, back-ups, updates en wijzigingen voor je website. Onderhoud vanaf {hosting} per maand excl. btw, zonder technische zorgen.",
+    description: "Hosting, SSL, back-ups, updates en wijzigingen voor je website. Onderhoud vanaf {hosting} per maand incl. btw, zonder technische zorgen.",
     eyebrow: "Website onderhoud",
     h1: "Website onderhoud, *zonder* omkijken",
     intro: "Een website die niet wordt bijgehouden, veroudert sneller dan je denkt: openingstijden kloppen niet meer, software loopt achter en de pagina's worden trager. Met een onderhoudsabonnement blijft je website online, veilig en actueel, zonder dat jij erover hoeft na te denken.",
@@ -594,7 +594,7 @@ export const LANDINGS: Landing[] = [
           "**Hosting & Onderhoud, {hosting} per maand.** Hosting, SSL, beveiligingsupdates, back-ups en technische monitoring. Voor wie zelden iets verandert.",
           "**Website Care, {care} per maand.** Alles uit Hosting & Onderhoud, plus maandelijkse inhoudswijzigingen en support met voorrang. Voor zaken waar prijzen, tijden of het aanbod regelmatig wijzigen.",
           "**Growth, {growth} per maand.** Alles uit Website Care, plus maandelijkse SEO-verbeteringen, prestatierapporten en optimalisatie van je Google Bedrijfsprofiel.",
-          "De bedragen zijn exclusief {vat} btw. De abonnementen zijn bedoeld voor websites die wij voor je hebben gebouwd. De voorwaarden, zoals de looptijd, staan in je orderbevestiging.",
+          "De bedragen zijn inclusief {vat} btw. De abonnementen zijn bedoeld voor websites die wij voor je hebben gebouwd. De voorwaarden, zoals de looptijd, staan in je orderbevestiging.",
         ],
       },
     ],
@@ -638,7 +638,7 @@ export const LANDINGS: Landing[] = [
       },
       {
         h2: "Wat kost een redesign?",
-        body: ["Hetzelfde als een nieuwe website: {starter} voor een one-page website, {business} voor een complete website en {premium} voor een op maat ontworpen site. Alle prijzen zijn exclusief {vat} btw. Het volledige overzicht staat bij [prijzen](/prijzen)."],
+        body: ["Hetzelfde als een nieuwe website: {starter} voor een one-page website, {business} voor een complete website en {premium} voor een op maat ontworpen site. Alle prijzen zijn inclusief {vat} btw. Het volledige overzicht staat bij [prijzen](/prijzen)."],
       },
     ],
     faq: [
@@ -689,7 +689,7 @@ export const LANDINGS: Landing[] = [
       },
       {
         h2: "Wat kost webdesign?",
-        body: ["Bij ons heeft een website een vaste prijs, ontwerp en bouw inbegrepen: {starter} voor een one-page website, {business} voor een complete website en {premium} voor een op maat ontworpen website. Alle prijzen zijn exclusief {vat} btw. Webshops en webapplicaties maken we op offerte. Het volledige overzicht staat bij [prijzen](/prijzen)."],
+        body: ["Bij ons heeft een website een vaste prijs, ontwerp en bouw inbegrepen: {starter} voor een one-page website, {business} voor een complete website en {premium} voor een op maat ontworpen website. Alle prijzen zijn inclusief {vat} btw. Webshops en webapplicaties maken we op offerte. Het volledige overzicht staat bij [prijzen](/prijzen)."],
       },
     ],
     work: "creative-agency",
@@ -744,7 +744,7 @@ export const LANDINGS: Landing[] = [
       },
       {
         h2: "Wat het daarna kost",
-        body: ["Kies je voor de website, dan betaal je een vast bedrag: {starter} voor een one-page website, {business} voor een complete website of {premium} voor een op maat ontworpen website, exclusief {vat} btw. Hosting en onderhoud kosten vanaf {hosting} per maand. Alles staat op de pagina [prijzen](/prijzen)."],
+        body: ["Kies je voor de website, dan betaal je een vast bedrag: {starter} voor een one-page website, {business} voor een complete website of {premium} voor een op maat ontworpen website, inclusief {vat} btw. Hosting en onderhoud kosten vanaf {hosting} per maand. Alles staat op de pagina [prijzen](/prijzen)."],
       },
     ],
     faq: [
@@ -764,7 +764,7 @@ export const LANDINGS: Landing[] = [
     linkLabel: "Website laten maken in België",
     keywords: { primary: "website laten maken België", secondary: ["webdesign België", "website laten maken Vlaanderen", "website laten maken kmo", "website zelfstandige"] },
     title: "Website laten maken in België, eerst gratis ontwerp | HOPI",
-    description: "Een website laten maken als zelfstandige of kmo in Vlaanderen of Brussel? Bekijk eerst gratis je ontwerp. Vaste prijs vanaf {from} excl. btw.",
+    description: "Een website laten maken als zelfstandige of kmo in Vlaanderen of Brussel? Bekijk eerst gratis je ontwerp. Vaste prijs vanaf {from} incl. btw.",
     eyebrow: "Website laten maken in België",
     h1: "Een website laten maken in *België*",
     intro: "HOPI maakt websites voor zelfstandigen en kmo's in Vlaanderen en Brussel, net zoals voor ondernemers in Nederland. We werken volledig op afstand: je vraagt een ontwerp aan, bekijkt het op je eigen telefoon of computer en beslist dan pas. Op deze pagina staat wat er voor Belgische ondernemers anders is.",
@@ -781,7 +781,7 @@ export const LANDINGS: Landing[] = [
         items: [
           { title: "Taal", text: "Je website is in het Nederlands, in woorden die je klanten gebruiken. Heb je ook Franstalige klanten, bijvoorbeeld in Brussel, dan is een extra taal beschikbaar." },
           { title: "Domeinnaam", text: "Heb je al een .be-domeinnaam, dan koppelen we die. Zo niet, dan helpen we je een passende domeinnaam te registreren." },
-          { title: "Btw", text: "Onze prijzen zijn exclusief btw. Voor diensten tussen ondernemingen in verschillende EU-landen wordt de btw in de regel verlegd als je een geldig btw-nummer hebt. Je boekhouder weet hoe je dat verwerkt." },
+          { title: "Btw", text: "Onze prijzen zijn inclusief btw. Voor diensten tussen ondernemingen in verschillende EU-landen wordt de btw in de regel verlegd als je een geldig btw-nummer hebt; dan betaal je het bedrag zonder btw. Je boekhouder weet hoe je dat verwerkt." },
           { title: "Cookies en privacy", text: "Net als in Nederland vraagt je website vooraf toestemming voor cookies die niet strikt nodig zijn, en heeft hij een privacyverklaring." },
         ],
       },
@@ -789,7 +789,7 @@ export const LANDINGS: Landing[] = [
         h2: "Hoe het werkt, op afstand",
         body: [
           "Je vult het formulier in met je bedrijfsnaam en wat je doet. Wij maken een ontwerp van je website en sturen je een link. Je bekijkt het wanneer het jou uitkomt. Bevalt het, dan kies je een pakket en maken we de website samen af. Bevalt het niet, dan betaal je niets. Hoe het gratis ontwerp precies werkt, lees je bij [gratis websiteontwerp](/gratis-websiteontwerp).",
-          "De pakketten en prijzen zijn dezelfde als in Nederland: {starter}, {business} of {premium} eenmalig, en hosting en onderhoud vanaf {hosting} per maand. Alle bedragen zijn exclusief btw en staan op de pagina [prijzen](/prijzen).",
+          "De pakketten en prijzen zijn dezelfde als in Nederland: {starter}, {business} of {premium} eenmalig, en hosting en onderhoud vanaf {hosting} per maand. Alle bedragen zijn inclusief btw en staan op de pagina [prijzen](/prijzen).",
         ],
       },
       {
@@ -803,7 +803,7 @@ export const LANDINGS: Landing[] = [
       { q: "Werken jullie ook voor klanten in Wallonië?", a: "Onze websites en onze communicatie zijn in het Nederlands. Een Franstalige versie van je website is als extra beschikbaar, maar het contact met ons verloopt in het Nederlands of Engels." },
       { q: "Moet ik naar Nederland komen voor een gesprek?", a: "Nee. Alles verloopt online: de aanvraag, het ontwerp en de afspraken daarna." },
       { q: "Kunnen klanten op mijn website met Bancontact betalen?", a: "Bij een webshop of online bestellen hangt dat af van de betaalprovider die je kiest. De meeste grote betaalproviders ondersteunen Bancontact. Een webshop maken we op offerte." },
-      { q: "Zijn de prijzen in België hetzelfde?", a: "Ja. De bedragen zijn exclusief btw. Of en hoeveel btw je betaalt, hangt af van je situatie, bijvoorbeeld of je een geldig btw-nummer hebt." },
+      { q: "Zijn de prijzen in België hetzelfde?", a: "Ja. De bedragen zijn inclusief btw. Of en hoeveel btw je uiteindelijk betaalt, hangt af van je situatie, bijvoorbeeld of je een geldig btw-nummer hebt." },
     ],
     related: ["/prijzen", "/gratis-websiteontwerp", "/website-laten-maken/mkb", "/website-laten-maken/zzp"],
   },

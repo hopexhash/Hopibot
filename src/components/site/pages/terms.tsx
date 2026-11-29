@@ -24,7 +24,7 @@ export function TermsPage({ lang }: { lang: Locale }) {
 
             <h2>2. Assignment and prices</h2>
             <p>
-              An assignment is formed as soon as you choose a package and we confirm it in writing or by email. The prices are on the <Link href="/en/pricing">pricing</Link> page and in your order confirmation, and are in euros and excluding VAT. What is in your order confirmation takes precedence over what is on the website. We only carry out work that is not included in your package after you have agreed to the price for it.
+              An assignment is formed as soon as you choose a package and we confirm it in writing or by email. The prices are on the <Link href="/en/pricing">pricing</Link> page and in your order confirmation, and are in euros and including VAT. What is in your order confirmation takes precedence over what is on the website. We only carry out work that is not included in your package after you have agreed to the price for it.
             </p>
 
             <h2>3. Payment</h2>
@@ -77,7 +77,7 @@ export function TermsPage({ lang }: { lang: Locale }) {
 
           <h2>2. Opdracht en prijzen</h2>
           <p>
-            Een opdracht komt tot stand zodra je een pakket kiest en wij dat schriftelijk of per e-mail bevestigen. De prijzen staan op de pagina <Link href="/prijzen">prijzen</Link> en in je orderbevestiging, en zijn in euro&apos;s en exclusief btw. Wat in je orderbevestiging staat, gaat voor op wat op de website staat. Werk dat niet in je pakket zit, voeren we alleen uit nadat je daarvoor akkoord hebt gegeven op de prijs.
+            Een opdracht komt tot stand zodra je een pakket kiest en wij dat schriftelijk of per e-mail bevestigen. De prijzen staan op de pagina <Link href="/prijzen">prijzen</Link> en in je orderbevestiging, en zijn in euro&apos;s en inclusief btw. Wat in je orderbevestiging staat, gaat voor op wat op de website staat. Werk dat niet in je pakket zit, voeren we alleen uit nadat je daarvoor akkoord hebt gegeven op de prijs.
           </p>
 
           <h2>3. Betaling</h2>

@@ -151,7 +151,7 @@ export function PriceCards({ catalog, source, lang = "nl" }: { catalog: Catalog;
           <p className="desc">{cat(p.description, lang)}</p>
           <div className="amount">
             {p.priceCents === null ? <b>{en ? "Custom" : "Op maat"}</b> : <b>{eur(p.priceCents)}</b>}
-            <span>{p.priceCents === null ? (en ? "price on request" : "prijs op aanvraag") : en ? "one-off, excl. VAT" : "eenmalig, excl. btw"}</span>
+            <span>{p.priceCents === null ? (en ? "price on request" : "prijs op aanvraag") : en ? "one-off, incl. VAT" : "eenmalig, incl. btw"}</span>
           </div>
           <ul className="feat">
             {p.features.map((f) => (
@@ -191,11 +191,11 @@ export function AddonList({ catalog, keys, title, lang = "nl" }: { catalog: Cata
       </ul>
       {en ? (
         <p>
-          Extras are optional and exclude VAT. All prices are on the <Link href="/en/pricing">pricing</Link> page.
+          Extras are optional and include VAT. All prices are on the <Link href="/en/pricing">pricing</Link> page.
         </p>
       ) : (
         <p>
-          Extra&apos;s zijn optioneel en exclusief btw. Alle prijzen staan op de pagina <Link href="/prijzen">prijzen</Link>.
+          Extra&apos;s zijn optioneel en inclusief btw. Alle prijzen staan op de pagina <Link href="/prijzen">prijzen</Link>.
         </p>
       )}
     </div>
@@ -437,7 +437,7 @@ export function SiteFooter({ data, lang = "nl" }: { data: SiteData; lang?: Local
         </div>
         <div className="ft-legal mono">
           <span>
-            © {new Date().getFullYear()} {data.name} · {en ? `prices excl. ${data.prices.vat} VAT` : `prijzen excl. ${data.prices.vat} btw`}
+            © {new Date().getFullYear()} {data.name} · {en ? `prices incl. ${data.prices.vat} VAT` : `prijzen incl. ${data.prices.vat} btw`}
           </span>
           <Link href={href("/algemene-voorwaarden", lang)}>{en ? "Terms" : "Voorwaarden"}</Link>
           <Link href={href("/privacy", lang)}>Privacy</Link>

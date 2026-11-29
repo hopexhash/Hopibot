@@ -13,7 +13,7 @@ export const PILLAR_EN: Landing = {
   service: "Website design",
   keywords: { primary: "website design netherlands", secondary: ["web design agency netherlands", "professional website design", "business website design", "hire a web designer"] },
   title: "Website design: see it first, then pay | HOPI",
-  description: "Have HOPI make your website. You first see a free design of your own site and only pay if you like it. Fixed prices from {from}, excl. VAT.",
+  description: "Have HOPI make your website. You first see a free design of your own site and only pay if you like it. Fixed prices from {from}, incl. VAT.",
   eyebrow: "Website design",
   h1: "Get a website made, *without* the gamble",
   intro: "Having a website made often feels like a leap in the dark: you pay up front and hope you like the result. At HOPI we turn that around. You first see a design of your own website, with your name, your services and your style. Only when you're happy do you choose a package.",
@@ -40,7 +40,7 @@ export const PILLAR_EN: Landing = {
     {
       h2: "How much does a website cost?",
       body: [
-        "At HOPI you pay a fixed amount: {starter} for a one-page website, {business} for a complete website and {premium} for a custom-designed site with, for example, a reservation or booking system. Hosting and maintenance cost from {hosting} a month. All prices are excluding {vat} VAT and are listed on the [pricing](/en/pricing) page.",
+        "At HOPI you pay a fixed amount: {starter} for a one-page website, {business} for a complete website and {premium} for a custom-designed site with, for example, a reservation or booking system. Hosting and maintenance cost from {hosting} a month. All prices include {vat} VAT and are listed on the [pricing](/en/pricing) page.",
         "Want to know how those amounts compare with the rest of the market and what to look out for in quotes? Then read [how much does a website cost](/en/blog/how-much-does-a-website-cost).",
       ],
     },
@@ -134,7 +134,7 @@ export const LANDINGS_EN: Landing[] = [
         h2: "Which package suits a café or snack bar?",
         body: [
           "For a snack bar or coffee bar with one menu and fixed hours, Starter ({starter}) is often enough: a one-page website with your menu, opening hours, a route map and a call button. A café or lunchroom with events, a group menu and several pages is a better fit for Business ({business}).",
-          "If you want guests to book a table or group online through your reservation system, that connection is included in Premium ({premium}) or you can add it as an extra. All prices are excluding {vat} VAT.",
+          "If you want guests to book a table or group online through your reservation system, that connection is included in Premium ({premium}) or you can add it as an extra. All prices include {vat} VAT.",
         ],
       },
     ],
@@ -463,7 +463,7 @@ export const LANDINGS_EN: Landing[] = [
       {
         h2: "An online shop or a website with a few products?",
         body: [
-          "Not everyone who wants to sell something needs a full online shop. If you sell a handful of products or mainly services, a regular website with a clear order or contact button may be enough. We do make those for a fixed price, from {from} excluding VAT. The fixed packages further down this page apply to websites like that, not to an online shop.",
+          "Not everyone who wants to sell something needs a full online shop. If you sell a handful of products or mainly services, a regular website with a clear order or contact button may be enough. We do make those for a fixed price, from {from} including VAT. The fixed packages further down this page apply to websites like that, not to an online shop.",
           "If you really want customers to check out online with a shopping basket, an online shop is the logical choice. Not sure? Mention it in your request and we'll tell you honestly what suits you. If you're self-employed, also take a look at [website design for freelancers](/en/website-design/freelancers).",
         ],
       },
@@ -488,7 +488,7 @@ export const LANDINGS_EN: Landing[] = [
     service: "Website design for freelancers",
     keywords: { primary: "website for freelancers netherlands", secondary: ["freelancer website design", "website for self-employed", "affordable website for freelancers"] },
     title: "Website design for freelancers: from {from} | HOPI",
-    description: "A professional website without the hassle for freelancers and the self-employed. See a free design first, then a fixed price from {from} excl. VAT.",
+    description: "A professional website without the hassle for freelancers and the self-employed. See a free design first, then a fixed price from {from} incl. VAT.",
     eyebrow: "Website for freelancers",
     h1: "Get a website made as a *freelancer*",
     intro: "As a freelancer or self-employed professional, you're your own director, bookkeeper and marketing department. Building a website is hard to fit in on top of that, even though clients look you up online first. We prepare a design of your website, you take a look and only then decide.",
@@ -518,7 +518,7 @@ export const LANDINGS_EN: Landing[] = [
     addonsTitle: "Handy when you're just starting out",
     faq: [
       { q: "I've just started and don't have a logo or house style yet. Is that OK?", a: "Yes. In the design we choose colours and fonts that suit your trade. A logo design is available as an extra." },
-      { q: "What does a website for a freelancer cost per month?", a: "The website itself is a one-off amount from {starter}. After that you pay for hosting and maintenance from {hosting} a month. All amounts are excluding VAT." },
+      { q: "What does a website for a freelancer cost per month?", a: "The website itself is a one-off amount from {starter}. After that you pay for hosting and maintenance from {hosting} a month. All amounts include VAT." },
       { q: "Can I also get a business email address on my own domain name?", a: "Yes. Setting up business email on your own domain name is available as an extra." },
     ],
     related: ["/en/pricing", "/en/website-design", "/en/blog/hire-a-web-designer-or-build-it-yourself", "/en/website-design/small-business"],
@@ -572,7 +572,7 @@ export const LANDINGS_EN: Landing[] = [
     service: "Website maintenance and hosting",
     keywords: { primary: "website maintenance", secondary: ["website maintenance plan", "website hosting and maintenance", "website care plan"] },
     title: "Website maintenance & hosting from {hosting} a month | HOPI",
-    description: "Hosting, SSL, back-ups, updates and changes for your website. Maintenance from {hosting} a month excl. VAT, without technical worries.",
+    description: "Hosting, SSL, back-ups, updates and changes for your website. Maintenance from {hosting} a month incl. VAT, without technical worries.",
     eyebrow: "Website maintenance",
     h1: "Website maintenance, *without* a second thought",
     intro: "A website that isn't kept up to date ages faster than you think: opening hours are no longer right, software falls behind and pages get slower. With a maintenance plan your website stays online, secure and up to date, without you having to think about it.",
@@ -594,7 +594,7 @@ export const LANDINGS_EN: Landing[] = [
           "**Hosting & Maintenance, {hosting} a month.** Hosting, SSL, security updates, back-ups and technical monitoring. For those who rarely change anything.",
           "**Website Care, {care} a month.** Everything in Hosting & Maintenance, plus monthly content changes and priority support. For businesses whose prices, hours or offering change regularly.",
           "**Growth, {growth} a month.** Everything in Website Care, plus monthly SEO improvements, performance reports and optimisation of your Google Business Profile.",
-          "The amounts are excluding {vat} VAT. The plans are intended for websites we have built for you. The terms, such as the contract period, are in your order confirmation.",
+          "The amounts include {vat} VAT. The plans are intended for websites we have built for you. The terms, such as the contract period, are in your order confirmation.",
         ],
       },
     ],
@@ -638,7 +638,7 @@ export const LANDINGS_EN: Landing[] = [
       },
       {
         h2: "How much does a redesign cost?",
-        body: ["The same as a new website: {starter} for a one-page website, {business} for a complete website and {premium} for a custom-designed site. All prices are excluding {vat} VAT. The full overview is on [pricing](/en/pricing)."],
+        body: ["The same as a new website: {starter} for a one-page website, {business} for a complete website and {premium} for a custom-designed site. All prices include {vat} VAT. The full overview is on [pricing](/en/pricing)."],
       },
     ],
     faq: [
