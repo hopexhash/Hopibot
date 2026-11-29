@@ -42,6 +42,13 @@ export function Editor({
     return () => clearInterval(t);
   }, [busy, router]);
   useEffect(() => setAsked(false), [project.version, working]);
+  // The prompt box grows with the text (up to a few lines), so a longer request stays readable.
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 128)}px`;
+  }, [prompt]);
 
   const apply = (text = prompt) => {
     const v = text.trim();
@@ -64,7 +71,7 @@ export function Editor({
     });
 
   return (
-    <div className="-mx-4 -mt-8 sm:-mx-8 md:-mt-12">
+    <div className="-mx-4 -mt-8 pb-36 sm:-mx-8 md:-mt-12 md:pb-0">
       {/* Bar: back, name, open, approve */}
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 pb-4 pt-5 sm:px-8">
         <div className="flex min-w-0 items-center gap-3">
@@ -140,7 +147,8 @@ export function Editor({
       )}
 
       {/* Prompt */}
-      <div className="sticky bottom-[calc(72px+env(safe-area-inset-bottom))] z-20 mt-5 px-4 pb-4 sm:px-8 md:bottom-0">
+      {/* Phones: a bar fixed just above the tab bar. Larger screens: it follows under the preview. */}
+      <div className="fixed inset-x-0 bottom-[calc(68px+env(safe-area-inset-bottom))] z-20 border-t border-black/[0.07] bg-[#f2eee6]/95 px-3 pb-2.5 pt-2.5 backdrop-blur-md md:sticky md:bottom-0 md:mt-5 md:border-0 md:bg-transparent md:px-8 md:pb-4 md:pt-0 md:backdrop-blur-none">
         <div className="mx-auto max-w-3xl">
           {!busy && !prompt && (
             <div className="mb-2 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
@@ -156,7 +164,7 @@ export function Editor({
               e.preventDefault();
               apply();
             }}
-            className="flex items-end gap-2 rounded-[26px] border border-black/[0.1] bg-[#fbf9f4] p-2 shadow-[0_18px_50px_-24px_rgba(12,12,13,0.4)]"
+            className="flex items-center gap-2 rounded-[26px] border border-black/[0.1] bg-[#fbf9f4] p-1.5 pl-2 shadow-[0_18px_50px_-24px_rgba(12,12,13,0.4)] md:p-2"
           >
             <textarea
               ref={box}
@@ -171,11 +179,11 @@ export function Editor({
               rows={1}
               maxLength={1000}
               disabled={busy}
-              placeholder={busy ? "Applying your changes…" : "Describe a change, for example “make it more luxurious”"}
+              placeholder={busy ? "Applying your changes…" : "Describe a change…"}
               aria-label="Describe the change you want"
-              className="max-h-40 min-h-[44px] flex-1 resize-none bg-transparent px-3 py-2.5 text-[15px] outline-none placeholder:text-[#8a877f] disabled:opacity-60"
+              className="max-h-32 min-h-[40px] min-w-0 flex-1 resize-none bg-transparent px-2.5 py-2 text-[16px] leading-6 outline-none placeholder:text-[#8a877f] disabled:opacity-60"
             />
-            <button type="submit" disabled={busy || sending || prompt.trim().length < 4} className={cn(btn.accent, "h-11 shrink-0 px-4")}>
+            <button type="submit" disabled={busy || sending || prompt.trim().length < 4} className={cn(btn.accent, "h-10 w-10 shrink-0 self-end px-0 md:h-11 md:w-auto md:px-4")}>
               <span className="hidden sm:inline">Apply changes</span>
               <ArrowUp className="h-4 w-4 sm:hidden" />
               <span className="sr-only sm:hidden">Apply changes</span>
