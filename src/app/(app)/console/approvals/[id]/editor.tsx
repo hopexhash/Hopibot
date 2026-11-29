@@ -104,7 +104,7 @@ export function Editor({
       <div className="px-4 sm:px-8">
         <div className={cn("relative mx-auto overflow-hidden rounded-3xl border border-black/[0.08] bg-white shadow-[0_24px_60px_-34px_rgba(12,12,13,0.45)] transition-[max-width] duration-300", device === "phone" ? "max-w-[400px]" : "max-w-none")}>
           {project.version ? (
-            <iframe key={project.version} src={`/p/${project.slug}?r=${project.version.slice(0, 8)}`} title={`Website for ${business.name}`} className="block h-[calc(100dvh-280px)] min-h-[440px] w-full border-0" />
+            <iframe key={project.version} src={`/p/${project.slug}?r=${project.version.slice(0, 8)}`} title={`Website for ${business.name}`} className="block h-[calc(100dvh-430px)] min-h-[300px] w-full border-0 md:h-[calc(100dvh-280px)] md:min-h-[440px]" />
           ) : (
             <div className="flex h-[60dvh] items-center justify-center text-[14px] text-[#55534d]">The website is not ready yet.</div>
           )}

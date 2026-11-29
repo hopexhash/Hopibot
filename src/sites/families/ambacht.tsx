@@ -85,8 +85,8 @@ const CSS = `
 .d-ambacht .am-hero h1.is-m{font-size:clamp(42px,5.8vw,88px)}
 .d-ambacht .am-hero h1.is-s{font-size:clamp(36px,4.6vw,66px);line-height:.98}
 .d-ambacht .am-ln{position:relative;display:block;width:max-content;max-width:100%}
-.d-ambacht .am-ln>span{display:inline-block;opacity:0;animation:am-show .01s linear both;animation-delay:calc(.55s + var(--i,0) * 180ms)}
-.d-ambacht .am-ln::after{content:"";position:absolute;inset:4% -2% 0;background:var(--orange);transform:scaleX(0);transform-origin:left;animation:am-wipe .75s var(--snap) both;animation-delay:calc(.2s + var(--i,0) * 180ms)}
+.d-ambacht .am-ln>span{position:relative;z-index:1;display:inline-block;opacity:0;animation:am-show .01s linear both;animation-delay:calc(.55s + var(--i,0) * 180ms)}
+.d-ambacht .am-ln::after{content:"";position:absolute;z-index:0;inset:4% -2% 0;background:var(--orange);clip-path:inset(0 100% 0 0);animation:am-wipe .75s var(--snap) both;animation-delay:calc(.2s + var(--i,0) * 180ms)}
 .d-ambacht .am-hero h1:not(.is-marked) .am-ln:last-child>span{color:var(--orange)}
 .d-ambacht .am-lede{max-width:50ch;margin-top:24px;font-size:clamp(17px,1.3vw,20px);color:rgba(255,255,255,.8);animation:am-up .8s var(--ease) .9s both}
 .d-ambacht .am-cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px;animation:am-up .8s var(--ease) 1s both}
@@ -234,7 +234,7 @@ const CSS = `
 .d-ambacht .am-foot .am-logo i{background:var(--orange)}
 .d-ambacht .am-foot .am-logo i::after{background:var(--navy)}
 .d-ambacht .am-legal{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;margin-top:56px;padding:22px 0 130px;border-top:1px solid rgba(255,255,255,.12);font-size:13px}
-@keyframes am-wipe{0%{transform:scaleX(0);transform-origin:left}49%{transform:scaleX(1);transform-origin:left}50%{transform:scaleX(1);transform-origin:right}100%{transform:scaleX(0);transform-origin:right}}
+@keyframes am-wipe{0%{clip-path:inset(0 100% 0 0)}50%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 0 0 100%)}}
 @keyframes am-show{to{opacity:1}}
 @keyframes am-up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 @keyframes am-slide{from{opacity:0;clip-path:inset(0 0 0 100%)}to{opacity:1;clip-path:inset(0)}}
