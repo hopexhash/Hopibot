@@ -167,7 +167,16 @@ export async function listApproved(organizationId: string): Promise<Approved[]> 
     .select({ id: p.id, slug: p.slug, businessId: p.businessId, name: b.name, city: b.city, category: b.category, updatedAt: p.updatedAt })
     .from(p)
     .innerJoin(b, eq(b.id, p.businessId))
-    .where(and(eq(p.organizationId, organizationId), isNull(p.deletedAt), eq(b.isMock, false), eq(p.approvalStatus, "approved")))
+    .where(
+      and(
+        eq(p.organizationId, organizationId),
+        isNull(p.deletedAt),
+        eq(b.isMock, false),
+        eq(p.approvalStatus, "approved"),
+        // Once e-mailed it moves to Finished.
+        sql`NOT EXISTS (SELECT 1 FROM sales_emails se WHERE se.project_id = ${p.id} AND se.kind = 'intro' AND se.status = 'sent')`,
+      ),
+    )
     .orderBy(desc(p.updatedAt))
     .limit(200);
   if (!rows.length) return [];
@@ -195,6 +204,92 @@ export async function listApproved(organizationId: string): Promise<Approved[]> 
       email: contacts.find((c) => c.businessId === r.businessId)?.value ?? null,
       emailedTo: s?.to ?? null,
       emailedAt: s?.at?.toISOString() ?? null,
+    };
+  });
+}
+
+export type Finished = {
+  projectId: string;
+  name: string;
+  city: string | null;
+  category: string;
+  slug: string;
+  url: string;
+  to: string;
+  sentAt: string;
+  delivered: boolean;
+  opened: string | null;
+  clicked: string | null;
+  viewed: string | null;
+  bounced: boolean;
+  followUp: { state: "planned" | "sent" | "skipped" | "none"; at: string | null; note: string | null };
+  ordered: string | null;
+};
+
+/** Websites that were e-mailed to the business, with what happened since (from the real events). */
+export async function listFinished(organizationId: string): Promise<Finished[]> {
+  const e = schema.salesEmails;
+  const p = schema.websiteProjects;
+  const b = schema.businesses;
+  const sent = await db()
+    .select({ id: e.id, to: e.toEmail, at: e.sentAt, projectId: e.projectId, businessId: e.businessId, slug: p.slug, name: b.name, city: b.city, category: b.category })
+    .from(e)
+    .innerJoin(p, eq(p.id, e.projectId))
+    .innerJoin(b, eq(b.id, e.businessId))
+    .where(and(eq(e.organizationId, organizationId), eq(e.kind, "intro"), eq(e.status, "sent"), isNull(p.deletedAt), eq(b.isMock, false)))
+    .orderBy(desc(e.sentAt))
+    .limit(200);
+  // One card per website: the latest e-mail.
+  const seen = new Set<string>();
+  const firsts = sent.filter((x) => x.projectId && !seen.has(x.projectId) && seen.add(x.projectId));
+  if (!firsts.length) return [];
+  const emailIds = firsts.map((x) => x.id);
+  const bizIds = firsts.map((x) => x.businessId);
+  const projectIds = firsts.map((x) => x.projectId!);
+  const [events, followUps, followTasks, views, orders] = await Promise.all([
+    db().select({ emailId: schema.emailEvents.emailId, type: schema.emailEvents.type, at: schema.emailEvents.occurredAt }).from(schema.emailEvents).where(inArray(schema.emailEvents.emailId, emailIds)).orderBy(schema.emailEvents.occurredAt),
+    db().select({ businessId: e.businessId, status: e.status, at: e.sentAt }).from(e).where(and(inArray(e.businessId, bizIds), eq(e.kind, "follow_up"))),
+    db()
+      .select({ businessId: schema.agentTasks.businessId, status: schema.agentTasks.status, at: schema.agentTasks.scheduledAt, output: schema.agentTasks.output })
+      .from(schema.agentTasks)
+      .where(and(inArray(schema.agentTasks.businessId, bizIds), eq(schema.agentTasks.type, "design_follow_up"))),
+    db()
+      .select({ projectId: schema.demoEvents.projectId, at: sql<Date>`max(${schema.demoEvents.createdAt})` })
+      .from(schema.demoEvents)
+      .where(and(inArray(schema.demoEvents.projectId, projectIds), inArray(schema.demoEvents.type, ["view", "live_view"])))
+      .groupBy(schema.demoEvents.projectId),
+    db().select({ businessId: schema.orders.businessId, at: schema.orders.createdAt }).from(schema.orders).where(inArray(schema.orders.businessId, bizIds)).orderBy(desc(schema.orders.createdAt)),
+  ]);
+  const first = (emailId: string, type: string) => events.find((x) => x.emailId === emailId && x.type === type)?.at?.toISOString() ?? null;
+  return firsts.map((x) => {
+    const sentAt = x.at ?? new Date();
+    const fu = followUps.find((f) => f.businessId === x.businessId && f.status === "sent");
+    const task = followTasks.find((t) => t.businessId === x.businessId);
+    const skipped = (task?.output as { skipped?: string } | null)?.skipped ?? null;
+    const followUp: Finished["followUp"] = fu
+      ? { state: "sent", at: fu.at?.toISOString() ?? null, note: null }
+      : task && (task.status === "PENDING" || task.status === "RUNNING")
+        ? { state: "planned", at: task.at.toISOString(), note: null }
+        : skipped
+          ? { state: "skipped", at: null, note: skipped }
+          : { state: "none", at: null, note: null };
+    const viewedAt = views.find((v) => v.projectId === x.projectId)?.at;
+    return {
+      projectId: x.projectId!,
+      name: x.name,
+      city: x.city,
+      category: categoryLabel(x.category),
+      slug: x.slug,
+      url: `${appUrl()}/p/${x.slug}`,
+      to: x.to ?? "",
+      sentAt: sentAt.toISOString(),
+      delivered: Boolean(first(x.id, "delivered")),
+      opened: first(x.id, "opened"),
+      clicked: first(x.id, "clicked"),
+      viewed: viewedAt && new Date(viewedAt) > sentAt ? new Date(viewedAt).toISOString() : null,
+      bounced: Boolean(first(x.id, "bounced")),
+      followUp,
+      ordered: orders.find((o) => o.businessId === x.businessId)?.at.toISOString() ?? null,
     };
   });
 }

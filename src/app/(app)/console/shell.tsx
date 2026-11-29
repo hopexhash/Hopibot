@@ -1,6 +1,6 @@
 "use client";
 
-import { BadgeCheck, LayoutGrid, LogOut, MoreHorizontal, Settings, ShieldCheck, Sparkles } from "lucide-react";
+import { BadgeCheck, Flag, LayoutGrid, LogOut, MoreHorizontal, Settings, ShieldCheck, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -12,13 +12,14 @@ const TABS = [
   { href: "/console", label: "Qualified Leads", short: "Leads", icon: Sparkles },
   { href: "/console/approvals", label: "Approvals", short: "Approvals", icon: ShieldCheck },
   { href: "/console/approved", label: "Approved Websites", short: "Approved", icon: BadgeCheck },
+  { href: "/console/finished", label: "Finished", short: "Finished", icon: Flag },
 ] as const;
 
 function active(pathname: string, href: string) {
   return href === "/console" ? pathname === "/console" : pathname === href || pathname.startsWith(`${href}/`);
 }
 
-/** The whole app in three places: qualified leads, websites to approve, approved websites. */
+/** The whole app in four places: qualified leads, websites to approve, approved websites, finished (e-mailed). */
 export function Shell({ children, vapidKey }: { children: React.ReactNode; vapidKey: string | null }) {
   const pathname = usePathname();
   const notifications = useNotifications(vapidKey);
@@ -36,7 +37,7 @@ export function Shell({ children, vapidKey }: { children: React.ReactNode; vapid
                 href={t.href}
                 aria-current={active(pathname, t.href) ? "page" : undefined}
                 className={cn(
-                  "rounded-full px-4 py-2 text-[13.5px] font-medium transition-colors duration-200",
+                  "rounded-full px-3.5 py-2 text-[13.5px] font-medium transition-colors duration-200",
                   active(pathname, t.href) ? "bg-[#fbf9f4] text-[#0c0c0d] shadow-[0_1px_2px_rgba(0,0,0,0.08)]" : "text-[#55534d] hover:text-[#0c0c0d]",
                 )}
               >
@@ -55,7 +56,7 @@ export function Shell({ children, vapidKey }: { children: React.ReactNode; vapid
 
       {/* Phones: the three places as a tab bar at the bottom */}
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-black/[0.07] bg-[#f2eee6]/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden" aria-label="Main">
-        <div className="grid grid-cols-3">
+        <div className="grid grid-cols-4">
           {TABS.map((t) => {
             const on = active(pathname, t.href);
             return (

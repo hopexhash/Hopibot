@@ -1,6 +1,6 @@
 "use server";
 
-import { and, desc, eq, isNull, ne } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, ne } from "drizzle-orm";
 import { z } from "zod";
 import { siteSpecSchema } from "@/lib/site-spec";
 import { randomToken } from "../crypto";
@@ -354,6 +354,13 @@ export async function sendDesignEmailAction(projectId: string, input: z.input<ty
     await db().insert(schema.crmActivities).values({ organizationId: auth.org.id, businessId: b.id, userId: auth.user.id, type: "note", content: blocker ? `Design e-mail to ${f.to} written but not sent: ${blocker}` : `Design e-mail to ${f.to} queued for sending (asked for it: ${f.how}).` });
     if (blocker) return { sent: false as const, reason: blocker, emailId: email.id };
     await createTask(auth.org.id, null, { agentKey: "sales", type: "send_email", businessId: b.id, input: { emailId: email.id }, idempotencyKey: `send:${email.id}`, priority: 1, maxAttempts: 3 });
+    // One reminder after a week ("had je ons mailtje nog gezien?"), skipped when they reply or order. Never more.
+    await createTask(auth.org.id, null, { agentKey: "sales", type: "design_follow_up", businessId: b.id, input: { emailId: email.id }, idempotencyKey: `design-follow-up:${b.id}`, priority: 3, maxAttempts: 2, delayMs: 7 * 24 * 3600 * 1000 });
+    // The background intro draft is no longer needed: this e-mail is the introduction.
+    await db()
+      .update(schema.salesEmails)
+      .set({ status: "cancelled", blockedReason: "Replaced by the e-mail sent from Approved Websites", updatedAt: now })
+      .where(and(eq(schema.salesEmails.businessId, b.id), eq(schema.salesEmails.kind, "intro"), ne(schema.salesEmails.id, email.id), inArray(schema.salesEmails.status, ["draft", "awaiting_approval"])));
     return { sent: "queued" as const, emailId: email.id };
   });
 }

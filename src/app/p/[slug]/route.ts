@@ -1,6 +1,7 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { getAuth } from "@/server/auth";
 import { db, schema } from "@/server/db";
+import { recordDemoView } from "@/server/sales/demo";
 
 export const dynamic = "force-dynamic";
 
@@ -49,6 +50,14 @@ export async function GET(req: Request, ctx: { params: Promise<{ slug: string }>
     .from(schema.websiteFiles)
     .where(and(eq(schema.websiteFiles.versionId, versionId), eq(schema.websiteFiles.path, "index.html")));
   if (!file) return new Response("Preview not found", { status: 404 });
+  // A visit by someone who is not signed in (the business, not the agency previewing it) is recorded.
+  if (!v && project.status === "ready") {
+    const auth = await getAuth();
+    if (!auth) {
+      const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0]?.trim() || "unknown";
+      await recordDemoView({ project }, { ip, userAgent: req.headers.get("user-agent") ?? "" }, "live_view").catch(() => {});
+    }
+  }
   // Exported sites ship fonts under ./assets; the hosted preview serves them from /site-assets.
   const html = file.content.replaceAll('url("assets/fonts/', 'url("/site-assets/fonts/');
   return new Response(html, { headers: HEADERS });

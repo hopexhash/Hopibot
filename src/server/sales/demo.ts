@@ -52,7 +52,7 @@ export async function loadDemo(slug: string) {
 const BOT = /bot|crawl|spider|preview|scan|monitor|facebookexternalhit|slack|whatsapp|telegram|outlook|google|bing|curl|wget|python|headless/i;
 
 /** Counts a prospect's visit (once per visitor per day). No IP address is stored. */
-export async function recordDemoView(demo: { project: { id: string; organizationId: string; businessId: string } }, req: { ip: string; userAgent: string }, type: "view" | "checkout_view" = "view") {
+export async function recordDemoView(demo: { project: { id: string; organizationId: string; businessId: string } }, req: { ip: string; userAgent: string }, type: "view" | "live_view" | "checkout_view" = "view") {
   if (!req.userAgent || BOT.test(req.userAgent)) return;
   const day = new Date().toISOString().slice(0, 10);
   const visitor = sha256(`${day}|${demo.project.id}|${req.ip}|${req.userAgent}`).slice(0, 32);
@@ -63,7 +63,7 @@ export async function recordDemoView(demo: { project: { id: string; organization
     .limit(1);
   if (seen) return;
   await db().insert(schema.demoEvents).values({ organizationId: demo.project.organizationId, projectId: demo.project.id, businessId: demo.project.businessId, type, visitor });
-  if (type !== "view") return;
+  if (type === "checkout_view") return;
   // Only a contacted prospect opening the demo is a sales signal.
   const [moved] = await db()
     .update(schema.businesses)
@@ -73,6 +73,7 @@ export async function recordDemoView(demo: { project: { id: string; organization
   if (moved) {
     await db().insert(schema.crmActivities).values({ organizationId: demo.project.organizationId, businessId: moved.id, type: "stage_change", content: "Opened the demo page — stage changed to DEMO_VIEWED", metadata: { to: "DEMO_VIEWED", automated: true } });
     await notify(demo.project.organizationId, "Demo viewed", `${moved.name} opened their demo website.`, `/businesses/${moved.id}`, "info");
+    await pushSafely(demo.project.organizationId, { title: "Website opened", body: `${moved.name} is looking at their new website.`, url: "/console/finished", tag: `viewed-${moved.id}` });
   }
 }
 

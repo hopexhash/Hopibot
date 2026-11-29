@@ -1,4 +1,5 @@
-import { eq } from "drizzle-orm";
+import { and, eq, inArray, ne } from "drizzle-orm";
+import { pushSafely } from "@/server/push";
 import { db, schema } from "@/server/db";
 import { getCredential } from "@/server/integrations/credentials";
 import { verifySvixSignature } from "@/server/integrations/resend";
@@ -39,6 +40,18 @@ export async function POST(req: Request, ctx: { params: Promise<{ orgId: string 
     .returning({ id: schema.emailEvents.id });
   if (!inserted.length) return new Response("Duplicate", { status: 200 });
 
+  // The first time a business opens or clicks the e-mail: a notification on the owner's phone.
+  if (type === "opened" || type === "clicked") {
+    const [earlier] = await db()
+      .select({ id: schema.emailEvents.id })
+      .from(schema.emailEvents)
+      .where(and(eq(schema.emailEvents.emailId, email.id), inArray(schema.emailEvents.type, ["opened", "clicked"]), ne(schema.emailEvents.id, inserted[0].id)))
+      .limit(1);
+    if (!earlier) {
+      const [b] = await db().select({ name: schema.businesses.name }).from(schema.businesses).where(eq(schema.businesses.id, email.businessId));
+      await pushSafely(orgId, { title: type === "opened" ? "E-mail opened" : "Link clicked", body: `${b?.name ?? email.toEmail} ${type === "opened" ? "opened your e-mail" : "clicked the link in your e-mail"}.`, url: "/console/finished", tag: `opened-${email.id}` });
+    }
+  }
   if ((type === "bounced" || type === "complained") && email.toEmail) {
     await db()
       .insert(schema.suppressionList)

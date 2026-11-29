@@ -358,8 +358,73 @@ async function inquiryPreview(ctx: AgentContext) {
   return { status: "completed" as const, output: { emailId: email.id, sent: "queued" } };
 }
 
+/**
+ * Seven days after the owner e-mailed a business its website: one short "had je ons mailtje nog
+ * gezien?". Sent once, and only when nothing has happened since: no reply, no order, not
+ * unsubscribed, the website still exists. Never a second follow-up.
+ */
+async function designFollowUp(ctx: AgentContext) {
+  const firstId = String(ctx.task.input.emailId ?? "");
+  const [first] = await db().select().from(schema.salesEmails).where(and(eq(schema.salesEmails.id, firstId), eq(schema.salesEmails.organizationId, ctx.organizationId)));
+  const skip = async (why: string) => {
+    await db().insert(schema.crmActivities).values({ organizationId: ctx.organizationId, businessId: first?.businessId ?? ctx.task.businessId!, type: "system", content: `No follow-up e-mail sent: ${why}` });
+    return { status: "completed" as const, output: { skipped: why } };
+  };
+  if (!first || first.status !== "sent" || !first.toEmail || !first.projectId) return skip("the first e-mail was not sent.");
+  const [b] = await db().select().from(schema.businesses).where(eq(schema.businesses.id, first.businessId));
+  const [project] = await db().select().from(schema.websiteProjects).where(eq(schema.websiteProjects.id, first.projectId));
+  if (!b || b.erasedAt || !project || project.deletedAt) return skip("the business or its website is gone.");
+  if (b.contactPermission === "opted_out" || b.contactPermission === "not_allowed" || (await isSuppressed(ctx.organizationId, first.toEmail))) return skip("they unsubscribed.");
+  // Someone who replied is moved to "interested" by hand; a business that asked through the form starts there.
+  const done = ["PURCHASED", "CUSTOMER", "LOST", "CHECKOUT_STARTED", ...(b.source === INQUIRY_SOURCE ? [] : ["INTERESTED"])];
+  if (done.includes(b.pipelineStage)) return skip(`the business is already at stage ${b.pipelineStage.toLowerCase().replace(/_/g, " ")}.`);
+  const [ordered] = await db().select({ id: schema.orders.id }).from(schema.orders).where(eq(schema.orders.businessId, b.id)).limit(1);
+  if (ordered) return skip("they already sent an order request.");
+  const [already] = await db()
+    .select({ id: schema.salesEmails.id })
+    .from(schema.salesEmails)
+    .where(and(eq(schema.salesEmails.businessId, b.id), eq(schema.salesEmails.kind, "follow_up"), ne(schema.salesEmails.status, "cancelled")))
+    .limit(1);
+  if (already) return skip("a follow-up was already sent.");
+
+  const lang = (first.proposal as { lang?: string } | null)?.lang === "en" ? "en" : "nl";
+  const link = demoUrl(project.slug).replace("/d/", "/p/");
+  const token = randomToken(24);
+  const name = b.name.replace(/\[MOCK\]\s*/g, "");
+  const subject = lang === "nl" ? "Had je ons mailtje nog gezien?" : "Did you see our e-mail?";
+  const body =
+    lang === "nl"
+      ? `Hallo,\n\nVorige week stuurden we je een websiteconcept voor ${name}. Had je ons mailtje nog gezien?\n\nJe bekijkt de nieuwe website hier:\n${link}\n\nWe horen graag wat je ervan vindt. Dit is ons laatste bericht hierover.\n\nMet vriendelijke groet,`
+      : `Hello,\n\nLast week we sent you a website concept for ${name}. Did you see our e-mail?\n\nYou can view the new website here:\n${link}\n\nWe would love to hear what you think. This is our last message about it.\n\nKind regards,`;
+  const audience = b.source === INQUIRY_SOURCE ? "request" : "outreach";
+  const { textFooter } = await import("@/lib/email/templates");
+  const [email] = await db()
+    .insert(schema.salesEmails)
+    .values({
+      organizationId: ctx.organizationId,
+      businessId: b.id,
+      projectId: project.id,
+      contactId: first.contactId,
+      kind: "follow_up",
+      subject,
+      bodyText: body + textFooter(emailContext(ctx.settings, lang), audience, unsubscribeUrl(token)),
+      toEmail: first.toEmail,
+      proposal: { lang, followUpOf: first.id } as Record<string, unknown>,
+      crmNotes: "Automatic follow-up, 7 days after the first e-mail.",
+      status: "approved",
+      approvedAt: new Date(),
+      unsubscribeToken: token,
+      isMock: b.isMock,
+    })
+    .returning();
+  await ctx.spawn({ agentKey: "sales", type: "send_email", businessId: b.id, input: { emailId: email.id }, idempotencyKey: `send:${email.id}`, priority: 2, maxAttempts: 3 });
+  await ctx.log("info", `Follow-up to ${first.toEmail} for ${b.name} queued.`);
+  return { status: "completed" as const, output: { emailId: email.id } };
+}
+
 export const sales: AgentHandler = async (ctx) => {
   if (ctx.task.type === "send_email") return sendApproved(ctx);
+  if (ctx.task.type === "design_follow_up") return designFollowUp(ctx);
   if (ctx.task.type === "send_inquiry_preview") return inquiryPreview(ctx);
   return draftIntro(ctx);
 };
