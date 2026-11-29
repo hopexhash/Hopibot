@@ -104,6 +104,7 @@ export const SUB_NAV: Record<string, { href: string; label: string }[]> = {
   "/websites": [
     { href: "/websites", label: "Websites" },
     { href: "/previews", label: "Live previews" },
+    { href: "/websites/requests", label: "Requests" },
     { href: "/deployments", label: "Deployments" },
   ],
   "/emails": [
