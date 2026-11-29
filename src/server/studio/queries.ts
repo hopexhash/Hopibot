@@ -238,7 +238,7 @@ export async function listFinished(organizationId: string): Promise<Finished[]> 
     .from(e)
     .innerJoin(p, eq(p.id, e.projectId))
     .innerJoin(b, eq(b.id, e.businessId))
-    .where(and(eq(e.organizationId, organizationId), eq(e.kind, "intro"), eq(e.status, "sent"), isNull(p.deletedAt), eq(b.isMock, false)))
+    .where(and(eq(e.organizationId, organizationId), eq(e.kind, "intro"), eq(e.status, "sent"), isNull(p.deletedAt), eq(p.approvalStatus, "approved"), eq(b.isMock, false)))
     .orderBy(desc(e.sentAt))
     .limit(200);
   // One card per website: the latest e-mail.

@@ -386,6 +386,8 @@ export const websiteBuilder: AgentHandler = async (ctx) => {
     createdBy,
     isMock,
     qcAttempts,
+    // Only a new build or a prompt edit needs a new approval; re-renders and manual edits keep it.
+    keepApproval: type === "apply_edit",
   });
   await db().update(schema.agentTasks).set({ projectId: project.id }).where(eq(schema.agentTasks.id, ctx.task.id));
   await advanceStage(b.id, "DEMO_GENERATED", ctx.organizationId);

@@ -121,6 +121,8 @@ export async function saveVersion(opts: {
   createdBy: string;
   isMock: boolean;
   qcAttempts?: number;
+  /** A re-render or manual content edit: the approval (and the quality score) stays as it was. */
+  keepApproval?: boolean;
 }) {
   const settings = await getOrgSettings(opts.organizationId);
   const [project] = await db().select().from(schema.websiteProjects).where(eq(schema.websiteProjects.id, opts.projectId));
@@ -167,7 +169,7 @@ export async function saveVersion(opts: {
     );
     await tx
       .update(schema.websiteProjects)
-      .set({ currentVersionId: version.id, status: "testing", qualityScore: null, approvalStatus: "pending", updatedAt: new Date() })
+      .set(opts.keepApproval ? { currentVersionId: version.id, status: "testing", updatedAt: new Date() } : { currentVersionId: version.id, status: "testing", qualityScore: null, approvalStatus: "pending", updatedAt: new Date() })
       .where(eq(schema.websiteProjects.id, opts.projectId));
     return version;
   });
