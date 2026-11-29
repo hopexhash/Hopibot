@@ -20,7 +20,7 @@ import { BUSINESS_CATEGORIES } from "@/lib/constants";
 import { marketCountry } from "@/lib/markets";
 import { saveLead } from "../leads/save";
 import { slugify } from "@/lib/utils";
-import { designReadyEmail } from "@/lib/email/templates";
+import { designReadyEmail, textFooter } from "@/lib/email/templates";
 import { demoUrl, emailContext, unsubscribeLink } from "../sales/email-html";
 import { isSuppressed } from "../suppression";
 
@@ -272,7 +272,23 @@ const designEmailSchema = z.object({
   /** How the person asked for the design: the recorded basis for sending (e.g. "WhatsApp, 28 Nov"). */
   how: z.string().trim().min(3, "Say how they asked for it, for example “WhatsApp”.").max(160),
   confirmed: z.literal(true, { message: "Confirm that this person asked you for the design." }),
+  /** The owner's own words (from the editable e-mail); without them the standard "design ready" e-mail is sent. */
+  subject: z.string().trim().min(3, "Write a subject.").max(200).optional(),
+  body: z.string().trim().min(20, "Write the message.").max(6000).optional(),
 });
+
+/** The e-mail text the dialog starts with: different for someone who asked than for a lead HOPI found. */
+function defaultDesignEmail(o: { lang: "nl" | "en"; company: string; link: string; requested: boolean }) {
+  const nl = o.lang === "nl";
+  if (o.requested) {
+    return nl
+      ? { subject: `Je websiteconcept voor ${o.company} is klaar`, body: `Hallo,\n\nBedankt voor je aanvraag. We hebben een websiteconcept gemaakt voor ${o.company}, met jullie eigen naam en diensten.\n\nBekijk de nieuwe website hier:\n${o.link}\n\nWe horen graag wat je ervan vindt!\n\nMet vriendelijke groet,` }
+      : { subject: `Your website concept for ${o.company} is ready`, body: `Hello,\n\nThank you for your request. We have created a website concept for ${o.company}, with your own name and services.\n\nYou can view your new website here:\n${o.link}\n\nWe would love to hear what you think!\n\nKind regards,` };
+  }
+  return nl
+    ? { subject: `Een nieuw websiteconcept voor ${o.company}`, body: `Hallo,\n\nWe kwamen ${o.company} tegen en zagen een kans om jullie online uitstraling een frisse, moderne look te geven.\n\nDaarom hebben we speciaal voor jullie een websiteconcept gemaakt.\n\nBekijk de nieuwe website hier:\n${o.link}\n\nWe horen graag wat je ervan vindt!\n\nMet vriendelijke groet,` }
+    : { subject: `A new website concept for ${o.company}`, body: `Hello,\n\nWe came across your business and noticed an opportunity to give your online presence a fresh, modern look.\n\nWe've created a website concept specifically for your business.\n\nYou can view your new website here:\n${o.link}\n\nWe would love to hear what you think!\n\nKind regards,` };
+}
 
 /**
  * Send the designed "your website is ready" e-mail (the HOPI template with the preview) to someone
@@ -293,7 +309,7 @@ export async function sendDesignEmailAction(projectId: string, input: z.input<ty
     const now = new Date();
     await db()
       .update(schema.businesses)
-      .set({ contactPermission: b.contactPermission === "existing_customer" ? b.contactPermission : "consent", permissionSource: `Asked for the website design (${f.how})`, permissionProof: `Confirmed by ${auth.user.email} when sending the design, ${now.toISOString().slice(0, 16).replace("T", " ")} UTC`, permissionAt: now, updatedAt: now })
+      .set({ contactPermission: b.contactPermission === "existing_customer" ? b.contactPermission : "consent", permissionSource: `Agreed to receive the website design (${f.how})`, permissionProof: `Confirmed by ${auth.user.email} when sending the design, ${now.toISOString().slice(0, 16).replace("T", " ")} UTC`, permissionAt: now, updatedAt: now })
       .where(eq(schema.businesses.id, b.id));
     const [existingContact] = await db()
       .select()
@@ -307,7 +323,13 @@ export async function sendDesignEmailAction(projectId: string, input: z.input<ty
     const lang = siteSpecSchema.safeParse(cur?.spec).data?.meta.lang === "en" ? "en" : "nl";
     const s = auth.org.settings;
     const token = randomToken(24);
-    const text = designReadyEmail({ ctx: emailContext(s, lang), contactName: f.contactName || null, company: b.name, previewUrl: demoUrl(p.slug), unsubscribeUrl: unsubscribeLink(token) });
+    const link = demoUrl(p.slug);
+    // The owner's own text, sent in the HOPI e-mail design with the preview of the website; or the standard e-mail.
+    const own = f.subject && f.body;
+    const audience = b.source === INQUIRY_SOURCE ? "request" : "outreach";
+    const text = own
+      ? { subject: f.subject!, text: `${f.body!.includes(link) ? f.body! : `${f.body!}\n\n${link}`}${textFooter(emailContext(s, lang), audience, unsubscribeLink(token))}` }
+      : designReadyEmail({ ctx: emailContext(s, lang), contactName: f.contactName || null, company: b.name, previewUrl: link, unsubscribeUrl: unsubscribeLink(token) });
     const blocker = inquirySendBlocker({ resendLive: (await integrationMode(auth.org.id, "resend")) === "live", agencyName: s.agencyName, senderEmail: s.senderEmail, agencyAddress: s.agencyAddress });
     const [email] = await db()
       .insert(schema.salesEmails)
@@ -320,7 +342,7 @@ export async function sendDesignEmailAction(projectId: string, input: z.input<ty
         subject: text.subject,
         bodyText: text.text,
         toEmail: f.to,
-        proposal: { lang, template: "design_ready", contactName: f.contactName || null, previewDescription: `Asked for it (${f.how}).` } as Record<string, unknown>,
+        proposal: { lang, ...(own ? {} : { template: "design_ready" }), contactName: f.contactName || null, previewDescription: `Asked for it (${f.how}).` } as Record<string, unknown>,
         crmNotes: blocker ? `Design e-mail written, NOT sent: ${blocker}` : `Design e-mail sent on request (${f.how}).`,
         status: blocker ? "awaiting_approval" : "approved",
         approvedBy: blocker ? null : auth.user.id,
@@ -418,14 +440,14 @@ export async function createWebsiteForLeadAction(businessId: string) {
   });
 }
 
-/** The pre-written design e-mail as it would be sent, for the preview in the send dialog. */
-export async function designEmailPreviewAction(projectId: string, contactName?: string) {
+/** The e-mail the send dialog starts with (editable there): fits a lead HOPI found or a business that asked. */
+export async function designEmailPreviewAction(projectId: string) {
   return action({ name: "website.design_email_preview", limit: 120 }, async (auth) => {
     const p = await ownedProject(auth.org.id, projectId);
-    const [b] = await db().select({ name: schema.businesses.name }).from(schema.businesses).where(eq(schema.businesses.id, p.businessId));
+    const [b] = await db().select({ name: schema.businesses.name, source: schema.businesses.source }).from(schema.businesses).where(eq(schema.businesses.id, p.businessId));
     const [cur] = p.currentVersionId ? await db().select({ spec: schema.websiteVersions.spec }).from(schema.websiteVersions).where(eq(schema.websiteVersions.id, p.currentVersionId)) : [];
     const lang = siteSpecSchema.safeParse(cur?.spec).data?.meta.lang === "en" ? "en" : "nl";
-    const text = designReadyEmail({ ctx: emailContext(auth.org.settings, lang), contactName: contactName?.trim().slice(0, 80) || null, company: b?.name ?? "", previewUrl: demoUrl(p.slug), unsubscribeUrl: "[unsubscribe link]" });
-    return { subject: text.subject, text: text.text.split("\n").slice(0, 40).join("\n") };
+    const requested = b?.source === INQUIRY_SOURCE;
+    return { ...defaultDesignEmail({ lang, company: (b?.name ?? "").replace(/\[MOCK\]\s*/g, ""), link: demoUrl(p.slug), requested }), requested, link: demoUrl(p.slug) };
   });
 }
