@@ -6,6 +6,7 @@ import { clientIp } from "../auth";
 import { db, schema } from "../db";
 import { saveLead } from "../leads/save";
 import { notify } from "../orchestrator/tasks";
+import { pushSafely } from "../push";
 import { rateLimit, RateLimitError } from "../ratelimit";
 import { requestInquiryBuild } from "../sales/inquiry";
 import { getSiteOrg } from "../site";
@@ -115,6 +116,7 @@ export async function submitInquiryAction(_prev: InquiryState, form: FormData): 
       : build === "exists"
         ? "Building their website was approved before."
         : "Start their design from Websites → Requests.";
+  await pushSafely(org.id, { title: "New website request", body: `${p.company} (${p.name}) filled in the form.`, url: "/console", tag: `request-${businessId}` });
   await notify(org.id, "New enquiry from the website", `${p.company} (${p.name})${p.package ? `, package ${p.package}` : ""}${p.lang === "en" ? ", wrote in English (reply in English)" : ""}. ${next}`, "/approvals", build === "failed" ? "warning" : "success");
   return { ok: true };
 }

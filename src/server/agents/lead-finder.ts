@@ -1,7 +1,7 @@
 import "../guard";
 import { resolveMarket, UnsupportedMarketError } from "@/lib/markets";
 import { AgentError } from "../integrations/anthropic";
-import { and, eq, or, sql } from "drizzle-orm";
+import { and, eq, inArray, or, sql } from "drizzle-orm";
 import { BUSINESS_CATEGORIES, categoryLabel } from "@/lib/constants";
 import { slugify } from "@/lib/utils";
 import { auditWebsite, extractEmails, mockAudit, type WebsiteAudit } from "../audit/website-audit";
@@ -12,6 +12,7 @@ import { IntegrationUnavailableError } from "../integrations/credentials";
 import { safeFetch } from "../net/safe-fetch";
 import { continuePipeline } from "../orchestrator/pipeline";
 import { requestBuild } from "../orchestrator/build-gate";
+import { pushSafely } from "../push";
 import { triggerQualifiedLeadWorkflows } from "../orchestrator/recovery";
 import { discoveryParamsSchema } from "../orchestrator/runs";
 import { advanceStage, notify, notifyEvent } from "../orchestrator/tasks";
@@ -132,7 +133,10 @@ const inspectExisting: AgentHandler = async (ctx) => {
   await db().update(schema.leads).set({ qualified: ok, status: ok ? "qualified" : "new" }).where(eq(schema.leads.businessId, b.id));
   if (ok) {
     await advanceStage(b.id, "QUALIFIED", ctx.organizationId);
-    if (!b.isMock) await requestBuild(ctx.organizationId, b.id, { source: "qualified_lead" });
+    if (!b.isMock) {
+      await requestBuild(ctx.organizationId, b.id, { source: "qualified_lead" });
+      await pushSafely(ctx.organizationId, { title: "New qualified lead", body: `${b.name}${b.city ? ` (${b.city})` : ""}`, url: "/console", tag: "leads" });
+    }
   }
   return { status: "completed", output: { qualification: q.qualification, redesignScore: q.score, costUsd: q.costUsd } };
 };
@@ -414,7 +418,9 @@ export const leadFinder: AgentHandler = async (ctx) => {
   for (const id of down) await startDownPipeline(ctx, id);
 
   if (qualified.length && !isMock) {
-    await notify(ctx.organizationId, `${qualified.length} new qualified lead${qualified.length === 1 ? "" : "s"}`, `Found in ${params.city} (${found} businesses checked).`, "/businesses", "success");
+    await notify(ctx.organizationId, `${qualified.length} new qualified lead${qualified.length === 1 ? "" : "s"}`, `Found in ${params.city} (${found} businesses checked).`, "/console", "success");
+    const names = await db().select({ name: schema.businesses.name }).from(schema.businesses).where(inArray(schema.businesses.id, qualified.map((q) => q.id)));
+    await pushSafely(ctx.organizationId, { title: `${qualified.length} new qualified lead${qualified.length === 1 ? "" : "s"}`, body: `${names.map((n) => n.name).slice(0, 3).join(", ")}${names.length > 3 ? ` and ${names.length - 3} more` : ""} (${params.city})`, url: "/console", tag: "leads" });
   }
   return {
     status: "completed",

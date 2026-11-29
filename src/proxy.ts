@@ -35,6 +35,9 @@ export async function proxy(request: NextRequest) {
   if (/^\/(demos|p|d)\//.test(request.nextUrl.pathname)) return NextResponse.next();
   const control = (process.env.CONTROL_PATH ?? "").replace(/^\/+|\/+$/g, "");
   const path = request.nextUrl.pathname.replace(/\/+$/, "") || "/";
+  // wearehopi.nl/live: the HOPI app (also from the iPhone home screen). The sign-in page sends a
+  // signed-in visitor straight to the dashboard, and everyone else there after signing in.
+  if (path === "/live") return NextResponse.rewrite(new URL("/login", request.url), { request });
   if (control) {
     if (path === `/${control}`) return NextResponse.rewrite(new URL("/login", request.url), { request });
     if (path === "/login" || path === "/signup") return NextResponse.rewrite(new URL(NOT_FOUND, request.url));

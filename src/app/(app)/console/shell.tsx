@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { signOutAction } from "@/server/actions/auth";
+import { NotificationBanner, NotificationMenuItem, useNotifications } from "./notifications";
 
 const TABS = [
   { href: "/console", label: "Qualified Leads", short: "Leads", icon: Sparkles },
@@ -18,8 +19,9 @@ function active(pathname: string, href: string) {
 }
 
 /** The whole app in three places: qualified leads, websites to approve, approved websites. */
-export function Shell({ children }: { children: React.ReactNode }) {
+export function Shell({ children, vapidKey }: { children: React.ReactNode; vapidKey: string | null }) {
   const pathname = usePathname();
+  const notifications = useNotifications(vapidKey);
   return (
     <div className="min-h-[100dvh] bg-[#f2eee6] text-[#0c0c0d]">
       <header className="sticky top-0 z-30 border-b border-black/[0.06] bg-[#f2eee6]/85 backdrop-blur-md">
@@ -42,11 +44,14 @@ export function Shell({ children }: { children: React.ReactNode }) {
               </Link>
             ))}
           </nav>
-          <Menu />
+          <Menu notifications={notifications} />
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 pb-32 pt-8 sm:px-8 md:pb-20 md:pt-12">{children}</main>
+      <div className="pt-6 md:pt-8">
+        <NotificationBanner n={notifications} />
+      </div>
+      <main className="mx-auto max-w-6xl px-4 pb-32 pt-2 sm:px-8 md:pb-20 md:pt-4">{children}</main>
 
       {/* Phones: the three places as a tab bar at the bottom */}
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-black/[0.07] bg-[#f2eee6]/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden" aria-label="Main">
@@ -69,7 +74,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
 }
 
 /** Everything else (the full dashboard, settings, signing out) behind one small button. */
-function Menu() {
+function Menu({ notifications }: { notifications: ReturnType<typeof useNotifications> }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -91,6 +96,7 @@ function Menu() {
       </button>
       {open && (
         <div className="absolute right-0 top-12 w-56 animate-pop-in rounded-2xl border border-black/[0.08] bg-[#fbf9f4] p-1.5 shadow-[0_18px_50px_-20px_rgba(12,12,13,0.35)]">
+          <NotificationMenuItem n={notifications} className={item} />
           <Link href="/settings" className={item} onClick={() => setOpen(false)}>
             <Settings className="h-4 w-4 text-[#55534d]" /> Settings
           </Link>

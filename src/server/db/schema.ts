@@ -997,3 +997,21 @@ export const webVitals = pgTable(
   },
   (t) => [index("web_vitals_org_created").on(t.organizationId, t.createdAt), index("web_vitals_org_metric").on(t.organizationId, t.metric, t.createdAt)],
 );
+
+/** Devices (an iPhone home-screen app, a browser) that get push notifications for the organisation. */
+export const pushSubscriptions = pgTable(
+  "push_subscriptions",
+  {
+    id: id(),
+    organizationId: orgId(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    endpoint: text("endpoint").notNull(),
+    p256dh: text("p256dh").notNull(),
+    auth: text("auth").notNull(),
+    userAgent: text("user_agent"),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("push_subscriptions_endpoint").on(t.endpoint), index("push_subscriptions_org").on(t.organizationId)],
+);

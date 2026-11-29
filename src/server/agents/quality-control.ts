@@ -1,4 +1,5 @@
 import "../guard";
+import { pushSafely } from "../push";
 import { and, desc, eq } from "drizzle-orm";
 import { siteSpecSchema } from "@/lib/site-spec";
 import { stageEvent, stageLabel } from "@/lib/website-stages";
@@ -10,6 +11,14 @@ import { notify } from "../orchestrator/tasks";
 import type { AgentHandler } from "../orchestrator/types";
 import { runQc } from "../qc/run-qc";
 import { contentIntegrityIssues } from "../website/service";
+
+/** First time a new website is ready (not a later edit): tell the owner's phone it waits for approval. */
+async function pushReady(project: { id: string; businessId: string; organizationId: string; qualityScore: number | null; approvalStatus: string }) {
+  if (project.qualityScore != null || project.approvalStatus === "approved") return;
+  const [b] = await db().select({ name: schema.businesses.name, isMock: schema.businesses.isMock }).from(schema.businesses).where(eq(schema.businesses.id, project.businessId));
+  if (!b || b.isMock) return;
+  await pushSafely(project.organizationId, { title: "Website ready to approve", body: `${b.name}: take a look and approve it.`, url: `/console/approvals/${project.id}`, tag: `ready-${project.id}` });
+}
 
 export const qualityControl: AgentHandler = async (ctx) => {
   const input = ctx.task.input as { versionId: string; next?: string[]; iteration?: number; visualRound?: number };
@@ -107,6 +116,7 @@ export const qualityControl: AgentHandler = async (ctx) => {
               .update(schema.websiteProjects)
               .set({ currentVersionId: prev.id, status: "ready", qualityScore: prevReport.score ?? report.score, previewUrl: `/p/${project.slug}`, updatedAt: new Date() })
               .where(eq(schema.websiteProjects.id, project.id));
+            await pushReady(project);
             await stage(10, `the improvement round scored lower (${outcome.overall} against ${prevOverall}): keeping version ${prev.versionNo}`, "warning");
             await continuePipeline(ctx, { businessId: project.businessId, projectId: project.id, next: input.next ?? [] });
             return { status: "completed", output: { score: prevReport.score ?? report.score, visual: prevOverall, passed: true, keptVersion: prev.versionNo } };
@@ -123,6 +133,7 @@ export const qualityControl: AgentHandler = async (ctx) => {
         .update(schema.websiteProjects)
         .set({ status: "ready", qualityScore: report.score, previewUrl: `/p/${project.slug}`, updatedAt: new Date() })
         .where(eq(schema.websiteProjects.id, project.id));
+      await pushReady(project);
     }
     await continuePipeline(ctx, { businessId: project.businessId, projectId: project.id, next: input.next ?? [] });
     return { status: "completed", output: { score: report.score, passed: true, issues: report.issues.length } };
