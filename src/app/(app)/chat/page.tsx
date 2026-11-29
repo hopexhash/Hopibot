@@ -2,7 +2,7 @@ import { BUSINESS_CATEGORIES } from "@/lib/constants";
 import { requireAuth } from "@/server/auth";
 import { FAMILY_DESIGNS } from "@/sites/designs";
 import { FAMILIES } from "@/sites/families";
-import { ConsoleChat } from "../console-chat";
+import { ConsoleChat } from "./console-chat";
 
 export const metadata = { title: "Ask the agents" };
 

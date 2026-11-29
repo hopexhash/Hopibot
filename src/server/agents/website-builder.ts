@@ -9,6 +9,7 @@ import { fallbackBrief, planCreative, recentFingerprints, type CreativeBrief } f
 import { siteSpecSchema, type SiteSpec } from "@/lib/site-spec";
 import { DESIGN_KEYS, getDesign } from "@/sites/designs";
 import { familyOf } from "@/sites/families";
+import { COLORWAYS, colorwayCount } from "@/sites/colorways";
 import { FONT_FAMILIES } from "@/sites/fonts";
 import { db, schema } from "../db";
 import { claudeStructured } from "../integrations/anthropic";
@@ -337,7 +338,11 @@ export const websiteBuilder: AgentHandler = async (ctx) => {
         effort: (ctx.config.effort as "high") ?? "high",
         maxTokens: 32000,
         system: `You are the Website Builder Agent applying a design change requested by the agency. Modify the existing spec to satisfy the request; keep content, structure and anything not mentioned intact unless the request requires changing it. Do not regenerate from scratch.\n${SPEC_GUIDE}${langRule}`,
-        prompt: `Current SiteSpec:\n${JSON.stringify(cur.spec)}\n\nRequested change (from the agency operator):\n${instruction}\n\nReturn the modified spec and a short change summary.`,
+        prompt: `Current SiteSpec:\n${JSON.stringify(cur.spec)}\n\nRequested change (from the agency operator):\n${instruction}\n\n${
+          fixedLook
+            ? `Colours: this design comes in fixed colour schemes, chosen with theme.variation: 0 = original${(COLORWAYS[design.key] ?? []).map((c, i) => `, ${i + 1} = ${c.name} (${c.swatch})`).join("")}. To change the colours, set theme.variation to the closest scheme; other colour values are ignored. If none fits the request, keep the current one and say so in the change summary.\n\n`
+            : ""
+        }Return the modified spec and a short change summary.`,
       });
       spec = res.data.spec;
       if (!spec.theme.identity) spec.theme.identity = cur.spec.theme.identity;
@@ -352,8 +357,11 @@ export const websiteBuilder: AgentHandler = async (ctx) => {
   }
 
   // The design identity is fixed by the selection engine; guardrails restore verified facts and safe links.
+  // An edit request may pick another of the design's colour schemes; anything else keeps the current one.
+  const v = spec.theme?.variation;
+  const askedVariation = type === "improve_website" && typeof v === "number" && Number.isInteger(v) && v >= 0 && v < colorwayCount(design.key) ? v : null;
   spec.theme = fixedLook
-    ? { template: design.legacy, design: design.key, variation: design.key === chosen.design.key ? (look?.variation ?? keptVariation) : 0, primary: design.palette.primary, accent: design.palette.accent, mode: design.mode, font: design.fonts.display, radius: design.radius }
+    ? { template: design.legacy, design: design.key, variation: askedVariation ?? (design.key === chosen.design.key ? (look?.variation ?? keptVariation) : 0), primary: design.palette.primary, accent: design.palette.accent, mode: design.mode, font: design.fonts.display, radius: design.radius }
     : { ...spec.theme, design: design.key, template: design.legacy, mode: design.mode, radius: design.radius, font: FONT_FAMILIES.includes(spec.theme.font as never) ? spec.theme.font : design.fonts.display };
   // Real photography: with Pexels or Unsplash connected, image slots get licensed photos chosen for this business.
   if (photoProvider && type === "generate_website") {

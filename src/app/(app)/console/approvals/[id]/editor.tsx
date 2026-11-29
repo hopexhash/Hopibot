@@ -1,0 +1,188 @@
+"use client";
+
+import { ArrowLeft, ArrowUp, ArrowUpRight, Check, Loader2, Monitor, Smartphone } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { toast } from "sonner";
+import { cn } from "@/lib/utils";
+import { improveWebsiteAction, setWebsiteApprovalAction } from "@/server/actions/websites";
+import { btn } from "../../ui";
+
+const EXAMPLES = ["Make the website more luxurious", "Use a darker colour scheme", "Make the homepage more modern", "Shorten the texts", "Improve the mobile experience"];
+
+type Change = { no: number; instruction: string; summary: string | null; at: string };
+
+export function Editor({
+  project,
+  business,
+  working,
+  editFailed,
+  changes,
+}: {
+  project: { id: string; slug: string; ready: boolean; approved: boolean; version: string | null };
+  business: { name: string; sub: string };
+  working: boolean;
+  editFailed: string | null;
+  changes: Change[];
+}) {
+  const router = useRouter();
+  const [prompt, setPrompt] = useState("");
+  const [device, setDevice] = useState<"desktop" | "phone">("desktop");
+  const [sending, start] = useTransition();
+  const [approving, startApprove] = useTransition();
+  const [asked, setAsked] = useState(false);
+  const box = useRef<HTMLTextAreaElement>(null);
+  const busy = working || asked;
+
+  // While the agent applies a change, check every few seconds; the preview reloads with the new version.
+  useEffect(() => {
+    if (!busy) return;
+    const t = setInterval(() => !document.hidden && router.refresh(), 4000);
+    return () => clearInterval(t);
+  }, [busy, router]);
+  useEffect(() => setAsked(false), [project.version, working]);
+
+  const apply = (text = prompt) => {
+    const v = text.trim();
+    if (v.length < 4 || busy) return;
+    start(async () => {
+      const r = await improveWebsiteAction(project.id, v);
+      if (!r.ok) return void toast.error(r.error);
+      setPrompt("");
+      setAsked(true);
+      toast.success("Applying your changes", { description: "The preview updates by itself when it is done." });
+      router.refresh();
+    });
+  };
+  const approve = () =>
+    startApprove(async () => {
+      const r = await setWebsiteApprovalAction(project.id, true);
+      if (!r.ok) return void toast.error(r.error);
+      toast.success(`${business.name} is approved`);
+      router.push("/console/approved");
+    });
+
+  return (
+    <div className="-mx-4 -mt-8 sm:-mx-8 md:-mt-12">
+      {/* Bar: back, name, open, approve */}
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 pb-4 pt-5 sm:px-8">
+        <div className="flex min-w-0 items-center gap-3">
+          <Link href="/console/approvals" aria-label="Back to Approvals" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-black/10 hover:bg-black/[0.04]">
+            <ArrowLeft className="h-4 w-4" />
+          </Link>
+          <div className="min-w-0">
+            <h1 className="truncate font-display text-[20px] font-semibold leading-tight tracking-[-0.02em]">{business.name}</h1>
+            <p className="truncate text-[12.5px] text-[#55534d]">{business.sub}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <div className="hidden rounded-full bg-black/[0.045] p-1 sm:flex" role="group" aria-label="Preview size">
+            {(["desktop", "phone"] as const).map((d) => (
+              <button key={d} type="button" onClick={() => setDevice(d)} aria-pressed={device === d} className={cn("flex h-8 w-9 items-center justify-center rounded-full", device === d && "bg-[#fbf9f4] shadow-[0_1px_2px_rgba(0,0,0,0.08)]")}>
+                {d === "desktop" ? <Monitor className="h-4 w-4" /> : <Smartphone className="h-4 w-4" />}
+                <span className="sr-only">{d === "desktop" ? "Computer" : "Phone"}</span>
+              </button>
+            ))}
+          </div>
+          <a href={`/p/${project.slug}`} target="_blank" rel="noopener noreferrer" className={cn(btn.secondary, "h-10 px-4 text-[13.5px]")}>
+            Open <ArrowUpRight className="h-4 w-4" />
+          </a>
+          {project.approved ? (
+            <Link href="/console/approved" className={cn(btn.secondary, "h-10 px-4 text-[13.5px]")}>
+              <Check className="h-4 w-4" /> Approved
+            </Link>
+          ) : (
+            <button type="button" onClick={approve} disabled={!project.ready || busy || approving} className={cn(btn.primary, "h-10 px-4 text-[13.5px]")}>
+              <Check className="h-4 w-4" /> Approve website
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Preview */}
+      <div className="px-4 sm:px-8">
+        <div className={cn("relative mx-auto overflow-hidden rounded-3xl border border-black/[0.08] bg-white shadow-[0_24px_60px_-34px_rgba(12,12,13,0.45)] transition-[max-width] duration-300", device === "phone" ? "max-w-[400px]" : "max-w-none")}>
+          {project.version ? (
+            <iframe key={project.version} src={`/p/${project.slug}?r=${project.version.slice(0, 8)}`} title={`Website for ${business.name}`} className="block h-[calc(100dvh-280px)] min-h-[440px] w-full border-0" />
+          ) : (
+            <div className="flex h-[60dvh] items-center justify-center text-[14px] text-[#55534d]">The website is not ready yet.</div>
+          )}
+          {busy && (
+            <div className="absolute inset-0 flex animate-fade-in items-center justify-center bg-[#f2eee6]/70 backdrop-blur-[2px]">
+              <div className="flex items-center gap-3 rounded-full bg-[#0c0c0d] px-5 py-3 text-[14px] font-medium text-[#f2eee6]">
+                <Loader2 className="h-4 w-4 animate-spin text-brand" /> Applying your changes…
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {(changes.length > 0 || editFailed) && (
+        <div className="mx-auto mt-5 max-w-3xl px-4 sm:px-8">
+          {editFailed && <p className="mb-3 rounded-2xl border border-[#e7c9bd] bg-[#fbeee8] px-4 py-3 text-[13.5px]">Your last change did not go through: {editFailed}</p>}
+          {changes.length > 0 && (
+            <details className="group rounded-2xl border border-black/[0.07] bg-[#fbf9f4] px-4 py-3">
+              <summary className="cursor-pointer list-none text-[13.5px] font-medium">
+                Changes so far <span className="text-[#8a877f]">({changes.length})</span>
+              </summary>
+              <ol className="mt-3 space-y-3">
+                {changes.map((c) => (
+                  <li key={c.no} className="text-[13.5px]">
+                    <p className="font-medium">“{c.instruction}”</p>
+                    {c.summary && <p className="mt-0.5 text-[#55534d]">{c.summary}</p>}
+                  </li>
+                ))}
+              </ol>
+            </details>
+          )}
+        </div>
+      )}
+
+      {/* Prompt */}
+      <div className="sticky bottom-[calc(72px+env(safe-area-inset-bottom))] z-20 mt-5 px-4 pb-4 sm:px-8 md:bottom-0">
+        <div className="mx-auto max-w-3xl">
+          {!busy && !prompt && (
+            <div className="mb-2 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
+              {EXAMPLES.map((e) => (
+                <button key={e} type="button" onClick={() => setPrompt(e)} className="shrink-0 rounded-full border border-black/10 bg-[#fbf9f4] px-3 py-1.5 text-[12.5px] text-[#55534d] hover:border-black/25 hover:text-[#0c0c0d]">
+                  {e}
+                </button>
+              ))}
+            </div>
+          )}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              apply();
+            }}
+            className="flex items-end gap-2 rounded-[26px] border border-black/[0.1] bg-[#fbf9f4] p-2 shadow-[0_18px_50px_-24px_rgba(12,12,13,0.4)]"
+          >
+            <textarea
+              ref={box}
+              value={prompt}
+              onChange={(e) => setPrompt(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  apply();
+                }
+              }}
+              rows={1}
+              maxLength={1000}
+              disabled={busy}
+              placeholder={busy ? "Applying your changes…" : "Describe a change, for example “make it more luxurious”"}
+              aria-label="Describe the change you want"
+              className="max-h-40 min-h-[44px] flex-1 resize-none bg-transparent px-3 py-2.5 text-[15px] outline-none placeholder:text-[#8a877f] disabled:opacity-60"
+            />
+            <button type="submit" disabled={busy || sending || prompt.trim().length < 4} className={cn(btn.accent, "h-11 shrink-0 px-4")}>
+              <span className="hidden sm:inline">Apply changes</span>
+              <ArrowUp className="h-4 w-4 sm:hidden" />
+              <span className="sr-only sm:hidden">Apply changes</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+}

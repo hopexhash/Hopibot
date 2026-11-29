@@ -401,3 +401,31 @@ export async function createFromTemplateAction(input: z.input<typeof fromTemplat
     return { projectId: project.id, taskId: task.id, existing: saved.status === "duplicate" };
   });
 }
+
+/**
+ * "Create website" on a qualified lead: the owner's approval to build it. The website agent
+ * researches the business and builds the site; it then waits in Approvals as a draft.
+ */
+export async function createWebsiteForLeadAction(businessId: string) {
+  return action({ name: "website.create_for_lead", revalidate: ["/console", "/console/approvals"], limit: 30, auditTarget: () => ({ type: "business", id: businessId }) }, async (auth) => {
+    const id = z.string().uuid().parse(businessId);
+    const [b] = await db().select().from(schema.businesses).where(and(eq(schema.businesses.id, id), eq(schema.businesses.organizationId, auth.org.id)));
+    if (!b || b.erasedAt) throw new UserError("This business is no longer available.");
+    await grantBuild(auth.org.id, [b.id], auth.user.id, "Create website");
+    const { startApprovedBuild } = await import("../orchestrator/build-start");
+    const r = await startApprovedBuild(auth.org.id, b.id);
+    return { state: r };
+  });
+}
+
+/** The pre-written design e-mail as it would be sent, for the preview in the send dialog. */
+export async function designEmailPreviewAction(projectId: string, contactName?: string) {
+  return action({ name: "website.design_email_preview", limit: 120 }, async (auth) => {
+    const p = await ownedProject(auth.org.id, projectId);
+    const [b] = await db().select({ name: schema.businesses.name }).from(schema.businesses).where(eq(schema.businesses.id, p.businessId));
+    const [cur] = p.currentVersionId ? await db().select({ spec: schema.websiteVersions.spec }).from(schema.websiteVersions).where(eq(schema.websiteVersions.id, p.currentVersionId)) : [];
+    const lang = siteSpecSchema.safeParse(cur?.spec).data?.meta.lang === "en" ? "en" : "nl";
+    const text = designReadyEmail({ ctx: emailContext(auth.org.settings, lang), contactName: contactName?.trim().slice(0, 80) || null, company: b?.name ?? "", previewUrl: demoUrl(p.slug), unsubscribeUrl: "[unsubscribe link]" });
+    return { subject: text.subject, text: text.text.split("\n").slice(0, 40).join("\n") };
+  });
+}
