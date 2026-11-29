@@ -23,8 +23,18 @@ function active(pathname: string, href: string) {
 export function Shell({ children, vapidKey }: { children: React.ReactNode; vapidKey: string | null }) {
   const pathname = usePathname();
   const notifications = useNotifications(vapidKey);
+  // Safari in a normal tab ignores "user-scalable=no": stop pinch-zoom there too.
+  useEffect(() => {
+    const stop = (e: Event) => e.preventDefault();
+    document.addEventListener("gesturestart", stop);
+    document.addEventListener("gesturechange", stop);
+    return () => {
+      document.removeEventListener("gesturestart", stop);
+      document.removeEventListener("gesturechange", stop);
+    };
+  }, []);
   return (
-    <div className="min-h-[100dvh] bg-[#f2eee6] text-[#0c0c0d]">
+    <div className="min-h-[100dvh] touch-manipulation bg-[#f2eee6] text-[#0c0c0d]">
       <header className="sticky top-0 z-30 border-b border-black/[0.06] bg-[#f2eee6]/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-8">
           <Link href="/console" className="font-display text-[22px] font-bold tracking-[-0.04em]">

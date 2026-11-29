@@ -1,5 +1,8 @@
 import { Wordmark } from "@/components/app/sidebar";
 
+/** The sign-in screen opens the home-screen app: no zoom there either. */
+export const viewport: import("next").Viewport = { themeColor: "#f2eee6", colorScheme: "light", viewportFit: "cover", width: "device-width", initialScale: 1, maximumScale: 1, userScalable: false };
+
 export const metadata = { title: { default: "HOPI Command", template: "%s · HOPI Command" } };
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
