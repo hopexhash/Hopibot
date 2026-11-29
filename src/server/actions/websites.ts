@@ -323,7 +323,7 @@ export async function sendDesignEmailAction(projectId: string, input: z.input<ty
     const lang = siteSpecSchema.safeParse(cur?.spec).data?.meta.lang === "en" ? "en" : "nl";
     const s = auth.org.settings;
     const token = randomToken(24);
-    const link = demoUrl(p.slug).replace("/d/", "/p/");
+    const link = demoUrl(p.slug);
     // The owner's own text, sent in the HOPI e-mail design with the preview of the website; or the standard e-mail.
     const own = f.subject && f.body;
     const audience = b.source === INQUIRY_SOURCE ? "request" : "outreach";
@@ -455,7 +455,7 @@ export async function designEmailPreviewAction(projectId: string) {
     const [cur] = p.currentVersionId ? await db().select({ spec: schema.websiteVersions.spec }).from(schema.websiteVersions).where(eq(schema.websiteVersions.id, p.currentVersionId)) : [];
     const lang = siteSpecSchema.safeParse(cur?.spec).data?.meta.lang === "en" ? "en" : "nl";
     const requested = b?.source === INQUIRY_SOURCE;
-    return { ...defaultDesignEmail({ lang, company: (b?.name ?? "").replace(/\[MOCK\]\s*/g, ""), link: demoUrl(p.slug).replace("/d/", "/p/"), requested }), requested, link: demoUrl(p.slug).replace("/d/", "/p/") };
+    return { ...defaultDesignEmail({ lang, company: (b?.name ?? "").replace(/\[MOCK\]\s*/g, ""), link: demoUrl(p.slug), requested }), requested, link: demoUrl(p.slug) };
   });
 }
 

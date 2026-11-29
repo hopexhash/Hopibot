@@ -91,8 +91,8 @@ const T = {
 };
 
 const domainOf = (url: string) => url.replace(/^https?:\/\//, "").replace(/\/.*$/, "");
-/** The website itself, full screen (the design page /d/… is where it is ordered). */
-const liveUrl = (designUrl: string) => designUrl.replace("/d/", "/p/");
+/** The design page: the website in a preview, what it improves, and a button to see it live. */
+const liveUrl = (designUrl: string) => `${designUrl}#preview`;
 const firstName = (name: string | null) => (name ?? "").trim().split(/\s+/)[0] ?? "";
 
 function footerFor(ctx: EmailContext, kind: "request" | "outreach", unsubscribeUrl: string, concept = true) {

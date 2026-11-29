@@ -388,7 +388,7 @@ async function designFollowUp(ctx: AgentContext) {
   if (already) return skip("a follow-up was already sent.");
 
   const lang = (first.proposal as { lang?: string } | null)?.lang === "en" ? "en" : "nl";
-  const link = demoUrl(project.slug).replace("/d/", "/p/");
+  const link = demoUrl(project.slug);
   const token = randomToken(24);
   const name = b.name.replace(/\[MOCK\]\s*/g, "");
   const subject = lang === "nl" ? "Had je ons mailtje nog gezien?" : "Did you see our e-mail?";

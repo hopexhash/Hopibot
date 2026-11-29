@@ -149,7 +149,7 @@ export async function placeOrder(raw: unknown): Promise<OrderResult> {
         pushSafely(orgId, { title: paying ? "Payment started" : "New website order", body: `${demo.business.name} (${input.name}): ${totalInc}`, url: "/console/approved", tag: `order-${order.id}` }),
         sendFormEmails(orgId, settings, {
           businessId: demo.business.id,
-          customer: paying ? null : { to: input.email, email: orderReceivedEmail({ ctx, name: input.name, business: demo.business.name, lines, total: totalInc, designUrl: `${base}/p/${input.slug}` }) },
+          customer: paying ? null : { to: input.email, email: orderReceivedEmail({ ctx, name: input.name, business: demo.business.name, lines, total: totalInc, designUrl: `${base}/d/${input.slug}` }) },
         }),
       ]);
     } catch (err) {
