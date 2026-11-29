@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { SiteSection } from "@/lib/site-spec";
 import { CSS } from "./css/fashion";
-import { Btn, css, DemoForm, em, heroFacts, hoursRows, i, Legal, long, Pic, splitLines, tel, type Ctx, type Family, type HeadProps, type Photo } from "./kit";
+import { Btn, css, DemoForm, em, heroFacts, hoursRows, i, Legal, long, Pic, splitLines, tel, type Ctx, type Family, type HeadProps, type Photo, Emblem } from "./kit";
 
 /**
  * Lune (demo: /demos/fashion). Bone paper, near-black ink and one oxblood accent: a
@@ -270,7 +270,7 @@ function Header(c: Ctx) {
           ))}
         </nav>
         <a href="#top" className={`l-logo${c.name.length > 18 ? " is-long" : ""}`} aria-label={c.name}>
-          <Logo name={c.name} />
+          <Emblem c={c} /><Logo name={c.name} />
         </a>
         <div className="l-head-r">
           {nav.length > 1 ? (

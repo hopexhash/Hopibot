@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { NowBadge, TODAY_JS } from "./today";
-import { Btn, css, DemoForm, em, heroFacts, Hours, i, Icon, Legal, long, offerWords, Pic, Reach, tel, type Ctx, type Family, type Photo } from "./kit";
+import { Btn, css, DemoForm, em, heroFacts, Hours, i, Icon, Legal, long, offerWords, Pic, Reach, tel, type Ctx, type Family, type Photo, Initial } from "./kit";
 
 /**
  * Kiosk: an original template (no portfolio demo). Retro pop for places that make people
@@ -549,7 +549,7 @@ function Header(c: Ctx) {
       <header className="ki-hdr hdr">
         <div className="ki-bar">
           <a href="#top" className="ki-logo" aria-label={c.name}>
-            <i aria-hidden="true">{c.name.charAt(0)}</i>
+            <i aria-hidden="true"><Initial c={c} /></i>
             <span>{c.name}</span>
           </a>
           <nav aria-label={c.t.menu} className="ki-links" data-nav>
@@ -654,7 +654,7 @@ function Hero(c: Ctx) {
               </figure>
             ) : (
               <div className="ki-blobs" aria-hidden="true">
-                <b style={i(0)}>{c.name.charAt(0)}</b>
+                <b style={i(0)}><Initial c={c} /></b>
                 <b style={i(1)} />
                 <b style={i(2)} />
                 <b style={i(3)} />

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Btn, css, DemoForm, em, heroFacts, hoursRows, i, Icon, Legal, long, offerWords, Pic, Reach, splitLines, tel, type Ctx, type Family, type Photo } from "./kit";
+import { Btn, css, DemoForm, em, heroFacts, hoursRows, i, Icon, Legal, long, offerWords, Pic, Reach, splitLines, tel, type Ctx, type Family, type Photo, Initial } from "./kit";
 import { NowBadge, TODAY_JS } from "./today";
 
 /**
@@ -480,7 +480,7 @@ function Head({ kicker, title, intro, id, split }: { kicker?: string; title: str
 const Logo = ({ c }: { c: Ctx }) => (
   <a href="#top" className="fj-logo" aria-label={c.name}>
     <i aria-hidden="true">
-      <span>{c.name.charAt(0)}</span>
+      <span><Initial c={c} /></span>
     </i>
     <b>{c.name}</b>
   </a>
@@ -640,7 +640,7 @@ function Hero(c: Ctx) {
             </>
           ) : (
             <div className="fj-plate" aria-hidden="true">
-              <b>{c.name.charAt(0)}</b>
+              <b><Initial c={c} /></b>
               <svg viewBox="0 0 400 120" fill="none" stroke="currentColor" strokeWidth="1.5" preserveAspectRatio="none">
                 {[0, 1, 2, 3].map((k) => (
                   <path key={k} style={i(k)} d={`M-20 ${30 + k * 22} C 60 ${14 + k * 22}, 120 ${46 + k * 22}, 200 ${30 + k * 22} S 340 ${14 + k * 22}, 420 ${30 + k * 22}`} />

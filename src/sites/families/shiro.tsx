@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Btn, DemoForm, em, heroFacts, Hours, i, Icon, Legal, long, offerWords, Pic, Reach, tel, type Ctx, type Family, type Photo } from "./kit";
+import { Btn, DemoForm, em, heroFacts, Hours, i, Icon, Legal, long, offerWords, Pic, Reach, tel, type Ctx, type Family, type Photo, Initial } from "./kit";
 import { NowBadge, TODAY_JS } from "./today";
 
 /**
@@ -390,7 +390,7 @@ const Brush = ({ rv = true }: { rv?: boolean }) => (
 /** The seal: a vermilion square stamped with the first letter of the business. */
 const Hanko = ({ c }: { c: Ctx }) => (
   <i className="sh-hanko" aria-hidden="true">
-    <b>{c.name.charAt(0)}</b>
+    <b><Initial c={c} /></b>
   </i>
 );
 

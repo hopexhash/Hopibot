@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
 import { CSS } from "./css/real-estate";
-import { Btn, css, DemoForm, em, hoursRows, i, Icon, Legal, long, Pic, splitLines, tel, type Ctx, type Family, type HeadProps, type Photo } from "./kit";
+import { Btn, css, DemoForm, em, hoursRows, i, Icon, Legal, long, Pic, splitLines, tel, type Ctx, type Family, type HeadProps, type Photo, Initial } from "./kit";
 
 /**
  * Meridiaan (demo: /demos/real-estate). Parchment and deep green, a Playfair serif with italic
@@ -203,7 +203,7 @@ function Logo({ c }: { c: Ctx }) {
   return (
     <a href="#top" className={`m-logo${n > 28 ? " is-xl" : n > 17 ? " is-long" : ""}`} aria-label={c.name}>
       <i className="m-mono" aria-hidden="true">
-        {c.name.charAt(0).toUpperCase()}
+        <Initial c={c} />
       </i>
       <span>
         <b>{c.name}</b>
@@ -297,7 +297,7 @@ function Hero(c: Ctx) {
         </figure>
       ) : (
         <span className="m-hero-mark" aria-hidden="true">
-          {c.name.charAt(0).toUpperCase()}
+          <Initial c={c} />
         </span>
       )}
       <div className="m-hero-in">

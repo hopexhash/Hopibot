@@ -1,4 +1,4 @@
-import { Btn, DemoForm, em, heroFacts, Hours, i, Icon, Legal, long, Pic, Reach, splitLines, tel, type Ctx, type Family, type HeadProps, type Photo } from "./kit";
+import { Btn, DemoForm, em, heroFacts, Hours, i, Icon, Legal, long, Pic, Reach, splitLines, tel, type Ctx, type Family, type HeadProps, type Photo, Initial } from "./kit";
 import { NowBadge, TODAY_JS } from "./today";
 
 /**
@@ -605,7 +605,7 @@ function Hero(c: Ctx) {
                 </defs>
                 <circle cx="50" cy="50" r="49" />
               </svg>
-              <b>{c.name.charAt(0)}</b>
+              <b><Initial c={c} /></b>
               {b.city ? <span className="lx-cap">{b.city}</span> : null}
             </div>
           )}

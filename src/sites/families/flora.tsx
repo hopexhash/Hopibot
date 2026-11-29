@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Btn, DemoForm, em, heroFacts, Hours, i, Icon, Legal, long, offerWords, Pic, Reach, splitLines, tel, type Ctx, type Family, type Photo } from "./kit";
+import { Btn, DemoForm, em, heroFacts, Hours, i, Icon, Legal, long, offerWords, Pic, Reach, splitLines, tel, type Ctx, type Family, type Photo, Initial } from "./kit";
 import { NowBadge, TODAY_JS } from "./today";
 
 /**
@@ -732,7 +732,7 @@ function Hero(c: Ctx) {
             </figure>
           ) : (
             <div className="fl-bloom is-empty" aria-hidden="true">
-              <span>{c.name.charAt(0)}</span>
+              <span><Initial c={c} /></span>
               <Blossom />
             </div>
           )}

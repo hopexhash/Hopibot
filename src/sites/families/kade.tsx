@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { CSS } from "./css/construction";
-import { Btn, css, DemoForm, em, heroFacts, hoursRows, i, Icon, Legal, long, offerWords, Pic, tel, type Ctx, type Family, type FormKind, type HeadProps, type Photo } from "./kit";
+import { Btn, css, DemoForm, em, heroFacts, hoursRows, i, Icon, Legal, long, offerWords, Pic, tel, type Ctx, type Family, type FormKind, type HeadProps, type Photo, MarkOr } from "./kit";
 
 /**
  * Kade (demo: /demos/construction). A drawing sheet in concrete grey, black and signal yellow:
@@ -300,7 +300,7 @@ function Header(c: Ctx) {
     <>
       <header className="k-nav hdr">
         <a href="#top" className={`k-logo${c.name.length > 16 ? " is-long" : ""}`} aria-label={c.name}>
-          <i aria-hidden="true" />
+          <MarkOr c={c}><i aria-hidden="true" /></MarkOr>
           <b>{c.name}</b>
         </a>
         <nav aria-label={c.t.menu} className="k-links" data-nav>

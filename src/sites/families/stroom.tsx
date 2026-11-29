@@ -1,4 +1,4 @@
-import { Btn, css, DemoForm, em, heroFacts, Hours, i, Icon, Legal, long, Pic, Reach, splitLines, tel, type Ctx, type Family, type HeadProps, type Photo } from "./kit";
+import { Btn, css, DemoForm, em, heroFacts, Hours, i, Icon, Legal, long, Pic, Reach, splitLines, tel, type Ctx, type Family, type HeadProps, type Photo, MarkOr } from "./kit";
 import { NowBadge, TODAY_JS } from "./today";
 
 /**
@@ -504,7 +504,7 @@ function Head({ kicker, title, intro, id, row, center }: HeadProps & { row?: boo
 
 const Logo = ({ c, id }: { c: Ctx; id: string }) => (
   <a href="#top" className="sr-logo" aria-label={c.name}>
-    <Mark id={id} />
+    <MarkOr c={c}><Mark id={id} /></MarkOr>
     <span>{c.name}</span>
   </a>
 );

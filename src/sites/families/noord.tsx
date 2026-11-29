@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Btn, DemoForm, em, heroFacts, Hours, i, Icon, Legal, long, offerWords, Pic, Reach, tel, type Ctx, type Family, type Photo } from "./kit";
+import { Btn, DemoForm, em, heroFacts, Hours, i, Icon, Legal, long, offerWords, Pic, Reach, tel, type Ctx, type Family, type Photo, Initial } from "./kit";
 import { NowBadge, TODAY_JS } from "./today";
 
 /**
@@ -388,7 +388,7 @@ function Hero(c: Ctx) {
       ) : (
         <div className="nd-wrap">
           <div className="nd-mark" aria-hidden="true">
-            <span>{c.name.charAt(0)}</span>
+            <span><Initial c={c} /></span>
           </div>
         </div>
       )}

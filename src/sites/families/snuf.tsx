@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { Btn, DemoForm, em, heroFacts, Hours, i, Icon, Legal, long, offerWords, Pic, Reach, tel, type Ctx, type Family, type HeadProps, type Photo } from "./kit";
+import { Btn, DemoForm, em, heroFacts, Hours, i, Icon, Legal, long, offerWords, Pic, Reach, tel, type Ctx, type Family, type HeadProps, type Photo, Initial } from "./kit";
 import { NowBadge, TODAY_JS } from "./today";
 
 /**
@@ -660,7 +660,7 @@ function Hero(c: Ctx) {
         ) : (
           <div className="sn-tile sn-t-pic sn-empty" style={i(1)} aria-hidden="true">
             <Paw />
-            <b>{c.name.charAt(0)}</b>
+            <b><Initial c={c} /></b>
             {note ? <span className="sn-bubble">{note}</span> : null}
           </div>
         )}

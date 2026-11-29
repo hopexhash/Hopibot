@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { NowBadge, TODAY_JS } from "./today";
-import { Btn, DemoForm, em, heroFacts, Hours, i, Icon, Legal, long, offerWords, Pic, Reach, splitLines, tel, type Ctx, type Family, type Photo } from "./kit";
+import { Btn, DemoForm, em, heroFacts, Hours, i, Icon, Legal, long, offerWords, Pic, Reach, splitLines, tel, type Ctx, type Family, type Photo, Initial } from "./kit";
 
 /**
  * Brasa: an original template (no portfolio demo). Casual food with an appetite: warm cream,
@@ -366,7 +366,7 @@ function Header(c: Ctx) {
       <header className="br-hdr hdr">
         <div className="br-wrap br-bar">
           <a href="#top" className="br-logo" aria-label={c.name}>
-            <i aria-hidden="true">{c.name.charAt(0)}</i>
+            <i aria-hidden="true"><Initial c={c} /></i>
             <span>{c.name}</span>
           </a>
           <nav aria-label={c.t.menu} className="br-links" data-nav>
@@ -474,7 +474,7 @@ function Hero(c: Ctx) {
             </>
           ) : (
             <div className="br-plate" aria-hidden="true">
-              <span>{c.name.charAt(0)}</span>
+              <span><Initial c={c} /></span>
               {words.length > 0 && (
                 <ul>
                   {words.slice(0, 3).map((w) => (
@@ -523,7 +523,7 @@ function Footer(c: Ctx) {
   let k = 0;
   return (
     <footer className="br-foot">
-      <Ring c={c} id="br-ring-foot" center={c.name.charAt(0)} />
+      <Ring c={c} id="br-ring-foot" center=<Initial c={c} /> />
       <div className="br-wrap">
         {/* The name, letter by letter, bouncing in when it comes into view. */}
         <p className="br-foot-name" aria-hidden="true" data-rv style={{ ["--n" as string]: Math.max(6, c.name.length) }}>

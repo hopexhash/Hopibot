@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from "react";
-import { Btn, css, DemoForm, em, heroFacts, Hours, i, Icon, Legal, long, Pic, Reach, tel, type Ctx, type Family, type Photo } from "./kit";
+import { Btn, css, DemoForm, em, heroFacts, Hours, i, Icon, Legal, long, Pic, Reach, tel, type Ctx, type Family, type Photo, Initial } from "./kit";
 import { NowBadge, TODAY_JS } from "./today";
 
 /**
@@ -549,7 +549,7 @@ function Hero(c: Ctx) {
             <i style={i(0)} />
             <i style={i(1)} />
             <i style={i(2)} />
-            <span>{c.name.charAt(0)}</span>
+            <span><Initial c={c} /></span>
           </div>
         )}
       </div>

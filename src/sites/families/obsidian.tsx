@@ -1,6 +1,6 @@
 import { Fragment, type ReactNode } from "react";
 import { CSS } from "./css/automotive";
-import { Btn, css, DemoForm, em, heroFacts, hoursRows, i, Icon, Legal, long, Pic, splitLines, tel, type Ctx, type Family, type FormKind, type HeadProps, type Photo } from "./kit";
+import { Btn, css, DemoForm, em, heroFacts, hoursRows, i, Icon, Legal, long, Pic, splitLines, tel, type Ctx, type Family, type FormKind, type HeadProps, type Photo, Initial } from "./kit";
 
 /**
  * Obsidian (demo: /demos/automotive). Near-black and technical: a very wide display face,
@@ -230,7 +230,7 @@ function Logo({ c }: { c: Ctx }) {
     body: (
       <>
         <span className="o-init" aria-hidden="true">
-          {c.name.charAt(0)}
+          <Initial c={c} />
         </span>
         <span className="o-logo-t">
           <b>{first}</b>

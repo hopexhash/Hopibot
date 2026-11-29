@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { NowBadge, TODAY_JS } from "./today";
-import { Btn, css, DemoForm, em, heroFacts, hoursRows, i, Icon, Legal, long, Pic, Reach, splitLines, tel, type Ctx, type Family, type Photo } from "./kit";
+import { Btn, css, DemoForm, em, heroFacts, hoursRows, i, Icon, Legal, long, Pic, Reach, splitLines, tel, type Ctx, type Family, type Photo, Initial } from "./kit";
 
 /**
  * Atlas: an original template (no portfolio demo). Swiss / International style: paper white
@@ -599,7 +599,7 @@ function Hero(c: Ctx) {
               <div className="at-plate" aria-hidden="true" data-px>
                 <span className="at-lab">{hero.eyebrow || c.name}</span>
                 <b>
-                  {c.name.charAt(0)}
+                  <Initial c={c} />
                   <i className="at-dot" />
                 </b>
                 <span className="at-lab">{b.city ?? ""}</span>

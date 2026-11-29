@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Btn, DemoForm, em, heroFacts, Hours, i, Icon, Legal, long, offerWords, Pic, Reach, tel, type Ctx, type Family, type HeadProps, type Photo } from "./kit";
+import { Btn, DemoForm, em, heroFacts, Hours, i, Icon, Legal, long, offerWords, Pic, Reach, tel, type Ctx, type Family, type HeadProps, type Photo, Initial } from "./kit";
 import { NowBadge, TODAY_JS } from "./today";
 
 /**
@@ -651,7 +651,7 @@ function Hero(c: Ctx) {
               </div>
             ) : (
               <div className="mk-gable-in" aria-hidden="true">
-                <b>{c.name.charAt(0)}</b>
+                <b><Initial c={c} /></b>
                 {offer.length > 0 && (
                   <ul>
                     {offer.map((w) => (

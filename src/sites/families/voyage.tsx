@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Btn, DemoForm, em, heroFacts, Hours, i, Icon, Legal, long, offerWords, Pic, Reach, tel, type Ctx, type Family, type HeadProps, type Photo } from "./kit";
+import { Btn, DemoForm, em, heroFacts, Hours, i, Icon, Legal, long, offerWords, Pic, Reach, tel, type Ctx, type Family, type HeadProps, type Photo, Initial } from "./kit";
 import { NowBadge, TODAY_JS } from "./today";
 
 /**
@@ -1079,7 +1079,7 @@ export const voyage: Family = {
                   {b.city ? <small>{b.city}</small> : null}
                 </p>
                 <span className="vy-stamp" aria-hidden="true">
-                  <b>{c.name.charAt(0)}</b>
+                  <b><Initial c={c} /></b>
                   <small>{b.city ?? ""}</small>
                 </span>
               </div>

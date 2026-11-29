@@ -12,6 +12,8 @@ html{scroll-behavior:smooth;scroll-padding-top:88px}
 .skip:focus{left:8px;top:8px}
 .demo-bar{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));z-index:2147483000;width:max-content;max-width:calc(100vw - 20px);padding:9px 16px;border:1px solid rgba(255,255,255,.14);border-radius:14px;background:rgba(12,12,13,.93);color:#d9d4ca;font:400 12px/1.4 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:0;text-align:center;text-transform:none;box-shadow:0 14px 40px -12px rgba(0,0,0,.55);transform:translateX(-50%);pointer-events:none}
 .demo-bar strong{font-weight:700;color:#fff}
+.fam-emblem{display:inline-block;flex:none;width:1.35em;height:1.35em;vertical-align:-.3em;margin-right:.4em}
+.fam-emblem.in-box{width:66%;height:66%;margin:0;vertical-align:middle}
 .demo-bar .demo-order{pointer-events:auto;display:inline-block;margin:6px 0 0 10px;padding:6px 13px;border-radius:999px;background:#ff4d23;color:#0c0c0d;font-weight:700;text-decoration:none;white-space:nowrap}
 .demo-bar .demo-order:hover{background:#ff6a45}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.fam *,.fam *::before,.fam *::after{transition-duration:.01ms!important;transition-delay:0s!important}}
@@ -175,7 +177,7 @@ function fit(){var a=d.querySelector('a[href="#top"]');if(!a)return;
 var t=null;if([].some.call(a.childNodes,function(n){return n.nodeType===3&&n.textContent.trim().length>2}))t=a;else{[].forEach.call(a.querySelectorAll('span,b,strong,em'),function(e){if(!t&&e.getAttribute('aria-hidden')!=='true'&&!e.children.length&&e.textContent.trim().length>2)t=e})}
 if(!t)return;t.style.fontSize='';t.style.whiteSpace='';t.style.display='';t.style.webkitLineClamp='';t.style.textOverflow='';t.style.lineHeight='';
 if(t.scrollWidth<=t.clientWidth+1)return;
-t.style.whiteSpace='normal';t.style.display='-webkit-box';t.style.webkitBoxOrient='vertical';t.style.webkitLineClamp='2';t.style.textOverflow='clip';t.style.overflow='hidden';t.style.lineHeight='1.05';t.style.overflowWrap='anywhere';
+t.style.whiteSpace='normal';t.style.display='-webkit-box';t.style.webkitBoxOrient='vertical';t.style.webkitLineClamp='2';t.style.textOverflow='clip';t.style.overflow='hidden';t.style.lineHeight='1.05';
 var fs=parseFloat(W.getComputedStyle(t).fontSize)||16;
 while(fs>13&&(t.scrollHeight>t.clientHeight+1||t.scrollWidth>t.clientWidth+1)){fs-=1;t.style.fontSize=fs+'px'}}
 fit();W.addEventListener('load',fit);if(d.fonts&&d.fonts.ready)d.fonts.ready.then(fit);

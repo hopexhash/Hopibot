@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { NowBadge, TODAY_JS } from "./today";
-import { Btn, css, DemoForm, em, heroFacts, Hours, i, Icon, Legal, long, Pic, Reach, tel, type Ctx, type Family, type Photo } from "./kit";
+import { Btn, css, DemoForm, em, heroFacts, Hours, i, Icon, Legal, long, Pic, Reach, tel, type Ctx, type Family, type Photo, Initial } from "./kit";
 
 /**
  * Velours: an original template (no portfolio demo). An Art Deco lounge: deep bottle green,
@@ -575,7 +575,7 @@ function Header(c: Ctx) {
           </div>
           <a href="#top" className="vl-logo" aria-label={c.name}>
             <i className="vl-mono" aria-hidden="true">
-              {c.name.charAt(0)}
+              <Initial c={c} />
             </i>
             <span>{c.name}</span>
           </a>
@@ -641,7 +641,7 @@ function Hero(c: Ctx) {
       <div className="vl-curtain" aria-hidden="true">
         <i />
         <i />
-        <b>{c.name.charAt(0)}</b>
+        <b><Initial c={c} /></b>
       </div>
       <div className="vl-wrap vl-hero-in">
         <div className="vl-eye">
@@ -656,7 +656,7 @@ function Hero(c: Ctx) {
         </div>
         {left.length > 0 && <dl className="vl-pil is-l">{list(left)}</dl>}
         <figure className={`vl-arch${p ? "" : " is-plain"}`}>
-          <div className="vl-arch-pic">{p ? <Pic p={p} eager sizes="(min-width: 960px) 32vw, 78vw" /> : <span className="vl-arch-mono" aria-hidden="true">{c.name.charAt(0)}</span>}</div>
+          <div className="vl-arch-pic">{p ? <Pic p={p} eager sizes="(min-width: 960px) 32vw, 78vw" /> : <span className="vl-arch-mono" aria-hidden="true"><Initial c={c} /></span>}</div>
           <Outline />
         </figure>
         {right.length > 0 && <dl className="vl-pil is-r">{list(right)}</dl>}

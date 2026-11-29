@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { ArrowRight, CalendarCheck, Check, Clock, Mail, MapPin, MessageCircle, Phone, Plus, Route, Users } from "lucide-react";
 import { CSS } from "./css/dental";
-import { css, DemoForm, em, heroFacts, Hours, hoursRows, i, Icon, Legal, long, Pic, tel, type Ctx, type Family, type HeadProps, type Photo, type SectionOf } from "./kit";
+import { css, DemoForm, em, heroFacts, Hours, hoursRows, i, Icon, Legal, long, Pic, tel, type Ctx, type Family, type HeadProps, type Photo, type SectionOf, Initial } from "./kit";
 
 /**
  * Helder (demo: /demos/dental). Clean and reassuring: white and soft mint, deep teal type and
@@ -252,7 +252,7 @@ const Tag = ({ children, rv = true }: { children: ReactNode; rv?: boolean }) => 
 
 const Mark = ({ c }: { c: Ctx }) => (
   <span className="h-mark" aria-hidden="true">
-    {c.name.charAt(0).toUpperCase()}
+    <Initial c={c} />
   </span>
 );
 

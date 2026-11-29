@@ -1,5 +1,5 @@
 import { NowBadge, TODAY_JS } from "./today";
-import { Btn, css, DemoForm, em, heroFacts, Hours, i, Icon, Legal, Pic, splitLines, tel, type Ctx, type Family, type Photo } from "./kit";
+import { Btn, css, DemoForm, em, heroFacts, Hours, i, Icon, Legal, Pic, splitLines, tel, type Ctx, type Family, type Photo, Initial } from "./kit";
 
 /**
  * Vow: an original template (no portfolio demo). Romantic without the kitsch: ivory paper,
@@ -547,7 +547,7 @@ function Header(c: Ctx) {
           </nav>
           <a href="#top" className="vw-logo" aria-label={c.name}>
             <span className="vw-mono" aria-hidden="true">
-              {c.name.charAt(0)}
+              <Initial c={c} />
             </span>
             <span className="vw-name">{c.name}</span>
           </a>
@@ -655,7 +655,7 @@ function Hero(c: Ctx) {
             </div>
           ) : (
             <div className="vw-mono-art" aria-hidden="true">
-              <b>{c.name.charAt(0)}</b>
+              <b><Initial c={c} /></b>
               {c.spec.business.city ? <span>{c.spec.business.city}</span> : null}
             </div>
           )}

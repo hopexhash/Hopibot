@@ -18,6 +18,26 @@ const text = (max: number) => z.string().trim().max(max);
 const cta = z.object({ label: text(40), href: text(300) });
 /** Prices are only ever shown when they come from the business's own verified material. */
 const price = text(24).nullable();
+
+/**
+ * A logo emblem as simple shapes on a 48×48 grid, drawn in the design's own colours ("main" is
+ * the logo colour, "soft" the same colour lighter). Only shapes and path data, never markup: the
+ * site renders the SVG itself, so nothing unsafe can be injected.
+ */
+const coord = z.number().min(-8).max(56);
+const tone = z.enum(["main", "soft"]);
+const paint = z.enum(["fill", "stroke"]);
+export const logoShapeSchema = z.discriminatedUnion("t", [
+  z.object({ t: z.literal("path"), d: z.string().max(700).regex(/^[MmLlHhVvCcSsQqTtAaZz0-9.,\s-]+$/), tone, paint, width: z.number().min(0.5).max(6).optional() }),
+  z.object({ t: z.literal("circle"), cx: coord, cy: coord, r: z.number().min(0.3).max(30), tone, paint, width: z.number().min(0.5).max(6).optional() }),
+  z.object({ t: z.literal("ellipse"), cx: coord, cy: coord, rx: z.number().min(0.3).max(30), ry: z.number().min(0.3).max(30), rotate: z.number().min(-180).max(180).optional(), tone, paint, width: z.number().min(0.5).max(6).optional() }),
+]);
+export const logoSchema = z.object({
+  /** What the emblem shows, e.g. "olive branch". */
+  subject: text(60),
+  shapes: z.array(logoShapeSchema).min(1).max(12),
+});
+export type LogoSpec = z.infer<typeof logoSchema>;
 const imageRef = z.string().max(80).describe("Key of an image in `images`, or 'art:<motif>' for generated artwork");
 
 export const siteSpecSchema = z.object({
@@ -50,6 +70,8 @@ export const siteSpecSchema = z.object({
     city: text(80).nullable(),
     mapsUrl: text(500).nullable(),
     openingHours: z.array(text(80)).max(10).nullable(),
+    /** An emblem drawn for a name that means something (Olijfje → an olive). Absent: the design's own mark or initial. */
+    logo: logoSchema.nullable().optional(),
   }),
   images: z
     .array(

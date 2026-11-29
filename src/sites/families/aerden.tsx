@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { SiteSection } from "@/lib/site-spec";
 import { CSS } from "./css/law-firm";
-import { Btn, css, DemoForm, em, heroFacts, Hours, hoursRows, i, Legal, long, Pic, splitLines, tel, type Ctx, type Family, type HeadProps, type Photo } from "./kit";
+import { Btn, css, DemoForm, em, heroFacts, Hours, hoursRows, i, Legal, long, Pic, splitLines, tel, type Ctx, type Family, type HeadProps, type Photo, Emblem } from "./kit";
 
 /**
  * Aerden (demo: /demos/law-firm). Set like a well typeset deed: a ruled margin with paragraph
@@ -394,7 +394,7 @@ function Header(c: Ctx) {
       <header className="a-head hdr">
         <div className="a-head-in">
           <a href="#top" className={`a-logo${main.length > 18 ? " is-long" : ""}`} aria-label={c.name}>
-            <span>{main}</span>
+            <Emblem c={c} /><span>{main}</span>
             {sub ? <small>{sub}</small> : null}
           </a>
           <nav aria-label={c.t.menu} className="a-links" data-nav>

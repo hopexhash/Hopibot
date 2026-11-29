@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Btn, DemoForm, em, heroFacts, Hours, i, Icon, Legal, long, offerWords, Pic, Reach, tel, type Ctx, type Family, type Photo } from "./kit";
+import { Btn, DemoForm, em, heroFacts, Hours, i, Icon, Legal, long, offerWords, Pic, Reach, tel, type Ctx, type Family, type Photo, Initial } from "./kit";
 import { NowBadge, TODAY_JS } from "./today";
 
 /**
@@ -307,7 +307,7 @@ function Header(c: Ctx) {
       <header className="zo-hdr hdr">
         <div className="zo-wrap zo-bar">
           <a href="#top" className="zo-logo" aria-label={c.name}>
-            <i aria-hidden="true">{c.name.charAt(0)}</i>
+            <i aria-hidden="true"><Initial c={c} /></i>
             <span>{c.name}</span>
           </a>
           <nav aria-label={c.t.menu} className="zo-links" data-nav>
@@ -407,7 +407,7 @@ function Hero(c: Ctx) {
             </figure>
           ) : (
             <div className="zo-arch is-empty" aria-hidden="true">
-              <span>{c.name.charAt(0)}</span>
+              <span><Initial c={c} /></span>
             </div>
           )}
           {small ? (

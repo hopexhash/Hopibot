@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { CSS } from "./css/restaurant";
-import { Btn, css, DemoForm, em, heroFacts, Hours, i, Legal, long, offerWords, Pic, splitLines, tel, type Ctx, type Family, type Photo } from "./kit";
+import { Btn, css, DemoForm, em, heroFacts, Hours, i, Legal, long, offerWords, Pic, splitLines, tel, type Ctx, type Family, type Photo, Initial, Emblem } from "./kit";
 
 /**
  * Vesper (demo: /demos/restaurant). Dark, warm and editorial: a tall serif with italic brass
@@ -81,7 +81,7 @@ function Header(c: Ctx) {
     <>
       <header className="v-nav hdr">
         <a href="#top" className={`v-logo${c.name.length > 16 ? " is-long" : ""}`} aria-label={c.name}>
-          {c.name}
+          <Emblem c={c} />{c.name}
         </a>
         <nav aria-label={c.t.menu} className="v-links" data-nav>
           {c.nav.slice(0, 4).map((n) => (
@@ -138,7 +138,7 @@ function Hero(c: Ctx) {
         </div>
       ) : (
         <span className="v-hero-mark" aria-hidden="true">
-          {c.name.charAt(0)}
+          <Initial c={c} />
         </span>
       )}
       <div className="v-hero-in">

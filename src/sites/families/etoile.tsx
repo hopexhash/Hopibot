@@ -1,5 +1,5 @@
 import { NowBadge, TODAY_JS } from "./today";
-import { Btn, css, DemoForm, em, heroFacts, Hours, i, Icon, Legal, long, Pic, Reach, tel, type Ctx, type Family, type Photo } from "./kit";
+import { Btn, css, DemoForm, em, heroFacts, Hours, i, Icon, Legal, long, Pic, Reach, tel, type Ctx, type Family, type Photo, MarkOr } from "./kit";
 
 /**
  * Étoile: an original template (no portfolio demo). Gastronomy as an evening in acts:
@@ -609,7 +609,7 @@ function Header(c: Ctx) {
             ))}
           </nav>
           <a href="#top" className="et-mark" aria-label={c.name}>
-            <Star />
+            <MarkOr c={c}><Star /></MarkOr>
             <span>{c.name}</span>
           </a>
           <div className="et-bar-r">

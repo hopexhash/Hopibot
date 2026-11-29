@@ -17,6 +17,8 @@ import { IntegrationUnavailableError } from "../integrations/credentials";
 import { advanceStage, notifyEvent } from "../orchestrator/tasks";
 import type { AgentContext, AgentHandler } from "../orchestrator/types";
 import { usedLooks } from "../website/looks";
+import { designLogo } from "../website/logo";
+import { categoryLabel } from "@/lib/constants";
 import { buildMockSpec } from "../website/mock-spec";
 import { attachStockPhotos } from "../website/photos";
 import { enforceSpec, ensureProject, saveVersion, siteLanguage } from "../website/service";
@@ -352,6 +354,16 @@ export const websiteBuilder: AgentHandler = async (ctx) => {
     spec = siteSpecSchema.parse(input.spec);
     changeSummary = typeof input.summary === "string" ? input.summary.slice(0, 200) : "Manual content edit.";
     createdBy = "user_edit";
+  } else if (type === "design_logo") {
+    // An emblem for an existing site: same content, a logo when the name means something.
+    const cur = await currentSpec(project.id);
+    if (!cur) throw new Error("No version to add a logo to");
+    spec = cur.spec;
+    const logo = isMock ? null : await designLogo(ctx.usage, { name: b.name, category: categoryLabel(b.category), city: b.city }, ctx.config.model).catch(() => null);
+    if (!logo) return { status: "completed", output: { logo: null, note: "The name has no clear picture: the design keeps its own mark." } };
+    spec.business = { ...spec.business, logo };
+    changeSummary = `Logo added: ${logo.subject}.`;
+    createdBy = "agent";
   } else {
     throw new Error(`Unknown builder task type ${type}`);
   }
@@ -376,6 +388,17 @@ export const websiteBuilder: AgentHandler = async (ctx) => {
   } else if (type === "generate_website") {
     await stage(6, "no photo source is connected, so this site is designed with typography and colour only", "completed");
   }
+  // A name that means something gets its own emblem (Olijfje → an olive); edits keep the one it has.
+  if (type === "generate_website" && !isMock && !spec.business.logo) {
+    const logo = await designLogo(ctx.usage, { name: b.name, category: categoryLabel(b.category), city: b.city }, ctx.config.model).catch(() => null);
+    if (logo) {
+      spec.business = { ...spec.business, logo };
+      await ctx.log("info", `Logo designed: ${logo.subject}`, { kind: "website.logo", status: "completed" });
+    }
+  } else if (type === "improve_website" && spec.business.logo === undefined) {
+    const cur = await currentSpec(project.id);
+    if (cur?.spec.business.logo) spec.business = { ...spec.business, logo: cur.spec.business.logo };
+  }
   const finalSpec = enforceSpec(spec, b, verifiedEmail, researchText);
   const version = await saveVersion({
     organizationId: ctx.organizationId,
@@ -387,7 +410,7 @@ export const websiteBuilder: AgentHandler = async (ctx) => {
     isMock,
     qcAttempts,
     // Only a new build or a prompt edit needs a new approval; re-renders and manual edits keep it.
-    keepApproval: type === "apply_edit",
+    keepApproval: type === "apply_edit" || type === "design_logo",
   });
   await db().update(schema.agentTasks).set({ projectId: project.id }).where(eq(schema.agentTasks.id, ctx.task.id));
   await advanceStage(b.id, "DEMO_GENERATED", ctx.organizationId);

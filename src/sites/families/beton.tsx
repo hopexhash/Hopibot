@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Btn, css, DemoForm, em, heroFacts, Hours, i, Icon, Legal, long, offerWords, Pic, Reach, splitLines, tel, type Ctx, type Family, type HeadProps, type Photo } from "./kit";
+import { Btn, css, DemoForm, em, heroFacts, Hours, i, Icon, Legal, long, offerWords, Pic, Reach, splitLines, tel, type Ctx, type Family, type HeadProps, type Photo, Initial } from "./kit";
 import { NowBadge, TODAY_JS } from "./today";
 
 /**
@@ -550,7 +550,7 @@ function Head({ c, kicker, title, intro, id, row }: HeadProps & { c: Ctx; row?: 
 
 const Logo = ({ c }: { c: Ctx }) => (
   <a href="#top" className="bt-logo" aria-label={c.name}>
-    <i aria-hidden="true">{c.name.charAt(0)}</i>
+    <i aria-hidden="true"><Initial c={c} /></i>
     <span>{c.name}</span>
   </a>
 );
@@ -782,7 +782,7 @@ function Footer(c: Ctx) {
             </div>
           ) : null}
           <div className="bt-tb-mark">
-            <Mark top={nn(c.spec.sections.length)} bottom={c.name.charAt(0).toUpperCase()} />
+            <Mark top={nn(c.spec.sections.length)} bottom={c.name.charAt(0)} />
           </div>
         </div>
         <Legal c={c} className="z-legal bt-legal" />

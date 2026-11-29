@@ -1,6 +1,6 @@
 import type { SiteSection } from "@/lib/site-spec";
 import { NowBadge, TODAY_JS } from "./today";
-import { Btn, css, DemoForm, em, heroFacts, Hours, i, Icon, Legal, long, Pic, Reach, tel, type Ctx, type Family, type Photo } from "./kit";
+import { Btn, css, DemoForm, em, heroFacts, Hours, i, Icon, Legal, long, Pic, Reach, tel, type Ctx, type Family, type Photo, MarkOr } from "./kit";
 
 /**
  * Skyline: an original template (no portfolio demo). Night above the city: a deep blue-black
@@ -542,7 +542,7 @@ function Header(c: Ctx) {
       <header className="sk-hdr hdr">
         <div className="sk-bar">
           <a href="#top" className="sk-logo" aria-label={c.name}>
-            <Mark />
+            <MarkOr c={c}><Mark /></MarkOr>
             <span>{c.name}</span>
           </a>
           <nav className="sk-nav" aria-label={c.t.menu} data-nav>

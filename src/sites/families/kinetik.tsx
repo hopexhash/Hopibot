@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { NowBadge, TODAY_JS } from "./today";
-import { css, DemoForm, em, heroFacts, Hours, i, Icon, Legal, offerWords, Pic, tel, type Ctx, type Family, type Photo } from "./kit";
+import { css, DemoForm, em, heroFacts, Hours, i, Icon, Legal, offerWords, Pic, tel, type Ctx, type Family, type Photo, Initial } from "./kit";
 
 /**
  * Kinetik: an original template (no portfolio demo). An experimental studio on off-white paper
@@ -711,7 +711,7 @@ function Hero(c: Ctx) {
                 </figure>
               ) : (
                 <div className="kt-art-type" aria-hidden="true">
-                  <b>{c.name.charAt(0)}</b>
+                  <b><Initial c={c} /></b>
                   {words.length > 0 && (
                     <ul className="kt-art-words">
                       {words.map((w, k) => (

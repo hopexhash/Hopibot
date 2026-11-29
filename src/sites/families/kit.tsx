@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import type { SiteSection, SiteSpec } from "@/lib/site-spec";
+import type { LogoSpec, SiteSection, SiteSpec } from "@/lib/site-spec";
 import type { FontFamily } from "../fonts";
 import { em, hoursRows, Icon, strings, tel, type RenderOptions, type Strings } from "../site";
 
@@ -843,3 +843,43 @@ export function FamilyDocument({ spec: input, opts, fam, css: styles, script }: 
   );
 }
 
+
+/**
+ * The business's own emblem (when the name means something drawable: Olijfje → an olive). Drawn
+ * from shapes in the spec, never from markup, in the colour of the text around it.
+ */
+export function Emblem({ c, className = "fam-emblem" }: { c: Ctx; className?: string }) {
+  const logo = c.spec.business.logo as LogoSpec | null | undefined;
+  if (!logo?.shapes?.length) return null;
+  const paint = (tone: "main" | "soft", mode: "fill" | "stroke", width?: number) => ({
+    fill: mode === "fill" ? "currentColor" : "none",
+    stroke: mode === "stroke" ? "currentColor" : "none",
+    strokeWidth: mode === "stroke" ? (width ?? 2) : undefined,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    opacity: tone === "soft" ? 0.55 : 1,
+  });
+  return (
+    <svg className={className} viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      {logo.shapes.map((sh, i) =>
+        sh.t === "path" ? (
+          <path key={i} d={sh.d} {...paint(sh.tone, sh.paint, sh.width)} />
+        ) : sh.t === "circle" ? (
+          <circle key={i} cx={sh.cx} cy={sh.cy} r={sh.r} {...paint(sh.tone, sh.paint, sh.width)} />
+        ) : (
+          <ellipse key={i} cx={sh.cx} cy={sh.cy} rx={sh.rx} ry={sh.ry} transform={sh.rotate ? `rotate(${sh.rotate} ${sh.cx} ${sh.cy})` : undefined} {...paint(sh.tone, sh.paint, sh.width)} />
+        ),
+      )}
+    </svg>
+  );
+}
+
+/** What a design's letter badge shows: the emblem when there is one, else the first letter. */
+export function Initial({ c }: { c: Ctx }) {
+  return c.spec.business.logo?.shapes?.length ? <Emblem c={c} className="fam-emblem in-box" /> : <>{c.name.charAt(0)}</>;
+}
+
+/** A design's own decorative mark, replaced by the business's emblem when it has one. */
+export function MarkOr({ c, children }: { c: Ctx; children: ReactNode }) {
+  return c.spec.business.logo?.shapes?.length ? <Emblem c={c} /> : <>{children}</>;
+}

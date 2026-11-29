@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Btn, css, DemoForm, em, heroFacts, Hours, i, Icon, Legal, long, Pic, Reach, splitLines, tel, type Ctx, type Family, type Photo } from "./kit";
+import { Btn, css, DemoForm, em, heroFacts, Hours, i, Icon, Legal, long, Pic, Reach, splitLines, tel, type Ctx, type Family, type Photo, MarkOr } from "./kit";
 import { NowBadge, TODAY_JS } from "./today";
 
 /**
@@ -476,7 +476,7 @@ function Header(c: Ctx) {
       <header className="iv-hdr hdr">
         <div className="iv-wrap iv-bar">
           <a href="#top" className={`iv-logo${c.name.length > 16 ? " is-long" : ""}`} aria-label={c.name}>
-            <i aria-hidden="true" />
+            <MarkOr c={c}><i aria-hidden="true" /></MarkOr>
             <b>{c.name}</b>
           </a>
           <nav aria-label={c.t.menu} className="iv-links" data-nav>

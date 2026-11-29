@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { SiteSpec } from "@/lib/site-spec";
 import { NowBadge, TODAY_JS } from "./today";
-import { Btn, css, DemoForm, em, heroFacts, Hours, i, Icon, Legal, long, offerWords, Pic, Reach, splitLines, tel, type Ctx, type Family, type Photo, type SectionOf } from "./kit";
+import { Btn, css, DemoForm, em, heroFacts, Hours, i, Icon, Legal, long, offerWords, Pic, Reach, splitLines, tel, type Ctx, type Family, type Photo, type SectionOf, MarkOr } from "./kit";
 
 /**
  * Vigor: an original template (no portfolio demo). A performance club as an athletic
@@ -499,7 +499,7 @@ function Header(c: Ctx) {
       <header className={`vg-hdr hdr${over ? " is-over" : ""}`}>
         <div className="vg-wrap vg-bar">
           <a href="#top" className="vg-logo" aria-label={c.name}>
-            <i aria-hidden="true" />
+            <MarkOr c={c}><i aria-hidden="true" /></MarkOr>
             <span>{c.name}</span>
           </a>
           <nav aria-label={c.t.menu} className="vg-links" data-nav>

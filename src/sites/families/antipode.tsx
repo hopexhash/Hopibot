@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { SiteSection } from "@/lib/site-spec";
 import { CSS } from "./css/creative-agency";
-import { Btn, css, DemoForm, heroFacts, hoursRows, i, Legal, offerWords, Pic, splitLines, tel, type Ctx, type Family, type HeadProps, type Photo, type SectionOf } from "./kit";
+import { Btn, css, DemoForm, heroFacts, hoursRows, i, Legal, offerWords, Pic, splitLines, tel, type Ctx, type Family, type HeadProps, type Photo, type SectionOf, Emblem } from "./kit";
 
 /**
  * Antipode (demo: /demos/creative-agency). Signal red, acid and cobalt, every part of the page
@@ -501,7 +501,7 @@ function Header(c: Ctx) {
     <>
       <header className="x-top hdr">
         <a href="#top" className={`x-logo${c.name.length > 30 ? " is-xl" : c.name.length > 16 ? " is-long" : ""}`} aria-label={c.name}>
-          <span>{c.name}</span>
+          <Emblem c={c} /><span>{c.name}</span>
         </a>
         <nav aria-label={c.t.menu} className="x-top-links" data-nav>
           {nav.map((x) => (

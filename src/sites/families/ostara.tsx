@@ -1,7 +1,7 @@
 import { Fragment, type ReactNode } from "react";
 import type { SiteSection, SiteSpec } from "@/lib/site-spec";
 import { CSS } from "./css/hotel";
-import { Btn, css, DemoForm, em, heroFacts, hoursRows, i, Icon, Legal, long, Pic, tel, type Ctx, type Family, type HeadProps, type Photo } from "./kit";
+import { Btn, css, DemoForm, em, heroFacts, hoursRows, i, Icon, Legal, long, Pic, tel, type Ctx, type Family, type HeadProps, type Photo, MarkOr } from "./kit";
 
 /**
  * Ostara (demo: /demos/hotel). Linen, terracotta and Roman capitals: a brochure set like a
@@ -296,7 +296,7 @@ function Header(c: Ctx) {
           {top.slice(0, half).map(link)}
         </nav>
         <a href="#top" className={`t-logo${c.name.length > 14 ? " is-long" : ""}`} aria-label={c.name}>
-          <Sun />
+          <MarkOr c={c}><Sun /></MarkOr>
           <span>{c.name}</span>
         </a>
         <div className="t-nav-r">

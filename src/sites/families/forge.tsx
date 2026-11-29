@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import { CSS } from "./css/fitness";
-import { Btn, css, DemoForm, em, heroFacts, Hours, hoursRows, i, Icon, Legal, offerWords, Pic, Reach, tel, type Ctx, type Family, type Photo } from "./kit";
+import { Btn, css, DemoForm, em, heroFacts, Hours, hoursRows, i, Icon, Legal, offerWords, Pic, Reach, tel, type Ctx, type Family, type Photo, MarkOr } from "./kit";
 
 /**
  * Forge (demo: /demos/fitness). Black, white and one acid green: condensed capitals as large
@@ -263,7 +263,7 @@ function Header(c: Ctx) {
     <>
       <header className="f-nav hdr">
         <a href="#top" className={`f-logo${c.name.length > 24 ? " is-xl" : c.name.length > 14 ? " is-long" : ""}`} aria-label={c.name}>
-          <i aria-hidden="true" />
+          <MarkOr c={c}><i aria-hidden="true" /></MarkOr>
           <span>{c.name}</span>
         </a>
         <nav aria-label={c.t.menu} className="f-links" data-nav>

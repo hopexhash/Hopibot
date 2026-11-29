@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { SiteSection } from "@/lib/site-spec";
-import { Btn, css, DemoForm, em, heroFacts, Hours, i, Icon, Legal, long, offerWords, Pic, Reach, tel, type Ctx, type Family, type Photo, type SectionOf } from "./kit";
+import { Btn, css, DemoForm, em, heroFacts, Hours, i, Icon, Legal, long, offerWords, Pic, Reach, tel, type Ctx, type Family, type Photo, type SectionOf, Initial } from "./kit";
 import { NowBadge, TODAY_JS } from "./today";
 
 /**
@@ -497,7 +497,7 @@ function Header(c: Ctx) {
         <div className="nb-pill">
           <a href="#top" className="nb-logo" aria-label={c.name}>
             <i className="nb-orb" aria-hidden="true">
-              {c.name.charAt(0)}
+              <Initial c={c} />
             </i>
             <span>{c.name}</span>
           </a>
@@ -683,7 +683,7 @@ function Hero(c: Ctx) {
             <div className="nb-body">
               <aside className="nb-side">
                 <b>
-                  <i className="nb-orb">{c.name.charAt(0)}</i>
+                  <i className="nb-orb"><Initial c={c} /></i>
                   {c.name}
                 </b>
                 <ul>
@@ -731,7 +731,7 @@ function Hero(c: Ctx) {
             </div>
           </div>
           <div className="nb-toast" aria-hidden="true">
-            <i className="nb-orb">{c.name.charAt(0)}</i>
+            <i className="nb-orb"><Initial c={c} /></i>
             <div>
               <small>{c.name}</small>
               <p data-type>{toast}</p>
@@ -1229,7 +1229,7 @@ export const nimbus: Family = {
               </div>
               <div className="nb-win">
                 <p className="nb-win-bar" aria-hidden="true">
-                  <i className="nb-orb">{c.name.charAt(0)}</i>
+                  <i className="nb-orb"><Initial c={c} /></i>
                   <span>{c.name}</span>
                   <span>{c.t.kick.faq}</span>
                 </p>
@@ -1238,7 +1238,7 @@ export const nimbus: Family = {
                     <p className="nb-q">{it.q}</p>
                     <div className="nb-a">
                       <i className="nb-orb" aria-hidden="true">
-                        {c.name.charAt(0)}
+                        <Initial c={c} />
                       </i>
                       <span className="nb-typing" aria-hidden="true">
                         <i style={i(0)} />

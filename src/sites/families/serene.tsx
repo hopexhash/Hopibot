@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from "react";
-import { Btn, css, DemoForm, em, heroFacts, Hours, i, Icon, Legal, long, offerWords, Pic, Reach, tel, type Ctx, type Family, type Photo } from "./kit";
+import { Btn, css, DemoForm, em, heroFacts, Hours, i, Icon, Legal, long, offerWords, Pic, Reach, tel, type Ctx, type Family, type Photo, Initial } from "./kit";
 import { NowBadge, TODAY_JS } from "./today";
 
 /**
@@ -608,7 +608,7 @@ function Hero(c: Ctx) {
               </figure>
             ) : (
               <div className="sr-aura" aria-hidden="true">
-                <span>{c.name.charAt(0)}</span>
+                <span><Initial c={c} /></span>
               </div>
             )}
             {c.spec.business.city ? (
@@ -1048,7 +1048,7 @@ export const serene: Family = {
               <Reach c={c} />
               {!elsewhere ? <Hours c={c} /> : null}
             </div>
-            <div className="sr-form" data-mono={c.name.charAt(0)} data-rv>
+            <div className="sr-form" data-mono=<Initial c={c} /> data-rv>
               <DemoForm c={c} kind="message" uid={`f-${s.id}`} />
             </div>
           </div>
@@ -1072,7 +1072,7 @@ export const serene: Family = {
             ) : null}
             <Reach c={c} />
           </div>
-          <div className="sr-form" data-mono={c.name.charAt(0)} data-rv>
+          <div className="sr-form" data-mono=<Initial c={c} /> data-rv>
             <DemoForm c={c} kind={s.kind} options={s.options} uid={`f-${s.id}`} />
           </div>
         </div>

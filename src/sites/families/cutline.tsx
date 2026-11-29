@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { SiteSpec } from "@/lib/site-spec";
 import { NowBadge, TODAY_JS } from "./today";
-import { Btn, css, DemoForm, em, heroFacts, Hours, hoursRows, i, Icon, Legal, long, offerWords, Pic, Reach, tel, type Ctx, type Family, type Photo } from "./kit";
+import { Btn, css, DemoForm, em, heroFacts, Hours, hoursRows, i, Icon, Legal, long, offerWords, Pic, Reach, tel, type Ctx, type Family, type Photo, Initial } from "./kit";
 
 /**
  * Cutline: an original template (no portfolio demo). Underground luxury for contemporary
@@ -632,7 +632,7 @@ function Hero(c: Ctx) {
             </figure>
           ) : (
             <div className="ct-mono" aria-hidden="true">
-              <span>{c.name.charAt(0)}</span>
+              <span><Initial c={c} /></span>
               {words.length ? (
                 <ul>
                   {words.map((w) => (

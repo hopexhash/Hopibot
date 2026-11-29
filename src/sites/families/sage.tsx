@@ -1,6 +1,6 @@
 import { Fragment, isValidElement, type ReactNode } from "react";
 import { CSS } from "./css/beauty-salon";
-import { Btn, css, DemoForm, em, heroFacts, Hours, hoursRows, i, Legal, long, Pic, splitLines, tel, type Ctx, type Family, type Photo, type SectionOf } from "./kit";
+import { Btn, css, DemoForm, em, heroFacts, Hours, hoursRows, i, Legal, long, Pic, splitLines, tel, type Ctx, type Family, type Photo, type SectionOf, Initial } from "./kit";
 
 /**
  * Sage (demo: /demos/beauty-salon, "Atelier Sage"). Quiet luxury: cream and sand, one muted
@@ -317,7 +317,7 @@ function Hero(c: Ctx) {
           <div className={`s-hero-art is-mono${hang ? "" : " is-tight"}`}>
             <div className="s-ring s-hero-main">
               <div className="s-arch s-mono" aria-hidden="true">
-                <span>{c.name.charAt(0)}</span>
+                <span><Initial c={c} /></span>
               </div>
             </div>
             {cap}

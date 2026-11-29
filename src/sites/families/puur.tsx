@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { NowBadge, TODAY_JS } from "./today";
-import { Btn, css, DemoForm, em, heroFacts, Hours, i, Icon, Legal, long, Pic, tel, type Ctx, type Family, type Photo } from "./kit";
+import { Btn, css, DemoForm, em, heroFacts, Hours, i, Icon, Legal, long, Pic, tel, type Ctx, type Family, type Photo, Initial } from "./kit";
 
 /**
  * Puur: an original template (no portfolio demo). Soft and reassuring care: white, calm
@@ -410,7 +410,7 @@ function Header(c: Ctx) {
         <div className="pu-wrap pu-bar">
           <a href="#top" className="pu-logo" aria-label={c.name}>
             <i className="pu-mark" aria-hidden="true">
-              {c.name.charAt(0)}
+              <Initial c={c} />
             </i>
             <span>{c.name}</span>
           </a>
@@ -521,7 +521,7 @@ function Hero(c: Ctx) {
             <div className="pu-cap is-empty" aria-hidden="true">
               <Blob cls="b4" n={1} />
               <Blob cls="b5" n={2} />
-              <b>{c.name.charAt(0)}</b>
+              <b><Initial c={c} /></b>
             </div>
           )}
           <aside className="pu-appt" aria-label={hero.primaryCta.label}>

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { NowBadge, TODAY_JS } from "./today";
-import { Btn, css, DemoForm, em, heroFacts, hoursRows, i, Icon, Legal, long, offerWords, Pic, splitLines, tel, type Ctx, type Family, type Photo } from "./kit";
+import { Btn, css, DemoForm, em, heroFacts, hoursRows, i, Icon, Legal, long, offerWords, Pic, splitLines, tel, type Ctx, type Family, type Photo, Initial } from "./kit";
 
 /**
  * Pulse: an original template (no portfolio demo). High-energy and light: white with electric
@@ -457,7 +457,7 @@ function Header(c: Ctx) {
       <header className="pu-hdr hdr">
         <div className="pu-wrap pu-bar">
           <a href="#top" className="pu-logo" aria-label={c.name}>
-            <i aria-hidden="true">{c.name.charAt(0)}</i>
+            <i aria-hidden="true"><Initial c={c} /></i>
             <span>{c.name}</span>
           </a>
           <nav aria-label={c.t.menu} className="pu-links" data-nav>
@@ -592,7 +592,7 @@ function Hero(c: Ctx) {
               </>
             ) : (
               <div className="pu-board" aria-hidden="true">
-                <span>{c.name.charAt(0)}</span>
+                <span><Initial c={c} /></span>
                 {words.length > 0 ? (
                   <ul>
                     {words.map((w, n) => (

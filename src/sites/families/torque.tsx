@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Btn, DemoForm, em, heroFacts, hoursRows, Hours, i, Icon, Legal, long, offerWords, Pic, Reach, splitLines, tel, type Ctx, type Family, type Photo } from "./kit";
+import { Btn, DemoForm, em, heroFacts, hoursRows, Hours, i, Icon, Legal, long, offerWords, Pic, Reach, splitLines, tel, type Ctx, type Family, type Photo, Initial } from "./kit";
 import { NowBadge, TODAY_JS } from "./today";
 
 /**
@@ -560,7 +560,7 @@ function Header(c: Ctx) {
       <header className="tq-hdr hdr">
         <div className="tq-wrap tq-bar">
           <a href="#top" className="tq-logo" aria-label={c.name}>
-            <i aria-hidden="true">{c.name.charAt(0)}</i>
+            <i aria-hidden="true"><Initial c={c} /></i>
             <span>{c.name}</span>
           </a>
           <nav aria-label={c.t.menu} className="tq-links" data-nav>
@@ -665,7 +665,7 @@ function Hero(c: Ctx) {
           <div className="tq-art is-plain">
             <Gauge c={c} big />
             <span className="tq-plate" aria-hidden="true">
-              <b>{c.name.charAt(0)}</b>
+              <b><Initial c={c} /></b>
             </span>
           </div>
         )}
@@ -831,7 +831,7 @@ export const torque: Family = {
             ) : (
               <div className="tq-roundel" data-rv aria-hidden="true">
                 <span className="tq-plate">
-                  <b>{c.name.charAt(0)}</b>
+                  <b><Initial c={c} /></b>
                 </span>
               </div>
             )}

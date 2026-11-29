@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { NowBadge, TODAY_JS } from "./today";
-import { Btn, css, DemoForm, em, heroFacts, Hours, i, Icon, Legal, long, offerWords, Pic, Reach, tel, type Ctx, type Family, type Photo } from "./kit";
+import { Btn, css, DemoForm, em, heroFacts, Hours, i, Icon, Legal, long, offerWords, Pic, Reach, tel, type Ctx, type Family, type Photo, Initial } from "./kit";
 
 /**
  * Ledger: an original template (no portfolio demo). The front page of a broadsheet: newsprint
@@ -602,7 +602,7 @@ function Hero(c: Ctx) {
             ) : (
               <>
                 <small>{c.t.contact}</small>
-                <b>{c.name.charAt(0)}</b>
+                <b><Initial c={c} /></b>
               </>
             )}
           </div>
@@ -664,7 +664,7 @@ function Hero(c: Ctx) {
             </figure>
           ) : (
             <div className="lg-notice" aria-hidden={offer.length ? undefined : true}>
-              <span aria-hidden="true">{c.name.charAt(0)}</span>
+              <span aria-hidden="true"><Initial c={c} /></span>
               {offer.length > 0 ? (
                 <>
                   <p className="lg-label">{w.wire}</p>

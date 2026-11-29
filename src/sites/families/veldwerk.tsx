@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { ArrowRight, Check, ChevronDown, Clock, Mail, MapPin, Phone } from "lucide-react";
 import { CSS } from "./css/saas";
-import { Btn, css, DemoForm, em, heroFacts, hoursRows, i, Icon, Legal, long, offerWords, Pic, splitLines, tel, type Ctx, type Family, type HeadProps, type Photo } from "./kit";
+import { Btn, css, DemoForm, em, heroFacts, hoursRows, i, Icon, Legal, long, offerWords, Pic, splitLines, tel, type Ctx, type Family, type HeadProps, type Photo, Initial } from "./kit";
 
 /**
  * Veldwerk (demo: /demos/saas). Midnight violet, lit from within: glass panels with a gradient
@@ -243,7 +243,7 @@ function Logo({ c }: { c: Ctx }) {
   return (
     <a href="#top" className={`w-logo${c.name.length > 18 ? " is-long" : ""}`} aria-label={c.name}>
       <i className="w-ini" aria-hidden="true">
-        {c.name.charAt(0).toUpperCase()}
+        <Initial c={c} />
       </i>
       <span>{c.name}</span>
     </a>
@@ -596,7 +596,7 @@ export const veldwerk: Family = {
               <div className="w-card w-core w-about-card" data-rv>
                 <p className="w-core-mark">
                   <i className="w-ini" aria-hidden="true">
-                    {c.name.charAt(0).toUpperCase()}
+                    <Initial c={c} />
                   </i>
                   {c.name}
                 </p>
@@ -749,7 +749,7 @@ export const veldwerk: Family = {
               <div className="w-card w-core" data-rv>
                 <p className="w-core-mark">
                   <i className="w-ini" aria-hidden="true">
-                    {c.name.charAt(0).toUpperCase()}
+                    <Initial c={c} />
                   </i>
                   {c.name}
                 </p>

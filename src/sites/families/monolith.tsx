@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Btn, DemoForm, em, heroFacts, Hours, i, Icon, Legal, long, Pic, Reach, tel, type Ctx, type Family, type Photo } from "./kit";
+import { Btn, DemoForm, em, heroFacts, Hours, i, Icon, Legal, long, Pic, Reach, tel, type Ctx, type Family, type Photo, MarkOr } from "./kit";
 import { NowBadge, TODAY_JS } from "./today";
 
 /**
@@ -434,7 +434,7 @@ function Header(c: Ctx) {
       <header className="mo-hdr hdr">
         <div className="mo-bar">
           <a href="#top" className="mo-logo" aria-label={c.name}>
-            <i aria-hidden="true" />
+            <MarkOr c={c}><i aria-hidden="true" /></MarkOr>
             <span>{c.name}</span>
           </a>
           <nav aria-label={c.t.menu} className="mo-links" data-nav>
