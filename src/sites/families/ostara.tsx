@@ -1,7 +1,7 @@
 import { Fragment, type ReactNode } from "react";
 import type { SiteSection, SiteSpec } from "@/lib/site-spec";
 import { CSS } from "./css/hotel";
-import { Btn, css, DemoForm, em, heroFacts, hoursRows, i, Icon, Legal, long, Pic, tel, type Ctx, type Family, type HeadProps, type Photo, MarkOr } from "./kit";
+import { Btn, css, DemoForm, em, heroFacts, hoursRows, i, Icon, Legal, long, Pic, tel, type Ctx, type Family, type HeadProps, type Photo, Emblem, MarkOr } from "./kit";
 
 /**
  * Ostara (demo: /demos/hotel). Linen, terracotta and Roman capitals: a brochure set like a
@@ -20,6 +20,7 @@ const EXTRA = `
 .d-ostara .t-btn-line::before{background:var(--terra)}
 .d-ostara .t-btn-line:hover{color:var(--cream);box-shadow:none}
 .d-ostara .t-link{display:inline-flex;align-items:center;min-height:44px;font-size:11.5px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:1px}
+.d-ostara svg.t-emb{width:44px;height:44px;flex:none}
 .d-ostara .t-logo{min-width:0}
 .d-ostara .t-logo span{max-width:min(52vw,380px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .d-ostara .t-logo.is-long{font-size:13px;letter-spacing:.24em}
@@ -186,7 +187,9 @@ const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"
 const ext = (href: string) => (/^https?:/.test(href) ? { target: "_blank", rel: "noopener noreferrer" } : {});
 
 /** The mark of the design: a sun coming up over the water. */
-function Sun({ className }: { className?: string }) {
+function Sun({ c, className }: { c?: Ctx; className?: string }) {
+  // A business with its own emblem (Olijfje → an olive) shows that instead of the design's sun.
+  if (c?.spec.business.logo?.shapes?.length) return className === "t-open-mark" ? null : <Emblem c={c} className={`t-emb${className ? ` ${className}` : ""}`} />;
   return (
     <svg className={className} viewBox="0 0 48 36" width="48" height="36" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" aria-hidden="true">
       <path d="M14 22a10 10 0 0 1 20 0" />
@@ -365,10 +368,10 @@ function Hero(c: Ctx) {
           <Pic p={p} eager sizes="100vw" />
         </div>
       ) : (
-        <Sun className="t-open-mark" />
+        <Sun c={c} className="t-open-mark" />
       )}
       <div className="t-open-in">
-        <Sun className="t-open-sun" />
+        <Sun c={c} className="t-open-sun" />
         {hero.eyebrow ? (
           <p className="t-open-eyebrow">
             <i aria-hidden="true" />
@@ -432,7 +435,7 @@ function Footer(c: Ctx) {
     <footer className="t-foot">
       <div className="t-wrap">
         <div className="t-foot-mark">
-          <Sun />
+          <Sun c={c} />
           <p aria-hidden="true" style={css({ "--n": n })}>
             {c.name}
           </p>
@@ -771,7 +774,7 @@ export const ostara: Family = {
           <div className="t-quotes-grid" data-n={s.items.length}>
             {s.items.map((q, k) => (
               <blockquote key={k} className="t-quote" data-rv style={i(k % 2)}>
-                <Sun />
+                <Sun c={c} />
                 <p>“{q.quote}”</p>
                 <footer>
                   {q.author} ·{" "}
@@ -789,7 +792,7 @@ export const ostara: Family = {
       <Sec c={c} s={s} n={n} cls="t-state">
         <div className="t-wrap">
           <div className="t-quote">
-            <Sun />
+            <Sun c={c} />
             <h2 data-rv>{em(s.title)}</h2>
             {s.note ? <footer data-rv>{s.note}</footer> : null}
           </div>
@@ -844,7 +847,7 @@ export const ostara: Family = {
             </div>
           ) : null}
           <div className="t-wrap t-end-in">
-            <Sun />
+            <Sun c={c} />
             <h2 className={long(s.title)} data-rv>
               {em(s.title)}
             </h2>
@@ -869,7 +872,7 @@ export const ostara: Family = {
           <div className="t-pack-grid" data-n={s.items.length}>
             {s.items.map((it, k) => (
               <article key={k} className={`t-bill t-pack${it.featured ? " is-featured" : ""}`} data-rv style={i(k)}>
-                <Sun />
+                <Sun c={c} />
                 {it.featured ? <p className="t-dlg-kicker">{c.t.popular}</p> : null}
                 <h3>{it.name}</h3>
                 <p className="t-bill-total">
@@ -909,7 +912,7 @@ export const ostara: Family = {
                 <DemoForm c={c} kind={s.kind} options={s.options} uid={`f-${s.id}`} />
                 {bill ? (
                   <aside className="t-bill">
-                    <Sun />
+                    <Sun c={c} />
                     <h3>{c.name}</h3>
                     {facts.length > 0 && (
                       <dl>
