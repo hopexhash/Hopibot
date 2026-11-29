@@ -11,6 +11,7 @@ import { geocodeCity, mockPlaces, searchPlaces, type PlaceResult } from "../inte
 import { IntegrationUnavailableError } from "../integrations/credentials";
 import { safeFetch } from "../net/safe-fetch";
 import { continuePipeline } from "../orchestrator/pipeline";
+import { requestBuild } from "../orchestrator/build-gate";
 import { triggerQualifiedLeadWorkflows } from "../orchestrator/recovery";
 import { discoveryParamsSchema } from "../orchestrator/runs";
 import { advanceStage, notify, notifyEvent } from "../orchestrator/tasks";
@@ -49,17 +50,14 @@ async function probeForWebsite(name: string, city: string | null): Promise<strin
 }
 
 /** Everything a dead-website lead needs: find a contact first; the demo is only built once an email is known. */
-const DOWN_PIPELINE = ["contacts", "research", "generate_website", "qc", "deploy", "sales_email"];
-
+/**
+ * A lead whose website is down: look for a contact address, then ask the owner whether to build
+ * a website for it. Discovery never builds a website by itself (see build-gate.ts).
+ */
 async function startDownPipeline(ctx: Parameters<AgentHandler>[0], businessId: string) {
-  const dayStart = new Date(Date.now() - 24 * 3600_000);
-  const [{ n }] = await db().select({ n: sql<number>`count(*)::int` }).from(schema.websiteProjects).where(and(eq(schema.websiteProjects.organizationId, ctx.organizationId), sql`${schema.websiteProjects.createdAt} > ${dayStart}`));
-  if (n >= ctx.settings.autopilot.dailyWebsiteLimit) {
-    await ctx.log("info", `Daily website limit reached (${n} of ${ctx.settings.autopilot.dailyWebsiteLimit}): the demo for this dead-website lead is not started today.`, { businessId, kind: "discovery.limit", status: "waiting" });
-    return;
-  }
-  await continuePipeline(ctx, { businessId, next: DOWN_PIPELINE });
-  await ctx.log("info", "Website is down: looking for a contact email, then building a demo website automatically", { businessId, kind: "discovery.handoff", status: "completed" });
+  await continuePipeline(ctx, { businessId, next: ["contacts"] });
+  await requestBuild(ctx.organizationId, businessId, { source: "qualified_lead", note: "The current website is down." });
+  await ctx.log("info", "Website is down: looking for a contact email. Building a website for it waits for your approval.", { businessId, kind: "discovery.handoff", status: "completed" });
 }
 
 const VALID_EMAIL = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,24}$/;
@@ -132,7 +130,10 @@ const inspectExisting: AgentHandler = async (ctx) => {
   if (q.qualification === "website_down" && !email) await startDownPipeline(ctx, b.id);
   const ok = isQualifiedLead(q.qualification) && (!ctx.settings.requireEmail || Boolean(email));
   await db().update(schema.leads).set({ qualified: ok, status: ok ? "qualified" : "new" }).where(eq(schema.leads.businessId, b.id));
-  if (ok) await advanceStage(b.id, "QUALIFIED", ctx.organizationId);
+  if (ok) {
+    await advanceStage(b.id, "QUALIFIED", ctx.organizationId);
+    if (!b.isMock) await requestBuild(ctx.organizationId, b.id, { source: "qualified_lead" });
+  }
   return { status: "completed", output: { qualification: q.qualification, redesignScore: q.score, costUsd: q.costUsd } };
 };
 
@@ -365,6 +366,8 @@ export const leadFinder: AgentHandler = async (ctx) => {
     if (isQualified) {
       qualified.push({ id: business.id, score: redesignScore ?? scored.score });
       await advanceStage(business.id, "QUALIFIED", ctx.organizationId);
+      // Qualified: it is offered to the owner, who decides whether a website is built.
+      if (!isMock) await requestBuild(ctx.organizationId, business.id, { source: "qualified_lead" });
       await ctx.log("info", `Saved ${place.name} to the CRM as a ${qualification === "high_priority" ? "high-priority" : "qualified"} lead`, { kind: "lead.qualified", status: "completed", businessId: business.id });
       if (qualification === "high_priority" && !isMock) await notifyEvent(ctx.organizationId, "highQualityLead", `High-priority lead: ${place.name}`, `Redesign score ${redesignScore}. The website has serious, visible problems.`, `/businesses/${business.id}`, "success");
     }

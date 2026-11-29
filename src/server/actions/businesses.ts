@@ -123,8 +123,9 @@ export async function addContactAction(businessId: string, email: string, source
       const [project] = await db().select({ id: schema.websiteProjects.id }).from(schema.websiteProjects).where(eq(schema.websiteProjects.businessId, b.id)).limit(1);
       if (!project) {
         await db().update(schema.leads).set({ qualified: true, status: "qualified" }).where(eq(schema.leads.businessId, b.id));
-        const { createTask } = await import("../orchestrator/tasks");
-        await createTask(auth.org.id, null, { agentKey: "research", type: "research_business", businessId: b.id, input: { next: ["generate_website", "qc", "deploy", "sales_email"] }, idempotencyKey: `down-demo:${b.id}`, priority: 3 });
+        // A qualified lead now: building a website for it is offered for approval, not started.
+        const { requestBuild } = await import("../orchestrator/build-gate");
+        await requestBuild(auth.org.id, b.id, { source: "qualified_lead", note: "The current website is down." });
       }
     }
     return null;

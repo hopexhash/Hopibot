@@ -1,11 +1,13 @@
-import { and, desc, eq, inArray, isNull, ne } from "drizzle-orm";
-import Link from "next/link";
-import { designName } from "@/sites/designs";
+import { and, desc, eq, inArray, ne } from "drizzle-orm";
+import { selectLook } from "@/lib/design-select";
+import { colorwayName } from "@/sites/colorways";
+import { BUILD_KIND } from "@/server/orchestrator/build-gate";
+import { usedLooks } from "@/server/website/looks";
 import { ShieldCheck } from "lucide-react";
 import { PageHeader, Section } from "@/components/app/page";
 import { StatusBadge } from "@/components/app/status";
 import { Card, EmptyState } from "@/components/ui";
-import { AGENT_META, type AgentKey } from "@/lib/constants";
+import { AGENT_META, categoryLabel, type AgentKey } from "@/lib/constants";
 import { timeAgo } from "@/lib/utils";
 import { hasRole, requireAuth } from "@/server/auth";
 import { db, schema } from "@/server/db";
@@ -21,6 +23,7 @@ const KIND_LABEL: Record<string, string> = {
   purchase: "Make a purchase",
   modify_external: "Change an external account",
   launch_campaign: "Launch a campaign",
+  generate_website: "Generate a website",
 };
 
 export default async function ApprovalsPage() {
@@ -37,27 +40,23 @@ export default async function ApprovalsPage() {
       .limit(20),
   ]);
 
-  // Not approvals (nothing is sent or published by them), but they wait for the owner's eye too:
-  // leads the inspection could not decide on, and new designs nobody has looked at yet.
-  const [reviewLeads, newDesigns] = await Promise.all([
-    db()
-      .select({ id: schema.businesses.id, name: schema.businesses.name, city: schema.businesses.city, quality: schema.businesses.websiteQuality })
-      .from(schema.businesses)
-      .where(and(eq(schema.businesses.organizationId, orgId), eq(schema.businesses.qualification, "review"), eq(schema.businesses.isMock, false), isNull(schema.businesses.erasedAt)))
-      .limit(50),
-    db()
-      .select({ id: schema.websiteProjects.id, businessId: schema.websiteProjects.businessId, name: schema.businesses.name, template: schema.websiteProjects.templateKey })
-      .from(schema.websiteProjects)
-      .innerJoin(schema.businesses, eq(schema.businesses.id, schema.websiteProjects.businessId))
-      .where(and(eq(schema.websiteProjects.organizationId, orgId), eq(schema.websiteProjects.approvalStatus, "pending"), eq(schema.websiteProjects.status, "ready"), isNull(schema.websiteProjects.deletedAt), eq(schema.businesses.isMock, false)))
-      .orderBy(desc(schema.websiteProjects.updatedAt))
-      .limit(50),
-  ]);
-
-  // One row per company: a lead to check that already has a design shows both in a single row.
-  const designOf = new Map(newDesigns.map((d) => [d.businessId, d]));
-  const reviewIds = new Set(reviewLeads.map((l) => l.id));
-  const designsOnly = newDesigns.filter((d) => !reviewIds.has(d.businessId));
+  // Website builds waiting for a decision: the business, its website analysis and the design it would get.
+  const buildIds = pending.filter((p) => p.kind === BUILD_KIND).map((p) => p.subjectId);
+  const [buildBusinesses, inspections, buildEmails, used] = buildIds.length
+    ? await Promise.all([
+        db().select().from(schema.businesses).where(and(eq(schema.businesses.organizationId, orgId), inArray(schema.businesses.id, buildIds))),
+        db()
+          .select({ businessId: schema.websiteInspections.businessId, summary: schema.websiteInspections.summary, explanation: schema.websiteInspections.explanation, problems: schema.websiteInspections.problems, score: schema.websiteInspections.redesignScore })
+          .from(schema.websiteInspections)
+          .where(and(eq(schema.websiteInspections.organizationId, orgId), inArray(schema.websiteInspections.businessId, buildIds)))
+          .orderBy(desc(schema.websiteInspections.createdAt)),
+        db()
+          .select({ businessId: schema.businessContacts.businessId, value: schema.businessContacts.value })
+          .from(schema.businessContacts)
+          .where(and(inArray(schema.businessContacts.businessId, buildIds), eq(schema.businessContacts.type, "email"), ne(schema.businessContacts.verificationStatus, "invalid"))),
+        usedLooks(orgId),
+      ])
+    : [[], [], [], []];
 
   // Load exactly what each request would do, from the records it points at.
   const ids = (type: string) => pending.filter((p) => p.subjectType === type).map((p) => p.subjectId);
@@ -84,6 +83,38 @@ export default async function ApprovalsPage() {
 
   const items: ApprovalDetail[] = pending.map((p) => {
     const base = { id: p.id, kind: p.kind, kindLabel: KIND_LABEL[p.kind] ?? p.kind.replace(/_/g, " "), summary: p.summary, createdAt: p.createdAt.toISOString() };
+    if (p.kind === BUILD_KIND) {
+      const b = buildBusinesses.find((x) => x.id === p.subjectId);
+      const insp = inspections.find((x) => x.businessId === p.subjectId);
+      const payload = p.payload as { source?: string; note?: string };
+      const look = b ? selectLook({ category: b.category, name: b.name, city: b.city }, used) : null;
+      const colours = look ? colorwayName(look.design.key, look.variation) : "";
+      const analysis = [
+        insp?.summary || insp?.explanation || null,
+        ...(insp?.problems ?? []).slice(0, 4).map((x) => `• ${x.problem}`),
+        payload.note ?? null,
+      ].filter(Boolean).join("\n");
+      return {
+        ...base,
+        kindLabel: payload.source === "request" ? "Website request from a customer" : payload.source === "qualified_lead" ? "Qualified lead: build a website?" : "Build a website?",
+        reviewHref: b ? `/businesses/${b.id}` : null,
+        facts: b
+          ? [
+              { label: "Business", value: `${b.name}${b.city ? `, ${b.city}` : ""}` },
+              { label: "Industry", value: categoryLabel(b.category) },
+              ...(b.websiteUrl ? [{ label: "Website", value: b.websiteUrl, href: b.websiteUrl }] : [{ label: "Website", value: "None found" }]),
+              ...(b.redesignScore != null || insp ? [{ label: "Redesign need", value: `${insp?.score ?? b.redesignScore}/100 (higher = the current site needs it more)` }] : []),
+              ...(b.leadScore != null ? [{ label: "Lead score", value: `${b.leadScore}/100` }] : []),
+              { label: "E-mail", value: buildEmails.find((x) => x.businessId === b.id)?.value ?? "None found yet" },
+              ...(look ? [{ label: "Proposed design", value: `${look.design.name}${colours && colours.toLowerCase() !== "original" ? ` (${colours})` : ""}: ${look.design.description}` }] : []),
+            ]
+          : [],
+        preview: analysis || null,
+        consequence: "If you approve, the website agent researches this business and builds the design. Nothing is published or sent to them: that needs your approval again.",
+        approveLabel: "Approve website generation",
+        isMock: b?.isMock ?? false,
+      };
+    }
     if (p.kind === "send_email") {
       const row = emails.find((x) => x.e.id === p.subjectId);
       return {
@@ -144,52 +175,14 @@ export default async function ApprovalsPage() {
       <PageHeader
         eyebrow="Approvals"
         title="Approval queue"
-        description="Your agents never send emails, publish websites or go over budget by themselves. Anything like that waits here until you say yes."
+        description="Only what needs your permission: building a website for a lead or a customer request, publishing, sending email and going over budget. Finding and analysing leads happens on its own."
       />
       {items.length === 0 ? (
         <Card>
-          <EmptyState icon={<ShieldCheck />} title="Nothing is waiting for you" description="When an agent wants to send an email, publish a website or spend past a limit, it will ask here first." />
+          <EmptyState icon={<ShieldCheck />} title="Nothing is waiting for you" description="When a lead qualifies or a customer asks for a website, the request to build it appears here. Emails, publishing and spending past a limit also wait here." />
         </Card>
       ) : (
         <ApprovalQueue items={items} canDecide={hasRole(auth.role, "admin")} />
-      )}
-
-      {(reviewLeads.length > 0 || newDesigns.length > 0) && (
-        <Section className="mt-10" title="Waiting for your review">
-          <p className="mb-3 text-[13px] text-muted">Nothing here is sent or published. These are leads and designs the agents want you to look at.</p>
-          <Card className="divide-y divide-border">
-            {reviewLeads.map((l) => {
-              const design = designOf.get(l.id);
-              return (
-                <div key={l.id} className="px-4 py-3">
-                  <p className="truncate text-[13.5px] font-medium">{l.name}</p>
-                  <p className="text-[12px] leading-snug text-subtle">
-                    Lead to check{l.city ? ` · ${l.city}` : ""}{l.quality != null ? ` · current website scored ${l.quality}/100` : ""}
-                  </p>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    <Link href={`/businesses/${l.id}`} className="rounded-md border border-border px-3 py-1.5 text-[12.5px] font-medium text-accent hover:bg-surface-2">
-                      Review lead →
-                    </Link>
-                    {design && (
-                      <Link href={`/websites/${design.id}`} className="rounded-md border border-border px-3 py-1.5 text-[12.5px] font-medium text-accent hover:bg-surface-2">
-                        Open design ({designName(design.template)}) →
-                      </Link>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-            {designsOnly.map((d) => (
-              <Link key={d.id} href={`/websites/${d.id}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-surface-2">
-                <span className="min-w-0">
-                  <span className="block truncate text-[13.5px] font-medium">{d.name}</span>
-                  <span className="block truncate text-[12px] text-subtle">New design ready to look at · {designName(d.template)}</span>
-                </span>
-                <span className="shrink-0 text-[12.5px] font-medium text-accent">Open →</span>
-              </Link>
-            ))}
-          </Card>
-        </Section>
       )}
 
       <Section className="mt-10" title="Recently decided">

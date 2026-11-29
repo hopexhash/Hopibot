@@ -7,7 +7,7 @@ import { db, schema } from "../db";
 import { saveLead } from "../leads/save";
 import { notify } from "../orchestrator/tasks";
 import { rateLimit, RateLimitError } from "../ratelimit";
-import { startInquiryBuild } from "../sales/inquiry";
+import { requestInquiryBuild } from "../sales/inquiry";
 import { getSiteOrg } from "../site";
 
 export type InquiryState = { ok: true } | { ok: false; error: string } | null;
@@ -51,9 +51,9 @@ const GENERIC = /^(info|contact|hallo|hello|mail|office|kantoor|post|welkom|rece
 
 /**
  * Contact form of the public website. The enquiry becomes a qualified lead in the CRM with
- * the person's request recorded as the reason we may contact them, and the bot starts on
- * their design straight away (research, build, test). Nothing is sent to them until the
- * owner has approved that design.
+ * the person's request recorded as the reason we may contact them. Building their design waits
+ * for the owner's approval (Approvals / Websites → Requests); nothing is sent to them until the
+ * owner has approved and sent that design.
  */
 export async function submitInquiryAction(_prev: InquiryState, form: FormData): Promise<InquiryState> {
   // Bots fill every field, people never see this one.
@@ -102,21 +102,19 @@ export async function submitInquiryAction(_prev: InquiryState, form: FormData): 
   await db().insert(schema.crmActivities).values({ organizationId: org.id, businessId, type: "note", content: lines.join("\n").slice(0, 2500), metadata: { source: "website_inquiry", package: p.package, page: p.source, language: p.lang } });
   // They asked for it themselves: a lead, whatever the score of their current website says.
   await db().update(schema.leads).set({ qualified: true, status: "qualified" }).where(eq(schema.leads.businessId, businessId));
-  let build: Awaited<ReturnType<typeof startInquiryBuild>> | "failed" = "failed";
+  let build: Awaited<ReturnType<typeof requestInquiryBuild>> | "failed" = "failed";
   try {
-    build = await startInquiryBuild(org.id, businessId, p.company);
+    build = await requestInquiryBuild(org.id, businessId);
   } catch (err) {
-    // The request itself is safe in the CRM; a person can start the design by hand.
-    console.error("Could not start the design for an enquiry", err);
+    // The request itself is safe in the CRM; the owner can start the design from Requests.
+    console.error("Could not record the build request for an enquiry", err);
   }
   const next =
-    build === "started"
-      ? "The bot has started on their design; you will be asked to approve it."
+    build === "awaiting_approval"
+      ? "Approve it in Approvals (or Websites → Requests) to have the bot build their design."
       : build === "exists"
-        ? "They already have a design or one in progress."
-        : build === "capped"
-          ? "Today's limit of automatic designs is reached: start this one yourself from the business page."
-          : "The design could not be started automatically: start it from the business page.";
-  await notify(org.id, "New enquiry from the website", `${p.company} (${p.name})${p.package ? `, package ${p.package}` : ""}${p.lang === "en" ? ", wrote in English (reply in English)" : ""}. ${next}`, `/businesses/${businessId}`, build === "started" || build === "exists" ? "success" : "warning");
+        ? "Building their website was approved before."
+        : "Start their design from Websites → Requests.";
+  await notify(org.id, "New enquiry from the website", `${p.company} (${p.name})${p.package ? `, package ${p.package}` : ""}${p.lang === "en" ? ", wrote in English (reply in English)" : ""}. ${next}`, "/approvals", build === "failed" ? "warning" : "success");
   return { ok: true };
 }

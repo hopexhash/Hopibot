@@ -20,12 +20,12 @@ export function GenerateForRequest({ businessId, hasResearch }: { businessId: st
         start(async () => {
           const r = await generateWebsiteAction(businessId, { withResearch: !hasResearch });
           if (!r.ok) return void toast.error(r.error);
-          toast.success(hasResearch ? "Website generation started" : "Research and website generation started");
+          toast.success("Approved: the website agent has started");
           router.refresh();
         })
       }
     >
-      <Sparkles className="h-3.5 w-3.5" /> Generate website
+      <Sparkles className="h-3.5 w-3.5" /> Approve &amp; generate website
     </Button>
   );
 }

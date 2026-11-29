@@ -1,4 +1,7 @@
 import { and, eq } from "drizzle-orm";
+import { BUILD_KIND, BUILD_WAITING } from "@/server/orchestrator/build-gate";
+import { startApprovedBuild } from "@/server/orchestrator/build-start";
+import { resumeTask } from "@/server/orchestrator/control";
 import postgres from "postgres";
 import { afterAll, describe, expect, it } from "vitest";
 import { closeDb, db, schema } from "@/server/db";
@@ -90,7 +93,7 @@ describe.skipIf(!ok)("orchestrator (Postgres + Redis)", () => {
   });
 
   it("runs the full objective pipeline end to end (mock integrations, real QC)", async () => {
-    const { org } = await makeOrg("Pipeline Agency", { agencyName: "Pipeline Agency" });
+    const { org, user } = await makeOrg("Pipeline Agency", { agencyName: "Pipeline Agency" });
     const run = await startRun({
       organizationId: org.id,
       objective: "Find 6 restaurants in Rotterdam and build previews for the best 2",
@@ -101,6 +104,29 @@ describe.skipIf(!ok)("orchestrator (Postgres + Redis)", () => {
         actions: ["research", "contacts", "generate_website", "qc", "deploy", "sales_email"],
       },
     });
+    await drain(org.id);
+    // Discovery and qualification ran on their own; no website was built: the builds wait for approval.
+    expect(await db().select().from(schema.websiteProjects).where(eq(schema.websiteProjects.organizationId, org.id))).toHaveLength(0);
+    const parked = await db()
+      .select()
+      .from(schema.agentTasks)
+      .where(and(eq(schema.agentTasks.organizationId, org.id), eq(schema.agentTasks.type, "generate_website")));
+    expect(parked).toHaveLength(2);
+    expect(parked.every((t) => t.status === "WAITING_FOR_APPROVAL" && t.waitingReason === BUILD_WAITING)).toBe(true);
+    const asks = await db()
+      .select()
+      .from(schema.approvals)
+      .where(and(eq(schema.approvals.organizationId, org.id), eq(schema.approvals.kind, BUILD_KIND), eq(schema.approvals.status, "pending")));
+    expect(new Set(asks.map((a) => a.subjectId))).toEqual(new Set(parked.map((t) => t.businessId)));
+    // Resuming a parked build without approval does not run it: the executor parks it again.
+    await resumeTask(org.id, parked[0].id);
+    await drain(org.id);
+    expect(await db().select().from(schema.websiteProjects).where(eq(schema.websiteProjects.organizationId, org.id))).toHaveLength(0);
+    // The owner approves both: then (and only then) the websites are built.
+    for (const a of asks) {
+      await db().update(schema.approvals).set({ status: "approved", decidedBy: user.id, decidedAt: new Date() }).where(eq(schema.approvals.id, a.id));
+      await startApprovedBuild(org.id, a.subjectId);
+    }
     await drain(org.id);
     await refreshRunStatus(run.id);
     const [r] = await db().select().from(schema.workflowRuns).where(eq(schema.workflowRuns.id, run.id));

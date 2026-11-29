@@ -1,19 +1,16 @@
-import { BUSINESS_CATEGORIES } from "@/lib/constants";
 import { requireAuth } from "@/server/auth";
-import { FAMILY_DESIGNS } from "@/sites/designs";
-import { FAMILIES } from "@/sites/families";
-import { ConsoleChat } from "./console-chat";
+import { getConsoleActivity, getConsoleOverview } from "@/server/console/overview";
+import { ConsoleOverview } from "./console-overview";
 
 export const metadata = { title: "Console" };
+export const dynamic = "force-dynamic";
 
-/** The simple console: one page, one chat box. Everything typed here starts the real agents after a confirmation. */
+/**
+ * The console: what HOPI is doing on its own (finding and qualifying leads) and what waits for
+ * the owner (requests and approvals). Everything shown is read from the database.
+ */
 export default async function ConsolePage() {
   const auth = await requireAuth();
-  return (
-    <ConsoleChat
-      userName={auth.user.name?.split(" ")[0] ?? null}
-      categories={BUSINESS_CATEGORIES.map((c) => ({ key: c.key, label: c.label }))}
-      templates={FAMILY_DESIGNS.filter((d) => FAMILIES[d.key]).map((d) => ({ key: d.key, name: d.name, industry: d.industry }))}
-    />
-  );
+  const [overview, activity] = await Promise.all([getConsoleOverview(auth.org.id, auth.org.settings), getConsoleActivity(auth.org.id, { limit: 40 })]);
+  return <ConsoleOverview userName={auth.user.name?.split(" ")[0] ?? null} initial={{ overview, activity }} />;
 }

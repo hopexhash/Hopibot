@@ -9,6 +9,7 @@ import { formatDate } from "@/lib/utils";
 import { requireAuth } from "@/server/auth";
 import { db, schema } from "@/server/db";
 import { designName } from "@/sites/designs";
+import { BUILD_KIND } from "@/server/orchestrator/build-gate";
 import { GenerateForRequest } from "./request-button";
 
 export const metadata = { title: "Requests" };
@@ -27,6 +28,16 @@ export default async function RequestsPage() {
     .orderBy(desc(b.createdAt))
     .limit(200);
   const ids = rows.map((r) => r.id);
+  const awaiting = ids.length
+    ? new Set(
+        (
+          await db()
+            .select({ id: schema.approvals.subjectId })
+            .from(schema.approvals)
+            .where(and(eq(schema.approvals.organizationId, auth.org.id), eq(schema.approvals.kind, BUILD_KIND), eq(schema.approvals.status, "pending"), inArray(schema.approvals.subjectId, ids)))
+        ).map((x) => x.id),
+      )
+    : new Set<string>();
   const [emails, notes, projects, busy] = ids.length
     ? await Promise.all([
         db()
@@ -56,7 +67,7 @@ export default async function RequestsPage() {
       <PageHeader
         eyebrow="Websites"
         title="Requests"
-        description="People who filled in the “Start your project” form on the HOPI website. They asked to be contacted, so you can make their design here. Nothing is sent to them until you approve and send it."
+        description="People who filled in the “Start your project” form on the HOPI website. Their design is only built when you approve it here or in Approvals, and nothing is sent to them until you send it."
       />
       {rows.length === 0 ? (
         <Card>
@@ -83,8 +94,8 @@ export default async function RequestsPage() {
                       {data.language === "en" ? " · wrote in English" : ""}
                     </p>
                   </div>
-                  <Badge tone={project?.status === "ready" ? "success" : building ? "accent" : "neutral"} className="shrink-0">
-                    {project?.status === "ready" ? (project.approval === "approved" ? "Design approved" : "Design ready") : building ? "Being built…" : "No design yet"}
+                  <Badge tone={project?.status === "ready" ? "success" : building ? "accent" : awaiting.has(r.id) ? "warning" : "neutral"} className="shrink-0">
+                    {project?.status === "ready" ? (project.approval === "approved" ? "Design approved" : "Design ready") : building ? "Being built…" : awaiting.has(r.id) ? "Waiting for your approval" : "No design yet"}
                   </Badge>
                 </div>
 

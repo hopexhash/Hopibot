@@ -1,4 +1,5 @@
 import "../guard";
+import { BUILD_WAITING, buildApproved, isBuildTask, requestBuild } from "./build-gate";
 import { and, count, eq, inArray, sql } from "drizzle-orm";
 import { PIPELINE_STAGES, type PipelineStage, CLOSED_STAGES } from "@/lib/constants";
 import { db, schema } from "../db";
@@ -74,6 +75,9 @@ export async function createTask(
       .where(and(eq(schema.agents.organizationId, organizationId), eq(schema.agents.key, spec.agentKey)));
     maxAttempts = (cfg?.maxRetries ?? 2) + 1;
   }
+  // A website is only ever built for a business a person approved it for: without that
+  // approval the task is parked (never queued) and the approval is asked for.
+  const gated = isBuildTask(spec) && (!spec.businessId || !(await buildApproved(organizationId, spec.businessId)));
   const [inserted] = await db()
     .insert(schema.agentTasks)
     .values({
@@ -89,9 +93,15 @@ export async function createTask(
       priority: spec.priority ?? 5,
       maxAttempts,
       scheduledAt,
+      ...(gated ? { status: "WAITING_FOR_APPROVAL", waitingReason: BUILD_WAITING } : {}),
     })
     .onConflictDoNothing({ target: [schema.agentTasks.organizationId, schema.agentTasks.idempotencyKey] })
     .returning();
+  if (inserted && gated) {
+    if (inserted.businessId) await requestBuild(organizationId, inserted.businessId, { source: "agent", taskId: inserted.id });
+    await writeLog(organizationId, { taskId: inserted.id, runId, agentKey: spec.agentKey, level: "info", message: "Website build is waiting for your approval (Approvals).", data: { kind: "build.awaiting_approval", status: "waiting" }, businessId: inserted.businessId });
+    return { task: inserted, created: true };
+  }
   if (!inserted) {
     const [existing] = await db()
       .select()

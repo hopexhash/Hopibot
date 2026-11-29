@@ -4,6 +4,8 @@ import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema } from "../db";
 import { resumeTask } from "../orchestrator/control";
+import { BUILD_KIND } from "../orchestrator/build-gate";
+import { cancelParkedBuilds, startApprovedBuild } from "../orchestrator/build-start";
 import { refreshRunStatus } from "../orchestrator/runs";
 import { transitionTask } from "../orchestrator/state-machine";
 import { createTask } from "../orchestrator/tasks";
@@ -11,7 +13,7 @@ import { action, UserError } from "./_util";
 
 export async function decideApprovalAction(approvalId: string, approve: boolean, reason?: string) {
   return action(
-    { name: approve ? "approval.approve" : "approval.reject", role: "admin", revalidate: ["/command"], auditTarget: () => ({ type: "approval", id: approvalId, metadata: { reason } }) },
+    { name: approve ? "approval.approve" : "approval.reject", role: "admin", revalidate: ["/command", "/approvals", "/console", "/websites/requests"], auditTarget: () => ({ type: "approval", id: approvalId, metadata: { reason } }) },
     async (auth) => {
       const id = z.string().uuid().parse(approvalId);
       const [a] = await db().select().from(schema.approvals).where(and(eq(schema.approvals.id, id), eq(schema.approvals.organizationId, auth.org.id)));
@@ -26,6 +28,11 @@ export async function decideApprovalAction(approvalId: string, approve: boolean,
         .returning();
       if (!updated) throw new UserError("This request was decided by someone else just now.");
 
+      if (a.kind === BUILD_KIND) {
+        // The only way a website gets built for a discovered business or a request: this decision.
+        if (approve) await startApprovedBuild(auth.org.id, a.subjectId);
+        else await cancelParkedBuilds(auth.org.id, a.subjectId);
+      }
       if (a.kind === "budget_override") {
         if (approve) {
           // Approving lets the paused task run once now; limits stay in force for later tasks.

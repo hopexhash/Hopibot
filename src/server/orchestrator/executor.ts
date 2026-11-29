@@ -10,6 +10,7 @@ import { backoffMs, claimTask, transitionTask } from "./state-machine";
 import { createTask, notifyEvent, promoteDependents, safeEnqueue, writeLog } from "./tasks";
 import { refreshRunStatus } from "./runs";
 import { createApproval, resumeTask } from "./control";
+import { BUILD_WAITING, buildApproved, isBuildTask, requestBuild } from "./build-gate";
 import { AGENT_PAID, type AgentContext, type AgentHandler, type TaskRow } from "./types";
 
 let handlers: Record<RuntimeKey, AgentHandler> | null = null;
@@ -66,6 +67,16 @@ export async function executeTask(taskId: string): Promise<"ran" | "skipped" | "
       .where(and(eq(schema.agentTasks.id, task.id), eq(schema.agentTasks.status, "PENDING")))
       .returning();
     if (rescheduled) await safeEnqueue(rescheduled);
+    return "deferred";
+  }
+
+  // Second line of the website-build gate (see build-gate.ts): whatever created this task, it
+  // only runs for a business a person approved a website for.
+  if (isBuildTask(task) && (!task.businessId || !(await buildApproved(task.organizationId, task.businessId)))) {
+    await transitionTask(task.id, ["PENDING"], "WAITING_FOR_APPROVAL", { waitingReason: BUILD_WAITING });
+    if (task.businessId) await requestBuild(task.organizationId, task.businessId, { source: "agent", taskId: task.id });
+    await writeLog(task.organizationId, { taskId: task.id, runId: task.runId, agentKey: task.agentKey, level: "warn", message: "Website build stopped: it needs your approval first (Approvals).", data: { kind: "build.awaiting_approval", status: "waiting" }, businessId: task.businessId });
+    if (task.runId) await refreshRunStatus(task.runId);
     return "deferred";
   }
 

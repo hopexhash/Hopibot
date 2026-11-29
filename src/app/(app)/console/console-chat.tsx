@@ -102,8 +102,8 @@ export function ConsoleChat({ userName, categories, templates }: { userName: str
               <RotateCcw className="h-4 w-4" /> Clear
             </button>
           )}
-          <Link href="/command" className="flex h-10 items-center gap-1.5 rounded-full border border-black/15 px-4 text-[13px] font-medium hover:bg-black/5">
-            <LayoutGrid className="h-4 w-4" /> Dashboard
+          <Link href="/console" className="flex h-10 items-center gap-1.5 rounded-full border border-black/15 px-4 text-[13px] font-medium hover:bg-black/5">
+            <LayoutGrid className="h-4 w-4" /> Console
           </Link>
         </div>
       </header>

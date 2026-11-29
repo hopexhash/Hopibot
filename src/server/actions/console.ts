@@ -52,7 +52,7 @@ export async function consoleMessageAction(message: string) {
 export async function consoleStartWebsiteAction(input: z.input<typeof startSiteSchema>) {
   return action({ name: "console.start_website", revalidate: ["/websites", "/businesses"], limit: 30, auditTarget: (r: { businessId: string }) => ({ type: "business", id: r.businessId }) }, async (auth) => {
     try {
-      return await startWebsiteFromSite(auth.org.id, auth.org.settings, input);
+      return await startWebsiteFromSite(auth.org.id, auth.org.settings, input, auth.user.id);
     } catch (err) {
       if (err instanceof z.ZodError) throw err;
       throw new UserError((err as Error).message);

@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, CircleDollarSign, ExternalLink, Globe, Mail, Megaphone, ShieldCheck, X } from "lucide-react";
+import { Check, CircleDollarSign, ExternalLink, Globe, Mail, Megaphone, ShieldCheck, Sparkles, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -19,6 +19,8 @@ export type ApprovalDetail = {
   facts: { label: string; value: string; href?: string }[];
   preview: string | null;
   consequence: string;
+  /** Label of the approve button (default "Approve"). */
+  approveLabel?: string;
   isMock: boolean;
 };
 
@@ -28,6 +30,7 @@ const ICON: Record<string, React.ReactNode> = {
   connect_domain: <Globe />,
   budget_override: <CircleDollarSign />,
   launch_campaign: <Megaphone />,
+  generate_website: <Sparkles />,
 };
 
 export function ApprovalQueue({ items, canDecide }: { items: ApprovalDetail[]; canDecide: boolean }) {
@@ -40,7 +43,7 @@ export function ApprovalQueue({ items, canDecide }: { items: ApprovalDetail[]; c
     start(async () => {
       const res = await decideApprovalAction(id, approve, why);
       if (!res.ok) return void toast.error(res.error);
-      toast.success(approve ? "Approved — the agent continues." : "Rejected.");
+      toast.success(approve ? "Approved: the agent starts now." : "Rejected.");
       setRejecting(null);
       setReason("");
       router.refresh();
@@ -101,7 +104,7 @@ export function ApprovalQueue({ items, canDecide }: { items: ApprovalDetail[]; c
                       <X /> Reject
                     </Button>
                     <Button variant="primary" className="h-11 flex-1 sm:h-10" disabled={!canDecide || pending} onClick={() => decide(a.id, true)}>
-                      <Check /> Approve
+                      <Check /> {a.approveLabel ?? "Approve"}
                     </Button>
                   </div>
                 </>

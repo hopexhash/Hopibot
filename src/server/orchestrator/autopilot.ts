@@ -101,13 +101,14 @@ export async function runAutopilot(now = new Date()): Promise<{ started: number 
     try {
       await startRun({
         organizationId: org.id,
-        objective: `${PREFIX} find ${batch.limit} ${label} in ${batch.city}${batch.topN ? ` and build demos for the best ${batch.topN}` : ""}`,
+        objective: `${PREFIX} find ${batch.limit} ${label} in ${batch.city}`,
         plan: {
           summary: `Autopilot batch for ${label} in ${batch.city}.`,
           discovery: { country: batch.country, city: batch.city, category: batch.category, radiusKm: 10, limit: batch.limit, minScore: settings.minLeadScore, keywords: "", businessName: "", websiteStatus: "any" },
-          topN: batch.topN,
-          // Emails are only ever drafted for approval; autopilot never sends anything.
-          actions: batch.topN ? ["research", "contacts", "generate_website", "qc", "deploy", "sales_email"] : [],
+          // Autopilot discovers, inspects and qualifies. It never builds a website or writes to a
+          // business: qualified leads are offered to the owner (Approvals), who decides.
+          topN: 0,
+          actions: [],
         },
       });
       started++;

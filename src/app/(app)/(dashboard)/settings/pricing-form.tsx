@@ -106,7 +106,7 @@ export function PricingForm({ settings, canAdmin }: { settings: OrgSettings; can
 
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-/** Autopilot: lets the agency discover, analyse and build demos on its own, inside hard limits. */
+/** Autopilot: lets the agency discover, analyse and qualify leads on its own, inside hard limits. Websites are never built without approval. */
 export function AutopilotForm({ settings, canAdmin }: { settings: OrgSettings; canAdmin: boolean }) {
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -135,7 +135,7 @@ export function AutopilotForm({ settings, canAdmin }: { settings: OrgSettings; c
           <div>
             <CardTitle>Autopilot</CardTitle>
             <CardDescription>
-              When on, your agents find businesses, analyse their websites and build demos by themselves — within the limits below and your spending limits. Emails are still only drafted: nothing is sent without your approval.
+              When on, your agents keep finding businesses in the Netherlands and Belgium, analyse their websites and save the qualified ones as leads, within the limits below and your spending limits. They never build a website or contact anyone by themselves: qualified leads wait in Approvals for your decision.
             </CardDescription>
           </div>
           <Switch checked={a.enabled} disabled={!canAdmin} onCheckedChange={(v) => setA({ ...a, enabled: v })} label="Autopilot" />
@@ -185,13 +185,11 @@ export function AutopilotForm({ settings, canAdmin }: { settings: OrgSettings; c
               </Field>
             </div>
           </div>
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Businesses to discover per day" hint="Hard daily limit.">
               <Input inputMode="numeric" value={String(a.dailyDiscoveryLimit)} disabled={!canAdmin} onChange={(e) => setA({ ...a, dailyDiscoveryLimit: Math.max(0, Math.min(500, Number(e.target.value) || 0)) })} />
             </Field>
-            <Field label="Demo websites per day" hint="Website generation is the main AI cost.">
-              <Input inputMode="numeric" value={String(a.dailyWebsiteLimit)} disabled={!canAdmin} onChange={(e) => setA({ ...a, dailyWebsiteLimit: Math.max(0, Math.min(100, Number(e.target.value) || 0)) })} />
-            </Field>
+
             <Field label="Minimum opportunity score" hint="No website is generated below this score (0–100).">
               <Input inputMode="numeric" value={minOpp} disabled={!canAdmin} onChange={(e) => setMinOpp(e.target.value)} />
             </Field>

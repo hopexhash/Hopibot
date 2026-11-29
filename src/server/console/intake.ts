@@ -1,4 +1,5 @@
 import "../guard";
+import { grantBuild } from "../orchestrator/build-gate";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { BUSINESS_CATEGORIES } from "@/lib/constants";
@@ -135,7 +136,7 @@ export const startSiteSchema = z.object({
  * the website builder builds a new site (in the chosen template when one is given) and quality
  * control tests it. Nothing is sent to the business; the result waits for approval.
  */
-export async function startWebsiteFromSite(organizationId: string, settings: OrgSettings, input: z.input<typeof startSiteSchema>) {
+export async function startWebsiteFromSite(organizationId: string, settings: OrgSettings, input: z.input<typeof startSiteSchema>, userId: string) {
   const p = startSiteSchema.parse(input);
   const design = p.designKey && FAMILIES[p.designKey] ? p.designKey : null;
   const saved = await saveLead(
@@ -147,6 +148,8 @@ export async function startWebsiteFromSite(organizationId: string, settings: Org
   if (!b) throw new Error("The business could not be saved.");
   if (b.erasedAt) throw new Error("This business's data was erased at its request.");
   if (!b.websiteUrl) await db().update(schema.businesses).set({ websiteUrl: p.websiteUrl, updatedAt: new Date() }).where(eq(schema.businesses.id, b.id));
+  // Pressing Start in the console is the owner's approval to build this website.
+  await grantBuild(organizationId, [b.id], userId, "Started by hand (Console)");
   let projectId: string | null = null;
   if (design) {
     const [existing] = await db()

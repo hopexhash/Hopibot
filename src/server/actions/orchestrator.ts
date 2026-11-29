@@ -1,5 +1,6 @@
 "use server";
 
+import { grantBuild } from "../orchestrator/build-gate";
 import { and, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema } from "../db";
@@ -73,6 +74,8 @@ export async function runPipelineAction(businessIds: string[], actions: string[]
     const allowed = new Set(owned.map((o) => o.id));
     const valid = ids.filter((i) => allowed.has(i));
     if (!valid.length) throw new UserError("No matching businesses.");
+    // Choosing "Generate website" for these businesses yourself approves building their websites.
+    if (steps.includes("generate_website")) await grantBuild(auth.org.id, valid, auth.user.id, "Started by hand (Run agents)");
     const run = await startRun({
       organizationId: auth.org.id,
       plan: { summary: `${steps.join(" → ")} for ${valid.length} business(es)`, discovery: null, topN: valid.length, actions: steps, businessIds: valid },
