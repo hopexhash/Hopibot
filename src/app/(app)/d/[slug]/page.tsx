@@ -1,4 +1,4 @@
-import { ArrowRight, Check, CircleAlert, CircleCheck, Gauge, LayoutTemplate, MousePointerClick, Navigation, Puzzle, Search, ShieldCheck, Smartphone, type LucideIcon } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, CircleAlert, CircleCheck, Gauge, LayoutTemplate, MousePointerClick, Navigation, Puzzle, Search, ShieldCheck, Smartphone, type LucideIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
@@ -94,6 +94,12 @@ export default async function DemoPage({ params, searchParams }: { params: Promi
 
           <section id="preview" aria-label={s.ctaPreview} className="rise scroll-mt-24" style={{ animationDelay: ".12s" }}>
             <PreviewShowcase slug={slug} title={`${name} — website`} label={name} s={cs} />
+            {/* The website on its own page, full screen, as it will work for real. */}
+            <div className="mt-8 flex justify-center">
+              <a href={`/p/${slug}`} target="_blank" rel="noopener" className="btn btn-lime">
+                {s.seeLive} <ArrowUpRight className="h-5 w-5" />
+              </a>
+            </div>
             <p className="muted mx-auto mt-8 flex max-w-2xl items-start justify-center gap-2 text-center text-[14px] leading-relaxed">
               <ShieldCheck className="mt-0.5 h-4 w-4 flex-none" /> {s.notOfficial}
             </p>
