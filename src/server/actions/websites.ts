@@ -451,3 +451,13 @@ export async function designEmailPreviewAction(projectId: string) {
     return { ...defaultDesignEmail({ lang, company: (b?.name ?? "").replace(/\[MOCK\]\s*/g, ""), link: demoUrl(p.slug), requested }), requested, link: demoUrl(p.slug) };
   });
 }
+
+/** An approved website goes back to Approvals, to be adjusted and approved again. Nothing is sent. */
+export async function reopenWebsiteAction(projectId: string) {
+  return action({ name: "website.reopen", revalidate: ["/console/approvals", "/console/approved"], auditTarget: () => ({ type: "website_project", id: projectId }) }, async (auth) => {
+    const p = await ownedProject(auth.org.id, projectId);
+    await db().update(schema.websiteProjects).set({ approvalStatus: "pending", updatedAt: new Date() }).where(eq(schema.websiteProjects.id, p.id));
+    await db().insert(schema.crmActivities).values({ organizationId: auth.org.id, businessId: p.businessId, userId: auth.user.id, type: "system", content: "Website moved back to Approvals for changes" });
+    return null;
+  });
+}

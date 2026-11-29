@@ -1,11 +1,12 @@
 "use client";
 
-import { ArrowUpRight, Check, Copy, Mail } from "lucide-react";
+import { ArrowUpRight, Check, Copy, Mail, PencilLine } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import { logWebsiteShareAction } from "@/server/actions/websites";
+import { logWebsiteShareAction, reopenWebsiteAction } from "@/server/actions/websites";
 import type { Approved } from "@/server/studio/queries";
 import { Thumb } from "../approvals/thumb";
 import { btn, card, Empty } from "../ui";
@@ -35,7 +36,17 @@ export function ApprovedList({ sites }: { sites: Approved[] }) {
 }
 
 function SiteCard({ s, index, onEmail }: { s: Approved; index: number; onEmail: () => void }) {
+  const router = useRouter();
   const [copied, setCopied] = useState(false);
+  const [reopening, startReopen] = useTransition();
+  // Back to Approvals: open it in the editor to fix something, then approve it again.
+  const reopen = () =>
+    startReopen(async () => {
+      const r = await reopenWebsiteAction(s.projectId);
+      if (!r.ok) return void toast.error(r.error);
+      toast.success(`${s.name} is back in Approvals`);
+      router.push(`/console/approvals/${s.projectId}`);
+    });
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(s.url);
@@ -73,6 +84,9 @@ function SiteCard({ s, index, onEmail }: { s: Approved; index: number; onEmail: 
             <Mail className="h-4 w-4" /> E-mail
           </button>
         </div>
+        <button type="button" onClick={reopen} disabled={reopening} className="mt-3 inline-flex items-center justify-center gap-1.5 self-center text-[12.5px] font-medium text-[#55534d] hover:text-[#0c0c0d] disabled:opacity-50">
+          <PencilLine className="h-3.5 w-3.5" /> {reopening ? "Moving back…" : "Make changes (back to Approvals)"}
+        </button>
       </div>
     </li>
   );
