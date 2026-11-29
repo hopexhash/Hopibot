@@ -21,6 +21,7 @@ p{margin:0}
 :focus-visible{outline:3px solid var(--accent-text);outline-offset:3px}
 .demo-bar{position:relative;z-index:60;background:#111;color:#f5f5f5;font:500 12.5px/1.4 var(--font-body);text-align:center;padding:8px 16px;letter-spacing:.01em}
 .demo-bar strong{color:#fff}
+.demo-bar .demo-order{display:inline-block;margin-left:10px;padding:4px 12px;border-radius:999px;background:#ff4d23;color:#0c0c0d;font-weight:700;text-decoration:none;white-space:nowrap}
 
 /* Header */
 .util{background:var(--heading);color:var(--bg);font-size:13.5px;font-weight:500}

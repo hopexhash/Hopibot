@@ -58,6 +58,8 @@ export type RenderOptions = {
   agencyName: string;
   agencyContact?: string;
   seedKey: string;
+  /** Where a visitor of the concept can order it (the design page); shown as a button in the demonstration notice. */
+  orderUrl?: string;
 };
 
 const T = {
@@ -65,6 +67,7 @@ const T = {
     demoA: "Demonstratie",
     mood: "Sfeerbeelden. De definitieve website gebruikt uw eigen foto's.",
     demoB: (agency: string, biz: string) => ` — een ontwerpconcept gemaakt door ${agency}. Dit is niet de officiële website van ${biz}.`,
+    order: "Bestel deze website",
     menu: "Menu", close: "Sluit", skip: "Naar inhoud", phone: "Telefoon", email: "E-mail", address: "Adres", hours: "Openingstijden",
     hoursTbc: "Openingstijden worden nog bevestigd.", name: "Naam", message: "Bericht", send: "Verstuur bericht",
     formNote: "Dit is een demonstratie: het formulier verstuurt geen gegevens.", formDone: "Bedankt! Dit is een demonstratie — er is niets verzonden.",
@@ -79,6 +82,7 @@ const T = {
     demoA: "Démonstration",
     mood: "Images d'ambiance. Le site définitif utilise vos propres photos.",
     demoB: (agency: string, biz: string) => ` — un concept de design créé par ${agency}. Ceci n'est pas le site officiel de ${biz}.`,
+    order: "Commander ce site",
     menu: "Menu", close: "Fermer", skip: "Aller au contenu", phone: "Téléphone", email: "E-mail", address: "Adresse", hours: "Heures d'ouverture",
     hoursTbc: "Les heures d'ouverture restent à confirmer.", name: "Nom", message: "Message", send: "Envoyer le message",
     formNote: "Ceci est une démonstration : le formulaire n'envoie aucune donnée.", formDone: "Merci ! Ceci est une démonstration — rien n'a été envoyé.",
@@ -93,6 +97,7 @@ const T = {
     demoA: "Demonstration",
     mood: "Mood images. The final website uses your own photographs.",
     demoB: (agency: string, biz: string) => ` — a design concept created by ${agency}. This is not the official website of ${biz}.`,
+    order: "Order this website",
     menu: "Menu", close: "Close", skip: "Skip to content", phone: "Phone", email: "Email", address: "Address", hours: "Opening hours",
     hoursTbc: "Opening hours to be confirmed.", name: "Name", message: "Message", send: "Send message",
     formNote: "This is a demonstration: the form does not send any data.", formDone: "Thank you! This is a demonstration — nothing was sent.",
@@ -1266,6 +1271,11 @@ export function SiteDocument({ spec, opts, css, script }: { spec: SiteSpec; opts
         <div className="demo-bar" role="note">
           <strong>{t.demoA}</strong>
           {t.demoB(opts.agencyName, b.name)}
+          {opts.orderUrl ? (
+            <a className="demo-order" href={opts.orderUrl} target="_top">
+              {t.order} →
+            </a>
+          ) : null}
         </div>
         {v.nav === "block" && (b.phone || b.address) ? (
           <div className="util">

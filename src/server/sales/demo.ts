@@ -148,13 +148,13 @@ export async function placeOrder(raw: unknown): Promise<OrderResult> {
         pushSafely(orgId, { title: paying ? "Payment started" : "New website order", body: `${demo.business.name} (${input.name}): ${totalInc}`, url: "/console/approved", tag: `order-${order.id}` }),
         sendFormEmails(orgId, settings, {
           businessId: demo.business.id,
-          customer: paying ? null : { to: input.email, email: orderReceivedEmail({ ctx, name: input.name, business: demo.business.name, lines, total: totalInc, designUrl: `${base}/d/${input.slug}` }) },
+          customer: paying ? null : { to: input.email, email: orderReceivedEmail({ ctx, name: input.name, business: demo.business.name, lines, total: totalInc, designUrl: `${base}/p/${input.slug}` }) },
           owner: ownerAlertEmail({
             ctx,
             title: `${paying ? "Betaling gestart" : "Nieuwe bestelaanvraag"}: ${demo.business.name}`,
-            facts: [["Naam", input.name], ["E-mail", input.email], ["Telefoon", input.phone ?? ""], ["Bestelling", lines.join(", ")], ["Totaal", totalInc], ["Ontwerp", `${base}/d/${input.slug}`]],
+            facts: [["Naam", input.name], ["E-mail", input.email], ["Telefoon", input.phone ?? ""], ["Bestelling", lines.join(", ")], ["Totaal", totalInc], ["Website", `${base}/p/${input.slug}`]],
             note: note || null,
-            href: `${base}/businesses/${demo.business.id}`,
+            href: `${base}/live`,
           }),
         }),
       ]);

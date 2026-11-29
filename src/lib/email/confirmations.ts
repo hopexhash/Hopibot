@@ -50,12 +50,12 @@ export function orderReceivedEmail(o: { ctx: EmailContext; name: string; busines
       row(`${paragraph(hi, { margin: "0 0 22px" })}${heading(nl ? "Je aanvraag is *ontvangen*." : "Your request is *received*.")}${paragraph(intro)}`, { pad: "34px 40px 6px" }),
       row(`${paragraph(summaryLabel, { size: 13, margin: "0 0 8px" })}${featureList([...o.lines, `${nl ? "Totaal" : "Total"}: ${o.total}`])}`, { pad: "10px 40px 10px" }),
       row(`${paragraph(nl ? "Zo gaat het verder" : "What happens next", { size: 13, margin: "0 0 8px" })}${featureList(steps)}`, { pad: "10px 40px 10px" }),
-      row(buttons([{ label: nl ? "Bekijk je ontwerp" : "View your design", href: o.designUrl, kind: "secondary" }]), { pad: "10px 40px 14px" }),
+      row(buttons([{ label: nl ? "Bekijk je website" : "View your website", href: o.designUrl, kind: "secondary" }]), { pad: "10px 40px 14px" }),
       row(`${paragraph(reply)}${signature({ closing, name: ctx.senderName })}`, { pad: "10px 40px 34px" }),
       foot(ctx, nl ? "Je ontvangt deze e-mail omdat je een aanvraag hebt gedaan voor een website." : "You are receiving this email because you sent a request for a website."),
     ].join(""),
   });
-  const text = [hi, "", intro, "", `${summaryLabel}:`, ...o.lines.map((l) => `- ${l}`), `${nl ? "Totaal" : "Total"}: ${o.total}`, "", ...steps.map((s, i) => `${i + 1}. ${s}`), "", `${nl ? "Je ontwerp" : "Your design"}: ${o.designUrl}`, "", reply, "", closing, ctx.senderName].join("\n");
+  const text = [hi, "", intro, "", `${summaryLabel}:`, ...o.lines.map((l) => `- ${l}`), `${nl ? "Totaal" : "Total"}: ${o.total}`, "", ...steps.map((s, i) => `${i + 1}. ${s}`), "", `${nl ? "Je website" : "Your website"}: ${o.designUrl}`, "", reply, "", closing, ctx.senderName].join("\n");
   return { subject, text, html };
 }
 

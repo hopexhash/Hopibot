@@ -191,7 +191,7 @@ export async function listApproved(organizationId: string): Promise<Approved[]> 
       city: r.city,
       category: categoryLabel(r.category),
       slug: r.slug,
-      url: `${appUrl()}/d/${r.slug}`,
+      url: `${appUrl()}/p/${r.slug}`,
       email: contacts.find((c) => c.businessId === r.businessId)?.value ?? null,
       emailedTo: s?.to ?? null,
       emailedAt: s?.at?.toISOString() ?? null,

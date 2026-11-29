@@ -753,6 +753,11 @@ function Notice({ c }: { c: Ctx }) {
     <div className="demo-bar" role="note">
       <strong>{c.t.demoA}</strong>
       <span>{c.t.demoB(c.opts.agencyName, c.spec.business.name)}</span>
+      {c.opts.orderUrl ? (
+        <a className="demo-order" href={c.opts.orderUrl} target="_top">
+          {c.t.order} →
+        </a>
+      ) : null}
     </div>
   );
 }

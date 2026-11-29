@@ -12,6 +12,8 @@ html{scroll-behavior:smooth;scroll-padding-top:88px}
 .skip:focus{left:8px;top:8px}
 .demo-bar{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));z-index:2147483000;width:max-content;max-width:calc(100vw - 20px);padding:9px 16px;border:1px solid rgba(255,255,255,.14);border-radius:14px;background:rgba(12,12,13,.93);color:#d9d4ca;font:400 12px/1.4 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:0;text-align:center;text-transform:none;box-shadow:0 14px 40px -12px rgba(0,0,0,.55);transform:translateX(-50%);pointer-events:none}
 .demo-bar strong{font-weight:700;color:#fff}
+.demo-bar .demo-order{pointer-events:auto;display:inline-block;margin:6px 0 0 10px;padding:6px 13px;border-radius:999px;background:#ff4d23;color:#0c0c0d;font-weight:700;text-decoration:none;white-space:nowrap}
+.demo-bar .demo-order:hover{background:#ff6a45}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.fam *,.fam *::before,.fam *::after{transition-duration:.01ms!important;transition-delay:0s!important}}
 .fam .z-sec{position:relative;padding-block:var(--z-sec,clamp(72px,10vw,160px))}
 .fam .z-sec h3{font-size:var(--z-h3,clamp(21px,2vw,30px))}

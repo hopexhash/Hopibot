@@ -91,6 +91,8 @@ const T = {
 };
 
 const domainOf = (url: string) => url.replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+/** The website itself, full screen (the design page /d/… is where it is ordered). */
+const liveUrl = (designUrl: string) => designUrl.replace("/d/", "/p/");
 const firstName = (name: string | null) => (name ?? "").trim().split(/\s+/)[0] ?? "";
 
 function footerFor(ctx: EmailContext, kind: "request" | "outreach", unsubscribeUrl: string, concept = true) {
@@ -157,8 +159,8 @@ export function designReadyEmail(o: {
     o.test ? testBanner(t.test(o.test.to)) : "",
     header({ siteUrl: ctx.siteUrl, label: t.conceptLabel }),
     row(`${paragraph(greeting, { margin: "0 0 22px" })}${heading(title)}${paragraph(intro)}`, { pad: `34px 40px 10px` }),
-    row(websitePreview({ href: `${o.previewUrl}#preview`, image: o.previewImage, imageAlt: nl ? `Voorbeeld van het websiteconcept voor ${o.company}` : `Preview of the website concept for ${o.company}`, label: t.conceptLabel, businessName: o.company, domain: domainOf(o.previewUrl), caption: t.viewCaption, design: o.design }), { pad: "14px 40px 22px" }),
-    row(buttons([{ label: t.viewConcept, href: `${o.previewUrl}#preview`, kind: "primary" }]), { pad: "0 40px 14px" }),
+    row(websitePreview({ href: liveUrl(o.previewUrl), image: o.previewImage, imageAlt: nl ? `Voorbeeld van het websiteconcept voor ${o.company}` : `Preview of the website concept for ${o.company}`, label: t.conceptLabel, businessName: o.company, domain: domainOf(o.previewUrl), caption: t.viewCaption, design: o.design }), { pad: "14px 40px 22px" }),
+    row(buttons([{ label: t.viewConcept, href: liveUrl(o.previewUrl), kind: "primary" }]), { pad: "0 40px 14px" }),
     row(`${paragraph(explain)}${ctx.fromPrice ? `<div style="height:6px;line-height:6px;font-size:1px">&nbsp;</div>${pricing({ label: t.priceLabel, text: t.price(ctx.fromPrice, ctx.vat) })}<div style="height:22px;line-height:22px;font-size:1px">&nbsp;</div>` : ""}`, { pad: "10px 40px 4px" }),
     row(buttons([{ label: t.order, href: orderHref, kind: "dark" }, { label: t.changes, href: changesHref, kind: "secondary" }]), { pad: "4px 40px 12px" }),
     row(`${paragraph(reply)}${signature({ closing: t.closing, name: ctx.senderName, role: ctx.senderName === ctx.company.name ? undefined : `${ctx.company.name} · ${t.role}` })}`, { pad: "10px 40px 34px" }),
@@ -173,7 +175,7 @@ export function designReadyEmail(o: {
     "",
     intro,
     "",
-    `${t.viewConcept}: ${o.previewUrl}`,
+    `${t.viewConcept}: ${liveUrl(o.previewUrl)}`,
     "",
     explain,
     ...(ctx.fromPrice ? ["", t.price(ctx.fromPrice, ctx.vat)] : []),
@@ -237,8 +239,8 @@ export function writtenEmail(o: {
     o.kind === "intro" ? (nl ? `Een websiteconcept voor *${o.businessName}*` : `A website concept for *${o.businessName}*`) : o.kind === "follow_up" ? (nl ? "Nog even over je *websiteconcept*" : "A quick follow-up on your *website concept*") : "";
   const preheader = (lead[0] ?? o.subject).slice(0, 140);
   const preview = o.previewUrl
-    ? row(websitePreview({ href: `${o.previewUrl}#preview`, image: o.previewImage, imageAlt: nl ? `Voorbeeld van het websiteconcept voor ${o.businessName}` : `Preview of the website concept for ${o.businessName}`, label: t.conceptLabel, businessName: o.businessName, domain: domainOf(o.previewUrl), caption: t.viewCaption, design: o.design }), { pad: "8px 40px 22px" }) +
-      row(buttons([{ label: t.viewConcept, href: `${o.previewUrl}#preview`, kind: "primary" }, { label: t.pricesAndOrder, href: `${o.previewUrl}#order`, kind: "secondary" }]), { pad: "0 40px 14px" })
+    ? row(websitePreview({ href: liveUrl(o.previewUrl), image: o.previewImage, imageAlt: nl ? `Voorbeeld van het websiteconcept voor ${o.businessName}` : `Preview of the website concept for ${o.businessName}`, label: t.conceptLabel, businessName: o.businessName, domain: domainOf(o.previewUrl), caption: t.viewCaption, design: o.design }), { pad: "8px 40px 22px" }) +
+      row(buttons([{ label: t.viewConcept, href: liveUrl(o.previewUrl), kind: "primary" }, { label: t.pricesAndOrder, href: `${o.previewUrl}#order`, kind: "secondary" }]), { pad: "0 40px 14px" })
     : "";
   const html = [
     o.test ? testBanner(t.test(o.test.to)) : "",

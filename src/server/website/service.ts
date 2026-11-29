@@ -128,6 +128,7 @@ export async function saveVersion(opts: {
     agencyName: settings.agencyName || "our agency",
     agencyContact: settings.agencyWebsite || settings.senderEmail || undefined,
     seedKey: project.slug,
+    orderUrl: `${(process.env.APP_URL ?? "https://wearehopi.nl").replace(/\/+$/, "")}/d/${project.slug}#order`,
     assetBase: "assets/",
   });
   return db().transaction(async (tx) => {
