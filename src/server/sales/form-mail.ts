@@ -8,14 +8,14 @@ type Built = { subject: string; text: string; html: string };
 
 /**
  * After a form on the website: the confirmation to the person who sent it (they asked for it,
- * so this is a transactional e-mail) and the alert to the owner's own address. Sent through
+ * so this is a transactional e-mail). The owner gets a push notification instead of an e-mail. Sent through
  * Resend from the agency's sender address. A failed e-mail never fails the form; it is noted
  * on the business instead.
  */
 export async function sendFormEmails(
   organizationId: string,
   settings: OrgSettings,
-  o: { businessId: string; customer?: { to: string; email: Built } | null; owner: Built },
+  o: { businessId: string; customer?: { to: string; email: Built } | null; owner?: Built | null },
 ) {
   if ((await integrationMode(organizationId, "resend")) !== "live" || !settings.senderEmail) {
     await note(organizationId, o.businessId, "No e-mails sent for this form: connect Resend and set a sender address in Settings.");
@@ -26,11 +26,16 @@ export async function sendFormEmails(
   const replyTo = ownerTo;
   const unsubscribe = `mailto:${replyTo}?subject=${encodeURIComponent("Afmelden / unsubscribe")}`;
   const ctx = { organizationId, agentKey: "sales" as const, businessId: o.businessId };
-  const jobs: Promise<unknown>[] = [
-    sendEmail(ctx, { from, to: ownerTo, replyTo: o.customer?.to ?? replyTo, subject: o.owner.subject, text: o.owner.text, html: o.owner.html, unsubscribeUrl: unsubscribe, tags: { kind: "owner_alert" } }).catch((err) =>
-      note(organizationId, o.businessId, `Alert e-mail to ${ownerTo} failed: ${(err as Error).message.slice(0, 160)}`),
-    ),
-  ];
+  const jobs: Promise<unknown>[] = [];
+  // The owner is told by a notification on the phone; an e-mail alert only when one is passed.
+  if (o.owner) {
+    const owner = o.owner;
+    jobs.push(
+      sendEmail(ctx, { from, to: ownerTo, replyTo: o.customer?.to ?? replyTo, subject: owner.subject, text: owner.text, html: owner.html, unsubscribeUrl: unsubscribe, tags: { kind: "owner_alert" } }).catch((err) =>
+        note(organizationId, o.businessId, `Alert e-mail to ${ownerTo} failed: ${(err as Error).message.slice(0, 160)}`),
+      ),
+    );
+  }
   if (o.customer) {
     const c = o.customer;
     jobs.push(

@@ -11,7 +11,7 @@ import { integrationMode } from "../integrations/credentials";
 import { createCheckoutSession } from "../integrations/stripe";
 import { advanceStage, notify } from "../orchestrator/tasks";
 import { getOrgSettings } from "../org";
-import { orderReceivedEmail, ownerAlertEmail } from "@/lib/email/confirmations";
+import { orderReceivedEmail } from "@/lib/email/confirmations";
 import { pushSafely } from "../push";
 import { emailContext } from "./email-html";
 import { sendFormEmails } from "./form-mail";
@@ -149,13 +149,6 @@ export async function placeOrder(raw: unknown): Promise<OrderResult> {
         sendFormEmails(orgId, settings, {
           businessId: demo.business.id,
           customer: paying ? null : { to: input.email, email: orderReceivedEmail({ ctx, name: input.name, business: demo.business.name, lines, total: totalInc, designUrl: `${base}/p/${input.slug}` }) },
-          owner: ownerAlertEmail({
-            ctx,
-            title: `${paying ? "Betaling gestart" : "Nieuwe bestelaanvraag"}: ${demo.business.name}`,
-            facts: [["Naam", input.name], ["E-mail", input.email], ["Telefoon", input.phone ?? ""], ["Bestelling", lines.join(", ")], ["Totaal", totalInc], ["Website", `${base}/p/${input.slug}`]],
-            note: note || null,
-            href: `${base}/live`,
-          }),
         }),
       ]);
     } catch (err) {

@@ -7,7 +7,7 @@ import { db, schema } from "../db";
 import { saveLead } from "../leads/save";
 import { notify } from "../orchestrator/tasks";
 import { pushSafely } from "../push";
-import { ownerAlertEmail, requestReceivedEmail } from "@/lib/email/confirmations";
+import { requestReceivedEmail } from "@/lib/email/confirmations";
 import { emailContext } from "../sales/email-html";
 import { sendFormEmails } from "../sales/form-mail";
 import { rateLimit, RateLimitError } from "../ratelimit";
@@ -125,13 +125,6 @@ export async function submitInquiryAction(_prev: InquiryState, form: FormData): 
     await sendFormEmails(org.id, org.settings, {
       businessId,
       customer: { to: p.email, email: requestReceivedEmail({ ctx, name: p.name, business: p.company }) },
-      owner: ownerAlertEmail({
-        ctx,
-        title: `Nieuwe aanvraag: ${p.company}`,
-        facts: [["Naam", p.name], ["E-mail", p.email], ["Telefoon", p.phone ?? ""], ["Plaats", p.city ?? ""], ["Website", p.website ?? ""], ["Pakket", p.package ?? ""], ["Pagina", p.source]],
-        note: p.message || null,
-        href: `${base}/live`,
-      }),
     });
   } catch (err) {
     console.error("Could not send the e-mails for an enquiry", err);
