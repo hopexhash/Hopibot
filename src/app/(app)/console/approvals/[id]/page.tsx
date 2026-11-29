@@ -18,7 +18,7 @@ export default async function EditWebsitePage({ params }: { params: Promise<{ id
     .from(schema.websiteProjects)
     .where(and(eq(schema.websiteProjects.id, id), eq(schema.websiteProjects.organizationId, auth.org.id), isNull(schema.websiteProjects.deletedAt)));
   if (!project) notFound();
-  const [business] = await db().select({ name: schema.businesses.name, city: schema.businesses.city, category: schema.businesses.category }).from(schema.businesses).where(eq(schema.businesses.id, project.businessId));
+  const [business] = await db().select({ name: schema.businesses.name, city: schema.businesses.city, category: schema.businesses.category, site: schema.businesses.websiteUrl }).from(schema.businesses).where(eq(schema.businesses.id, project.businessId));
   const [versions, [busy], [lastFailed]] = await Promise.all([
     db()
       .select({ no: schema.websiteVersions.versionNo, instruction: schema.websiteVersions.instruction, summary: schema.websiteVersions.changeSummary, by: schema.websiteVersions.createdBy, at: schema.websiteVersions.createdAt })
@@ -45,7 +45,7 @@ export default async function EditWebsitePage({ params }: { params: Promise<{ id
   return (
     <Editor
       project={{ id: project.id, slug: project.slug, ready: project.status === "ready" && Boolean(project.currentVersionId), approved: project.approvalStatus === "approved", version: project.currentVersionId }}
-      business={{ name: business?.name ?? "", sub: [business?.city, business ? categoryLabel(business.category) : null].filter(Boolean).join(" · ") }}
+      business={{ name: business?.name ?? "", currentSite: business?.site ?? null, sub: [business?.city, business ? categoryLabel(business.category) : null].filter(Boolean).join(" · ") }}
       working={working}
       editFailed={editFailed}
       changes={versions.filter((v) => v.instruction && v.by === "user_request").map((v) => ({ no: v.no, instruction: v.instruction!, summary: v.summary, at: v.at.toISOString() }))}

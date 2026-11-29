@@ -99,6 +99,8 @@ export type Draft = {
   city: string | null;
   category: string;
   slug: string | null;
+  /** The business's own website today, to compare with. */
+  currentSite: string | null;
   /** creating: the agents are working on it · ready: waiting for approval · failed: the build stopped */
   state: "creating" | "ready" | "failed";
   step: string | null;
@@ -119,7 +121,7 @@ export async function listDrafts(organizationId: string): Promise<Draft[]> {
   const p = schema.websiteProjects;
   const b = schema.businesses;
   const projects = await db()
-    .select({ p, name: b.name, city: b.city, category: b.category })
+    .select({ p, name: b.name, city: b.city, category: b.category, site: b.websiteUrl })
     .from(p)
     .innerJoin(b, eq(b.id, p.businessId))
     .where(and(eq(p.organizationId, organizationId), isNull(p.deletedAt), eq(b.isMock, false), ne(p.approvalStatus, "approved"), ne(p.approvalStatus, "rejected")))
@@ -127,7 +129,7 @@ export async function listDrafts(organizationId: string): Promise<Draft[]> {
     .limit(100);
   // Builds the owner started that have no website project yet (research runs first).
   const started = await db()
-    .select({ id: b.id, name: b.name, city: b.city, category: b.category, at: schema.approvals.decidedAt })
+    .select({ id: b.id, name: b.name, city: b.city, category: b.category, site: b.websiteUrl, at: schema.approvals.decidedAt })
     .from(schema.approvals)
     .innerJoin(b, eq(b.id, schema.approvals.subjectId))
     .where(
@@ -149,11 +151,11 @@ export async function listDrafts(organizationId: string): Promise<Draft[]> {
     : [];
   const busy = (id: string) => tasks.find((t) => t.businessId === id && t.status === "RUNNING") ?? tasks.find((t) => t.businessId === id);
   return [
-    ...started.map((s) => ({ projectId: null, businessId: s.id, name: s.name, city: s.city, category: categoryLabel(s.category), slug: null, state: "creating" as const, step: stepLabel(busy(s.id)), updatedAt: (s.at ?? new Date()).toISOString() })),
-    ...projects.map(({ p: x, name, city, category }) => {
+    ...started.map((s) => ({ projectId: null, businessId: s.id, name: s.name, city: s.city, category: categoryLabel(s.category), slug: null, currentSite: s.site, state: "creating" as const, step: stepLabel(busy(s.id)), updatedAt: (s.at ?? new Date()).toISOString() })),
+    ...projects.map(({ p: x, name, city, category, site }) => {
       const t = busy(x.businessId);
       const state: Draft["state"] = t || x.status === "generating" || x.status === "testing" ? "creating" : x.status === "ready" && x.currentVersionId ? "ready" : "failed";
-      return { projectId: x.id, businessId: x.businessId, name, city, category: categoryLabel(category), slug: x.slug, state, step: state === "creating" ? stepLabel(t) : null, updatedAt: x.updatedAt.toISOString() };
+      return { projectId: x.id, businessId: x.businessId, name, city, category: categoryLabel(category), slug: x.slug, currentSite: site, state, step: state === "creating" ? stepLabel(t) : null, updatedAt: x.updatedAt.toISOString() };
     }),
   ];
 }

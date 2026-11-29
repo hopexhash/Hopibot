@@ -21,7 +21,7 @@ export function Editor({
   changes,
 }: {
   project: { id: string; slug: string; ready: boolean; approved: boolean; version: string | null };
-  business: { name: string; sub: string };
+  business: { name: string; sub: string; currentSite: string | null };
   working: boolean;
   editFailed: string | null;
   changes: Change[];
@@ -92,6 +92,11 @@ export function Editor({
               </button>
             ))}
           </div>
+          {business.currentSite && (
+            <a href={business.currentSite} target="_blank" rel="noopener noreferrer" className={cn(btn.secondary, "h-10 px-4 text-[13.5px] text-[#55534d]")}>
+              Current <ArrowUpRight className="h-4 w-4" />
+            </a>
+          )}
           <a href={`/p/${project.slug}`} target="_blank" rel="noopener noreferrer" className={cn(btn.secondary, "h-10 px-4 text-[13.5px]")}>
             Open <ArrowUpRight className="h-4 w-4" />
           </a>

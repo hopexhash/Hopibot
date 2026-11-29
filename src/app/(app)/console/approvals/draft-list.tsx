@@ -88,6 +88,11 @@ function DraftCard({ d, index }: { d: Draft; index: number }) {
               </a>
             </>
           )}
+          {d.currentSite && (
+            <a href={d.currentSite} target="_blank" rel="noopener noreferrer" className={cn(btn.secondary, "h-10 px-4 text-[13.5px] text-[#55534d]")}>
+              Current website <ArrowUpRight className="h-4 w-4" />
+            </a>
+          )}
           {d.state === "creating" && <p className="text-[13px] text-[#8a877f]">Being created. This usually takes a few minutes.</p>}
           {d.state === "failed" && (
             <button type="button" onClick={retry} disabled={pending} className={cn(btn.secondary, "h-10 px-4 text-[13.5px]")}>
