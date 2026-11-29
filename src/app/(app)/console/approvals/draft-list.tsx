@@ -1,14 +1,15 @@
 "use client";
 
-import { ArrowUpRight, Check, Loader2, PencilLine, RotateCcw } from "lucide-react";
+import { ArrowUpRight, Check, Loader2, PencilLine, RotateCcw, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { createWebsiteForLeadAction, regenerateWebsiteAction, setWebsiteApprovalAction } from "@/server/actions/websites";
 import type { Draft } from "@/server/studio/queries";
 import { btn, card, Empty } from "../ui";
+import { CancelDialog } from "./cancel-dialog";
 import { Thumb } from "./thumb";
 
 export function DraftList({ drafts }: { drafts: Draft[] }) {
@@ -42,6 +43,7 @@ export function DraftList({ drafts }: { drafts: Draft[] }) {
 function DraftCard({ d, index }: { d: Draft; index: number }) {
   const router = useRouter();
   const [pending, start] = useTransition();
+  const [cancelling, setCancelling] = useState(false);
   const approve = () =>
     start(async () => {
       const r = await setWebsiteApprovalAction(d.projectId!, true);
@@ -99,8 +101,12 @@ function DraftCard({ d, index }: { d: Draft; index: number }) {
               <RotateCcw className="h-4 w-4" /> Try again
             </button>
           )}
+          <button type="button" onClick={() => setCancelling(true)} disabled={pending} className={cn(btn.secondary, "h-10 px-4 text-[13.5px] text-[#55534d]")}>
+            <X className="h-4 w-4" /> Cancel
+          </button>
         </div>
       </div>
+      {cancelling && <CancelDialog businessId={d.businessId} name={d.name} onClose={() => setCancelling(false)} />}
     </li>
   );
 }

@@ -468,3 +468,46 @@ export async function reopenWebsiteAction(projectId: string) {
     return null;
   });
 }
+
+/**
+ * Cancel a website in Approvals: the draft is removed and any work on it stops. "back" puts the
+ * company back in Qualified Leads (a website can be created again later); "remove" drops the lead
+ * (HOPI will not propose it again). Approved and e-mailed websites are not touched.
+ */
+export async function cancelWebsiteAction(businessId: string, mode: "back" | "remove") {
+  return action(
+    { name: "website.cancel", revalidate: ["/console", "/console/approvals"], limit: 60, auditTarget: () => ({ type: "business", id: businessId }) },
+    async (auth) => {
+      const id = z.string().uuid().parse(businessId);
+      const how = z.enum(["back", "remove"]).parse(mode);
+      const [b] = await db().select({ id: schema.businesses.id, name: schema.businesses.name }).from(schema.businesses).where(and(eq(schema.businesses.id, id), eq(schema.businesses.organizationId, auth.org.id)));
+      if (!b) throw new UserError("This business is no longer available.");
+      const P = schema.websiteProjects;
+      const projects = await db().select({ id: P.id, approval: P.approvalStatus }).from(P).where(and(eq(P.businessId, b.id), eq(P.organizationId, auth.org.id), isNull(P.deletedAt)));
+      if (projects.some((p) => p.approval === "approved")) throw new UserError("This website is already approved. Move it back to Approvals first.");
+
+      // Stop the website work for this business (research, building, testing, deploying).
+      const { transitionTask } = await import("../orchestrator/state-machine");
+      const { refreshRunStatus } = await import("../orchestrator/runs");
+      const T = schema.agentTasks;
+      const open = await db()
+        .select({ id: T.id, status: T.status })
+        .from(T)
+        .where(and(eq(T.organizationId, auth.org.id), eq(T.businessId, b.id), inArray(T.agentKey, ["research", "website_builder", "quality_control", "deployment"]), inArray(T.status, ["PENDING", "RUNNING", "WAITING_FOR_APPROVAL", "FAILED"] as const)));
+      const runs = new Set<string>();
+      for (const t of open) {
+        const done = await transitionTask(t.id, [t.status as "PENDING"], "CANCELLED", { completedAt: new Date(), error: { message: "Cancelled by the owner" } }).catch(() => null);
+        if (done?.runId) runs.add(done.runId);
+      }
+      for (const r of runs) await refreshRunStatus(r);
+
+      if (projects.length) await db().update(P).set({ deletedAt: new Date(), previewUrl: null, updatedAt: new Date() }).where(inArray(P.id, projects.map((p) => p.id)));
+      await db()
+        .update(schema.approvals)
+        .set(how === "back" ? { status: "pending", decidedBy: null, decidedAt: null, reason: null } : { status: "rejected", decidedBy: auth.user.id, decidedAt: new Date(), reason: "Website cancelled in Approvals" })
+        .where(and(eq(schema.approvals.organizationId, auth.org.id), eq(schema.approvals.kind, "generate_website"), eq(schema.approvals.subjectId, b.id), inArray(schema.approvals.status, ["pending", "approved"])));
+      await db().insert(schema.crmActivities).values({ organizationId: auth.org.id, businessId: b.id, userId: auth.user.id, type: "system", content: how === "back" ? "Website cancelled; back in Qualified Leads" : "Website cancelled; lead removed" });
+      return { mode: how };
+    },
+  );
+}
