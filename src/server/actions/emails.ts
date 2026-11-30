@@ -109,19 +109,25 @@ export async function approveAndSendAction(id: string, confirmations: z.input<ty
   });
 }
 
-/** Sends this exact email to the signed-in user's own address so they can see it in a real inbox. */
-export async function sendEmailTestAction(id: string) {
+/**
+ * Sends this exact email as a test copy to an address the owner chooses (by default their own
+ * account address), so they can see it in a real inbox. The business never receives it.
+ */
+export async function sendEmailTestAction(id: string, toAddress?: string) {
   return action({ name: "email.send_test", limit: 5, auditTarget: () => ({ type: "sales_email", id }) }, async (auth) => {
     const e = await ownedEmail(auth.org.id, id);
     const s = auth.org.settings;
     if (!s.agencyName || !s.senderEmail) throw new UserError("Add your agency name and sender email in Settings first.");
     if ((await integrationMode(auth.org.id, "resend")) !== "live") throw new UserError("Resend is not connected, so no test email can be sent. Connect it in Integrations.");
-    if (/\.(invalid|test|example|local)$/i.test(auth.user.email)) throw new UserError(`You are signed in as ${auth.user.email}, which cannot receive email. Sign in with your own account, or use Email designs → Send test.`);
+    const to = (toAddress ?? "").trim().toLowerCase() || auth.user.email;
+    if (!z.string().email().safeParse(to).success) throw new UserError("Enter a valid e-mail address for the test.");
+    if (/\.(invalid|test|example|local)$/i.test(to)) throw new UserError(`${to} cannot receive e-mail. Enter the address where you want to receive the test.`);
+    if (e.toEmail && to === e.toEmail.toLowerCase()) throw new UserError("That is the business's own address. Send the test to an address of your own.");
     await sendEmail(
       { organizationId: auth.org.id },
       {
         from: `${s.senderName || s.agencyName} <${s.senderEmail}>`,
-        to: auth.user.email,
+        to,
         replyTo: s.replyToEmail || s.senderEmail,
         subject: `[TEST] ${e.subject}`,
         // The real unsubscribe link is replaced so a test click can never unsubscribe the business.
@@ -132,7 +138,7 @@ export async function sendEmailTestAction(id: string) {
         tags: { kind: "email_test" },
       },
     );
-    return { to: auth.user.email };
+    return { to };
   });
 }
 

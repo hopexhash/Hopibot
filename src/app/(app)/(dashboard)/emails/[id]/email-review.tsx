@@ -40,6 +40,8 @@ export function EmailReview({
   const [body, setBody] = useState(email.bodyText);
   const [to, setTo] = useState(email.toEmail ?? "");
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [testOpen, setTestOpen] = useState(false);
+  const [testTo, setTestTo] = useState("");
   const [lawful, setLawful] = useState(false);
   const [isBusiness, setIsBusiness] = useState(false);
   const [published, setPublished] = useState(false);
@@ -142,12 +144,12 @@ export function EmailReview({
           <>
             <Button
               disabled={dirty || pending}
-              onClick={() =>
-                run(
-                  () => sendEmailTestAction(email.id) as Promise<Res>,
-                  "Test copy sent to your own address",
-                )
-              }
+              onClick={() => {
+                try {
+                  setTestTo((v) => v || localStorage.getItem("hopi-test-email") || "");
+                } catch {}
+                setTestOpen(true);
+              }}
             >
               <FlaskConical /> Send test to myself
             </Button>
@@ -177,6 +179,36 @@ export function EmailReview({
         </p>
       )}
 
+      <Dialog
+        open={testOpen}
+        onOpenChange={setTestOpen}
+        title="Send a test copy"
+        description="The same e-mail, marked as a test, goes only to the address below. The business does not receive anything."
+        footer={
+          <Button
+            variant="primary"
+            disabled={pending || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(testTo.trim())}
+            onClick={() =>
+              start(async () => {
+                const to = testTo.trim();
+                const r = await sendEmailTestAction(email.id, to);
+                if (!r.ok) return void toast.error(r.error);
+                try {
+                  localStorage.setItem("hopi-test-email", to);
+                } catch {}
+                toast.success(`Test copy sent to ${r.data.to}`);
+                setTestOpen(false);
+              })
+            }
+          >
+            <Send /> Send test
+          </Button>
+        }
+      >
+        <Field label="Send the test to">
+          <Input type="email" inputMode="email" autoComplete="email" value={testTo} onChange={(e) => setTestTo(e.target.value)} placeholder="you@example.com" />
+        </Field>
+      </Dialog>
       <Dialog
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
