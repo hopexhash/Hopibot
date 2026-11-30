@@ -45,7 +45,9 @@ export default async function DemoPage({ params, searchParams }: { params: Promi
   // Shown as the score of their current website: lower means more to improve (the opportunity, turned around).
   const quality = 100 - opportunity.score;
   const ring = 2 * Math.PI * 52;
-  const status = (score: number, findings: number) => (findings === 0 ? { label: s.statusOk, cls: "bg-[var(--ok)] text-[var(--ok-ink)]" } : score >= 55 ? { label: s.statusBad, cls: "bg-[var(--bad)] text-[var(--bad-ink)]" } : { label: s.statusMid, cls: "bg-[var(--warn)] text-[var(--warn-ink)]" });
+  // Only the areas where something was actually found are shown; each is "Kan beter" or "Aandacht nodig".
+  const status = (score: number) => (score >= 55 ? { label: s.statusBad, cls: "bg-[var(--bad)] text-[var(--bad-ink)]" } : { label: s.statusMid, cls: "bg-[var(--warn)] text-[var(--warn-ink)]" });
+  const shownAreas = opportunity.areas.filter((a) => a.findings.length > 0);
 
   return (
     <div className="hopi">
@@ -146,9 +148,9 @@ export default async function DemoPage({ params, searchParams }: { params: Promi
                   <>
                     <p className="muted text-[15.5px]">{s.reportIntro}</p>
                     <ul className="mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-2">
-                      {opportunity.areas.map((a) => {
+                      {shownAreas.map((a) => {
                         const Icon = AREA_ICON[a.key] ?? Puzzle;
-                        const st = status(a.score, a.findings.length);
+                        const st = status(a.score);
                         return (
                           <li key={a.key} className="min-w-0">
                             <div className="flex items-center gap-3">
@@ -161,17 +163,13 @@ export default async function DemoPage({ params, searchParams }: { params: Promi
                             <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[var(--bg)]" role="img" aria-label={`${100 - a.score}/100`}>
                               <div className="h-full rounded-full bg-[var(--dark)]" style={{ width: `${Math.max(4, 100 - a.score)}%` }} />
                             </div>
-                            {a.findings.length ? (
-                              <ul className="mt-3 space-y-1.5">
-                                {a.findings.map((f) => (
-                                  <li key={f} className="muted flex gap-2 text-[14.5px] leading-snug">
-                                    <span className="mt-[9px] h-1 w-1 flex-none rounded-full bg-[var(--ink-2)]" /> {f}
-                                  </li>
-                                ))}
-                              </ul>
-                            ) : (
-                              <p className="muted mt-3 text-[14.5px]">{s.noFindings}</p>
-                            )}
+                            <ul className="mt-3 space-y-1.5">
+                              {a.findings.map((f) => (
+                                <li key={f} className="muted flex gap-2 text-[14.5px] leading-snug">
+                                  <span className="mt-[9px] h-1 w-1 flex-none rounded-full bg-[var(--ink-2)]" /> {f}
+                                </li>
+                              ))}
+                            </ul>
                           </li>
                         );
                       })}
