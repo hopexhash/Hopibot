@@ -42,6 +42,8 @@ export default async function DemoPage({ params, searchParams }: { params: Promi
 
   const contact = [settings.replyToEmail || settings.senderEmail, settings.agencyWebsite].filter(Boolean);
   const audited = opportunity.basis === "audit";
+  // Shown as the score of their current website: lower means more to improve (the opportunity, turned around).
+  const quality = 100 - opportunity.score;
   const ring = 2 * Math.PI * 52;
   const status = (score: number, findings: number) => (findings === 0 ? { label: s.statusOk, cls: "bg-[var(--ok)] text-[var(--ok-ink)]" } : score >= 55 ? { label: s.statusBad, cls: "bg-[var(--bad)] text-[var(--bad-ink)]" } : { label: s.statusMid, cls: "bg-[var(--warn)] text-[var(--warn-ink)]" });
 
@@ -115,13 +117,13 @@ export default async function DemoPage({ params, searchParams }: { params: Promi
                 {audited ? (
                   <>
                     <div className="relative mx-auto h-[168px] w-[168px]">
-                      <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90" role="img" aria-label={`${s.score}: ${opportunity.score} ${s.scoreOf}`}>
+                      <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90" role="img" aria-label={`${s.score}: ${quality} ${s.scoreOf}`}>
                         <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.12)" strokeWidth="9" />
-                        <circle cx="60" cy="60" r="52" fill="none" stroke="var(--lime)" strokeWidth="9" strokeLinecap="round" strokeDasharray={ring} strokeDashoffset={ring * (1 - opportunity.score / 100)} />
+                        <circle cx="60" cy="60" r="52" fill="none" stroke="var(--lime)" strokeWidth="9" strokeLinecap="round" strokeDasharray={ring} strokeDashoffset={ring * (1 - quality / 100)} />
                       </svg>
                       <div className="absolute inset-0 grid place-items-center text-center">
                         <div>
-                          <p className="text-[52px] font-semibold font-[family-name:var(--f-display)] leading-none tracking-[-0.05em]">{opportunity.score}</p>
+                          <p className="text-[52px] font-semibold font-[family-name:var(--f-display)] leading-none tracking-[-0.05em]">{quality}</p>
                           <p className="mt-1 text-[13px] font-medium text-white/60">{s.scoreOf}</p>
                         </div>
                       </div>
@@ -156,8 +158,8 @@ export default async function DemoPage({ params, searchParams }: { params: Promi
                               <p className="min-w-0 flex-1 truncate text-[16px] font-bold">{s.areas[a.key] ?? a.label}</p>
                               <span className={`flex-none rounded-full px-2.5 py-1 text-[12.5px] font-semibold ${st.cls}`}>{st.label}</span>
                             </div>
-                            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[var(--bg)]" role="img" aria-label={`${a.score}/100`}>
-                              <div className="h-full rounded-full bg-[var(--dark)]" style={{ width: `${Math.max(4, a.score)}%` }} />
+                            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[var(--bg)]" role="img" aria-label={`${100 - a.score}/100`}>
+                              <div className="h-full rounded-full bg-[var(--dark)]" style={{ width: `${Math.max(4, 100 - a.score)}%` }} />
                             </div>
                             {a.findings.length ? (
                               <ul className="mt-3 space-y-1.5">
