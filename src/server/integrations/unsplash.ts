@@ -16,8 +16,12 @@ type Raw = {
   description?: string | null;
   urls: { raw: string; regular: string; small: string };
   links: { html: string; download_location: string };
-  user: { name: string };
+  user: { name: string; links?: { html?: string } };
 };
+
+/** Unsplash asks that links back to them carry the app name as referral (utm_source). */
+export const UNSPLASH_REF = `utm_source=${encodeURIComponent(process.env.UNSPLASH_APP_NAME || "hopi")}&utm_medium=referral`;
+const ref = (url: string) => `${url}${url.includes("?") ? "&" : "?"}${UNSPLASH_REF}`;
 
 async function call(accessKey: string, url: string) {
   const res = await fetch(url, { headers: { Authorization: `Client-ID ${accessKey}`, "Accept-Version": "v1" }, signal: AbortSignal.timeout(15000) });
@@ -41,6 +45,7 @@ export async function searchUnsplash(organizationId: string, q: { query: string;
     srcSmall: sized(p.urls.raw, 1100),
     alt: (p.alt_description ?? p.description ?? "").slice(0, 150),
     photographer: p.user.name,
+    photographerUrl: p.user.links?.html ? ref(p.user.links.html) : undefined,
     pageUrl: p.links.html,
     width: p.width,
     height: p.height,

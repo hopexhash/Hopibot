@@ -81,6 +81,13 @@ export const siteSpecSchema = z.object({
         alt: text(160),
         license: z.enum(["generated", "authorised", "stock"]),
         credit: text(160).nullable(),
+        /** Link to the photographer's profile on the photo service (shown in the credit). */
+        creditUrl: z
+          .string()
+          .max(300)
+          .regex(/^https:\/\/(unsplash\.com|www\.pexels\.com)\//)
+          .nullable()
+          .optional(),
       }),
     )
     .max(20)

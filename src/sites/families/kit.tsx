@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import type { LogoSpec, SiteSection, SiteSpec } from "@/lib/site-spec";
 import type { FontFamily } from "../fonts";
@@ -763,8 +764,59 @@ function Notice({ c }: { c: Ctx }) {
 }
 
 /** Small print every family's footer ends with: who designed this and whose photographs these are. */
+const UNSPLASH_HOME = "https://unsplash.com/?utm_source=hopi&utm_medium=referral";
+const PEXELS_HOME = "https://www.pexels.com/";
+
+/**
+ * Photo credits as the photo services ask: "Photos by <photographer> on <Unsplash>", every name
+ * linked to the photographer's profile and the service to its homepage.
+ */
+function PhotoCredits({ c }: { c: Ctx }) {
+  const seen = new Set<string>();
+  const list = c.spec.images
+    .filter((im) => im.license === "stock" && im.credit)
+    .map((im) => {
+      const [name, source] = (im.credit as string).split(" / ");
+      return { name: name.trim(), source: (source ?? "").trim(), url: im.creditUrl ?? null };
+    })
+    .filter((x) => x.name && !seen.has(x.name) && seen.add(x.name));
+  if (!list.length) return null;
+  const groups = ["Unsplash", "Pexels", ""].map((src) => ({ src, people: list.filter((x) => (src ? x.source === src : x.source !== "Unsplash" && x.source !== "Pexels")) })).filter((g) => g.people.length);
+  const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
+  const nl = c.spec.meta.lang !== "en";
+  return (
+    <>
+      {groups.map((g) => (
+        <span key={g.src || "other"} className="z-credits">
+          {" · "}
+          {nl ? "Foto's van " : "Photos by "}
+          {g.people.slice(0, 8).map((x, i, arr) => (
+            <Fragment key={x.name}>
+              {i > 0 ? (i === arr.length - 1 ? (nl ? " en " : " and ") : ", ") : null}
+              {x.url ? (
+                <a href={x.url} {...ext}>
+                  {x.name}
+                </a>
+              ) : (
+                x.name
+              )}
+            </Fragment>
+          ))}
+          {g.src ? (
+            <>
+              {nl ? " op " : " on "}
+              <a href={g.src === "Unsplash" ? UNSPLASH_HOME : PEXELS_HOME} {...ext}>
+                {g.src}
+              </a>
+            </>
+          ) : null}
+        </span>
+      ))}
+    </>
+  );
+}
+
 export function Legal({ c, className = "z-legal" }: { c: Ctx; className?: string }) {
-  const credits = [...new Set(c.spec.images.filter((im) => im.license === "stock" && im.credit).map((im) => im.credit as string))];
   return (
     <p className={className}>
       <span>
@@ -773,7 +825,7 @@ export function Legal({ c, className = "z-legal" }: { c: Ctx; className?: string
       <span>
         {c.t.rights} · {c.opts.agencyName}
         {c.opts.agencyContact ? ` · ${c.opts.agencyContact}` : ""}
-        {credits.length ? ` · Photos: ${credits.slice(0, 6).join(", ")}` : ""}
+        <PhotoCredits c={c} />
       </span>
     </p>
   );
