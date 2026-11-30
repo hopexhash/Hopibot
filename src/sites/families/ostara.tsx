@@ -190,7 +190,8 @@ const ext = (href: string) => (/^https?:/.test(href) ? { target: "_blank", rel: 
 /** The mark of the design: a sun coming up over the water. */
 function Sun({ c, className }: { c?: Ctx; className?: string }) {
   // A business with its own emblem (Olijfje → an olive) shows that instead of the design's sun.
-  if (c?.spec.business.logo?.shapes?.length) return className === "t-open-mark" ? null : <Emblem c={c} className={`t-emb${className ? ` ${className}` : ""}`} />;
+  // The emblem is already in the bar at the top: the hero does not repeat it right under it.
+  if (c?.spec.business.logo?.shapes?.length) return className === "t-open-mark" || className === "t-open-sun" ? null : <Emblem c={c} className={`t-emb${className ? ` ${className}` : ""}`} />;
   return (
     <svg className={className} viewBox="0 0 48 36" width="48" height="36" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" aria-hidden="true">
       <path d="M14 22a10 10 0 0 1 20 0" />
