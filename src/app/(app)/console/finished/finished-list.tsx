@@ -68,7 +68,7 @@ function SiteCard({ s, index }: { s: Finished; index: number }) {
         <p className="mt-1 text-[13px] text-[#55534d]">{[s.city, s.category].filter(Boolean).join(" · ")}</p>
 
         <ol className="mt-4 space-y-2.5">
-          <Step done label={`E-mailed to ${s.to}`} at={s.sentAt} />
+          <Step done label={`E-mailed to ${s.to}`} at={s.sentAt} muted={s.alsoTo.length ? `Also sent to ${s.alsoTo.map((x) => x.to).join(", ")}. Opens are tracked for ${s.to}.` : undefined} />
           {s.bounced ? <Step done={false} label="The e-mail bounced" muted="The address does not accept mail. Call them or share the link yourself." /> : <Step done={s.delivered} label="Delivered" />}
           <Step done={Boolean(s.opened)} label={s.opened ? "Opened the e-mail" : "E-mail not opened yet"} at={s.opened} />
           <Step done={Boolean(s.viewed)} label={s.viewed ? "Looked at the website" : "Website not opened yet"} at={s.viewed} />

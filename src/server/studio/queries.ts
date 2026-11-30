@@ -220,6 +220,8 @@ export type Finished = {
   slug: string;
   url: string;
   to: string;
+  /** Other addresses the same website was e-mailed to later (e.g. a copy to yourself). */
+  alsoTo: { to: string; at: string }[];
   sentAt: string;
   delivered: boolean;
   opened: string | null;
@@ -243,9 +245,11 @@ export async function listFinished(organizationId: string): Promise<Finished[]> 
     .where(and(eq(e.organizationId, organizationId), eq(e.kind, "intro"), eq(e.status, "sent"), isNull(p.deletedAt), eq(p.approvalStatus, "approved"), eq(b.isMock, false)))
     .orderBy(desc(e.sentAt))
     .limit(200);
-  // One card per website: the latest e-mail.
-  const seen = new Set<string>();
-  const firsts = sent.filter((x) => x.projectId && !seen.has(x.projectId) && seen.add(x.projectId));
+  // One card per website: the first e-mail (to the business; its opens and the reminder belong to it).
+  // Later sends of the same website, such as a copy to yourself, are listed under it.
+  const earliest = new Map<string, (typeof sent)[number]>();
+  for (const x of sent) if (x.projectId) earliest.set(x.projectId, x);
+  const firsts = [...earliest.values()].sort((a, b) => (b.at?.getTime() ?? 0) - (a.at?.getTime() ?? 0));
   if (!firsts.length) return [];
   const emailIds = firsts.map((x) => x.id);
   const bizIds = firsts.map((x) => x.businessId);
@@ -286,6 +290,7 @@ export async function listFinished(organizationId: string): Promise<Finished[]> 
       slug: x.slug,
       url: `${appUrl()}/d/${x.slug}`,
       to: x.to ?? "",
+      alsoTo: sent.filter((y) => y.projectId === x.projectId && y.id !== x.id && y.to && y.to !== x.to).map((y) => ({ to: y.to!, at: (y.at ?? sentAt).toISOString() })),
       sentAt: sentAt.toISOString(),
       delivered: Boolean(first(x.id, "delivered")),
       opened: first(x.id, "opened"),
