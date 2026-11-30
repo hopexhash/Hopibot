@@ -89,7 +89,10 @@ async function draftIntro(ctx: AgentContext) {
     .orderBy(desc(schema.businessResearch.createdAt))
     .limit(1);
   const profile = (research?.profile ?? {}) as { language?: string; improvements?: string[]; existingWebsite?: { weaknesses?: string[] } };
-  const lang = profile.language ?? "nl";
+  // HOPI works in the Netherlands and Belgium: write Dutch there, even when the business's website
+  // has English pages (that made the e-mail's frame English while the message was Dutch).
+  const dutchMarket = /^(nl|be|netherlands|nederland|belgium|belgi[eë]|belgique)$/i.test((b.country ?? "").trim());
+  const lang = dutchMarket || !profile.language ? "nl" : profile.language;
   const s = ctx.settings;
   const mode = await ctx.mode("anthropic");
   if (mode === "unavailable") throw new IntegrationUnavailableError("anthropic");
