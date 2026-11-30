@@ -1,12 +1,12 @@
 "use client";
 
-import { ArrowLeft, ArrowUp, ArrowUpRight, Check, Contact, Loader2, Monitor, Smartphone } from "lucide-react";
+import { ArrowLeft, ArrowUp, ArrowUpRight, Check, Contact, Loader2, Monitor, Moon, Smartphone, Sun } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import { improveWebsiteAction, setWebsiteApprovalAction } from "@/server/actions/websites";
+import { improveWebsiteAction, setWebsiteApprovalAction, setWebsiteToneAction } from "@/server/actions/websites";
 import { btn } from "../../ui";
 import { ContactDialog } from "../contact-dialog";
 
@@ -21,7 +21,7 @@ export function Editor({
   editFailed,
   changes,
 }: {
-  project: { id: string; slug: string; ready: boolean; approved: boolean; version: string | null };
+  project: { id: string; slug: string; tone: "light" | "dark"; ready: boolean; approved: boolean; version: string | null };
   business: { id: string; name: string; sub: string; currentSite: string | null };
   working: boolean;
   editFailed: string | null;
@@ -64,6 +64,16 @@ export function Editor({
       router.refresh();
     });
   };
+  const tone = (t: "light" | "dark") => {
+    if (t === project.tone || busy) return;
+    start(async () => {
+      const r = await setWebsiteToneAction(project.id, t);
+      if (!r.ok) return void toast.error(r.error);
+      setAsked(true);
+      toast.success(t === "dark" ? `Switching to dark mode (${r.data.design})` : `Switching to light mode (${r.data.design})`, { description: "Same texts and photos. The preview updates by itself." });
+      router.refresh();
+    });
+  };
   const approve = () =>
     startApprove(async () => {
       const r = await setWebsiteApprovalAction(project.id, true);
@@ -85,7 +95,15 @@ export function Editor({
             <p className="truncate text-[12.5px] text-[#55534d]">{business.sub}</p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex rounded-full bg-black/[0.045] p-1" role="group" aria-label="Light or dark website">
+            {(["light", "dark"] as const).map((t) => (
+              <button key={t} type="button" onClick={() => tone(t)} disabled={busy || sending} aria-pressed={project.tone === t} className={cn("flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium", project.tone === t ? "bg-[#fbf9f4] shadow-[0_1px_2px_rgba(0,0,0,0.08)]" : "text-[#55534d]")}>
+                {t === "light" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                {t === "light" ? "Light" : "Dark"}
+              </button>
+            ))}
+          </div>
           <div className="hidden rounded-full bg-black/[0.045] p-1 sm:flex" role="group" aria-label="Preview size">
             {(["desktop", "phone"] as const).map((d) => (
               <button key={d} type="button" onClick={() => setDevice(d)} aria-pressed={device === d} className={cn("flex h-8 w-9 items-center justify-center rounded-full", device === d && "bg-[#fbf9f4] shadow-[0_1px_2px_rgba(0,0,0,0.08)]")}>

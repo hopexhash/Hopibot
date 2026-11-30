@@ -253,6 +253,30 @@ export async function applyTemplateAction(projectId: string, designKey: string, 
 }
 
 /**
+ * Light or dark: switches the website to the best-fitting design of that tone that no similar
+ * business has yet (same texts and photos, a new version). Approval is kept, like a prompt edit.
+ */
+export async function setWebsiteToneAction(projectId: string, tone: "light" | "dark") {
+  return action({ name: "website.tone", revalidate: ["/console/approvals"], limit: 30, auditTarget: () => ({ type: "website_project", id: projectId }) }, async (auth) => {
+    const p = await ownedProject(auth.org.id, projectId);
+    const t = z.enum(["light", "dark"]).parse(tone);
+    if (!p.currentVersionId) throw new UserError("This website is not ready yet.");
+    const { selectLook, toneOf } = await import("@/lib/design-select");
+    if (toneOf(p.templateKey) === t) return { design: designName(p.templateKey), unchanged: true };
+    const [b] = await db().select({ category: schema.businesses.category, name: schema.businesses.name, city: schema.businesses.city }).from(schema.businesses).where(eq(schema.businesses.id, p.businessId));
+    const { usedLooks } = await import("../website/looks");
+    const look = selectLook({ category: b?.category ?? "local_service", name: b?.name ?? "", city: b?.city }, await usedLooks(auth.org.id, p.id), t);
+    const [cur] = await db().select().from(schema.websiteVersions).where(eq(schema.websiteVersions.id, p.currentVersionId));
+    const parsed = siteSpecSchema.safeParse(cur?.spec);
+    if (!parsed.success) throw new UserError("The current version cannot be read.");
+    const spec = { ...parsed.data, theme: { ...parsed.data.theme, design: look.design.key, variation: look.variation } };
+    await db().update(schema.websiteProjects).set({ templateKey: look.design.key, updatedAt: new Date() }).where(eq(schema.websiteProjects.id, p.id));
+    await builderTask(auth.org.id, p, "apply_edit", { spec, variation: look.variation, summary: `${t === "dark" ? "Dark" : "Light"} mode: ${look.design.name}.` });
+    return { design: look.design.name, unchanged: false };
+  });
+}
+
+/**
  * The operator shared the customer page (design + order) by hand: by WhatsApp, their own e-mail or a
  * copied link. Nothing is sent by HOPI here; the share is noted in the CRM so the history is complete.
  */

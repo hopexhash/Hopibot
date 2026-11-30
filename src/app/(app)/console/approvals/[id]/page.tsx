@@ -1,3 +1,4 @@
+import { toneOf } from "@/lib/design-select";
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { categoryLabel } from "@/lib/constants";
@@ -44,7 +45,7 @@ export default async function EditWebsitePage({ params }: { params: Promise<{ id
   const editFailed = lastFailed?.at && (!latest || lastFailed.at > latest.at) ? ((lastFailed.error as { message?: string } | null)?.message ?? "The change could not be applied.") : null;
   return (
     <Editor
-      project={{ id: project.id, slug: project.slug, ready: project.status === "ready" && Boolean(project.currentVersionId), approved: project.approvalStatus === "approved", version: project.currentVersionId }}
+      project={{ id: project.id, slug: project.slug, tone: toneOf(project.templateKey), ready: project.status === "ready" && Boolean(project.currentVersionId), approved: project.approvalStatus === "approved", version: project.currentVersionId }}
       business={{ id: project.businessId, name: business?.name ?? "", currentSite: business?.site ?? null, sub: [business?.city, business ? categoryLabel(business.category) : null].filter(Boolean).join(" · ") }}
       working={working}
       editFailed={editFailed}

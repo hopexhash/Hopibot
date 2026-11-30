@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BUSINESS_CATEGORIES } from "@/lib/constants";
-import { LOOKS_OF_CATEGORY, selectDesign, selectLook, type UsedLook } from "@/lib/design-select";
+import { LOOKS_OF_CATEGORY, looksFor, selectLook, toneOf, type UsedLook } from "@/lib/design-select";
 import { buildBlueprintSpec } from "@/lib/site-blueprints";
 import { COLORWAYS, colorwayCount, colorwayOf, recolor, shiftHex } from "@/sites/colorways";
 import { FAMILIES } from "@/sites/families";
@@ -48,17 +48,27 @@ describe("colourways", () => {
 });
 
 describe("look selection", () => {
-  it("gives the first business of a kind the design it always got, in its original colours", () => {
+  it("gives the first business of a kind its best-fitting light design, in its original colours", () => {
     for (const c of BUSINESS_CATEGORIES) {
       const b = biz(`Zaak ${c.key}`, c.key);
       const look = selectLook(b, []);
-      expect(look.design.key, c.key).toBe(selectDesign(b).design.key);
+      const light = looksFor(b).filter((f) => toneOf(f) === "light");
+      if (light.length) expect(look.design.key, c.key).toBe(light[0]);
+      expect(toneOf(look.design.key), c.key).toBe("light");
       expect(look.variation).toBe(0);
     }
   });
 
+  it("uses a dark design only when dark mode is chosen", () => {
+    for (const c of BUSINESS_CATEGORIES) {
+      const b = biz(`Zaak ${c.key}`, c.key);
+      expect(toneOf(selectLook(b, [], "dark").design.key), c.key).toBe("dark");
+    }
+    expect(selectLook(biz("Restaurant Nacht"), [], "dark").design.key).toBe("vesper");
+  });
+
   it("never repeats a look for businesses of the same kind until every look is used", () => {
-    const n = LOOKS_OF_CATEGORY.restaurant.reduce((s, f) => s + colorwayCount(f), 0);
+    const n = LOOKS_OF_CATEGORY.restaurant.filter((f) => toneOf(f) === "light").reduce((s, f) => s + colorwayCount(f), 0);
     const looks = run(Array.from({ length: n }, (_, i) => biz(`Restaurant ${i}`)));
     expect(new Set(looks).size).toBe(n);
   });
@@ -69,8 +79,8 @@ describe("look selection", () => {
   });
 
   it("is not affected by other kinds of business", () => {
-    const used: UsedLook[] = [{ family: "vesper", variation: 0, category: "lawyer", city: "Rotterdam" }];
-    expect(selectLook(biz("Restaurant Eén"), used).design.key).toBe("vesper");
+    const used: UsedLook[] = [{ family: "ostara", variation: 0, category: "lawyer", city: "Rotterdam" }];
+    expect(selectLook(biz("Restaurant Eén"), used).design.key).toBe("ostara");
   });
 
   it("is deterministic", () => {

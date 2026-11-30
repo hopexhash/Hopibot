@@ -146,6 +146,16 @@ const LOOKS_OF_INDUSTRY: Record<string, string[]> = {
   "beauty-salon": LOOKS_OF_CATEGORY.beauty_salon,
 };
 
+/**
+ * Designs whose pages are mostly dark (measured on the rendered designs: more than half of the page
+ * is dark). Websites are light by default; these are used when the owner chooses dark mode.
+ */
+export const DARK_FAMILIES = new Set(["obsidian", "velours", "apex", "veldwerk", "vesper", "skyline", "frame", "monolith", "forge", "cutline", "ivoor", "etoile"]);
+export type Tone = "light" | "dark";
+export const toneOf = (family: string): Tone => (DARK_FAMILIES.has(family) ? "dark" : "light");
+/** When no design of the wanted tone suits the category: calm, versatile ones of that tone. */
+const FALLBACK: Record<Tone, string[]> = { light: ["helder", "kade", "meridiaan", "ambacht", "atlas"], dark: ["monolith", "vesper", "obsidian", "veldwerk", "frame"] };
+
 /** A look: one of the demo designs, in its original colours (variation 0) or one of its colourways. */
 export type Look = { family: string; variation: number };
 /** A look already given to another business, with what makes it a neighbour. */
@@ -175,8 +185,9 @@ export function looksFor(b: { category: string; name: string; text?: string | nu
  * (what it always got); the second one in the same category gets another design or colourway,
  * and so on. Deterministic: the same history and the same business give the same look.
  */
-export function selectLook(b: { category: string; name: string; city?: string | null; text?: string | null }, used: UsedLook[]): LookChoice {
-  const families = looksFor(b);
+export function selectLook(b: { category: string; name: string; city?: string | null; text?: string | null }, used: UsedLook[], tone: Tone = "light"): LookChoice {
+  const fitting = looksFor(b).filter((f) => toneOf(f) === tone);
+  const families = fitting.length ? fitting : FALLBACK[tone];
   const city = norm(b.city);
   // Same kind of business, or a business in the same city that has one of the designs this one could
   // get (an Italian restaurant next to a restaurant): neither should end up looking like the other.
