@@ -209,7 +209,7 @@ export const websiteBuilder: AgentHandler = async (ctx) => {
       await ctx.heartbeat();
       const fam = fixedLook ? familyOf(design.key) : null;
       const taken = fixedLook ? await brandColoursInUse(ctx.organizationId, design.key, project.id) : [];
-      const planned = await planCreative(ctx.usage, { business: b, baseDesign: industry.key, research, recent, photos: Boolean(photoProvider), model: ctx.config.model, look: fixedLook ? { name: design.name, description: design.description, accent: fam?.accent, avoid: taken, fonts: fam ? fontOptions(fam.fonts) : undefined } : undefined });
+      const planned = await planCreative(ctx.usage, { business: b, baseDesign: industry.key, research, recent, photos: Boolean(photoProvider), model: ctx.config.model, look: fixedLook ? { name: design.name, description: design.description, accent: fam?.accent, avoid: taken, fonts: fam ? fontOptions(fam.fonts) : undefined, orders: await sectionOrdersInUse(ctx.organizationId, design.key, project.id) } : undefined });
       brief = planned.brief;
       if (planned.source === "fallback") await ctx.log("warn", `Creative direction could not be generated (${planned.note}); using the built-in direction for this industry.`);
       else plannedByAi = true;
@@ -467,6 +467,17 @@ export const websiteBuilder: AgentHandler = async (ctx) => {
   await spawnQc(ctx, b.id, project.id, version.id, next, iteration, type === "refine_design" ? (input.visualRound ?? 1) : (input.visualRound ?? 0));
   return { status: "completed", output: { projectId: project.id, versionId: version.id, versionNo: version.versionNo, mock: isMock } };
 };
+
+/** The section orders of the other websites in the same design. */
+async function sectionOrdersInUse(organizationId: string, design: string, exceptProjectId: string): Promise<string[][]> {
+  const rows = await db()
+    .select({ order: sql<string[] | null>`(select array_agg(s->>'type') from jsonb_array_elements(${schema.websiteVersions.spec}->'sections') s)` })
+    .from(schema.websiteProjects)
+    .innerJoin(schema.websiteVersions, eq(schema.websiteVersions.id, schema.websiteProjects.currentVersionId))
+    .where(and(eq(schema.websiteProjects.organizationId, organizationId), eq(schema.websiteProjects.templateKey, design), isNull(schema.websiteProjects.deletedAt), ne(schema.websiteProjects.id, exceptProjectId)))
+    .limit(30);
+  return rows.map((r) => r.order ?? []).filter((o) => o.length > 0);
+}
 
 /** The typography other websites in the same design already use. */
 async function fontsInUse(organizationId: string, design: string, exceptProjectId: string): Promise<{ display?: string; body?: string }[]> {

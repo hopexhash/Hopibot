@@ -140,3 +140,16 @@ describe("typography per business", () => {
     expect(pickFonts(fonts, { display: "Comic Sans" }, [], "a").display).not.toBe("Comic Sans");
   });
 });
+
+describe("section order per business", () => {
+  it("does not open with the section sister sites open with, keeps contact last and drops nothing", async () => {
+    const { distinctOpening } = await import("@/server/website/creative");
+    const a = ["statement", "services", "features", "showcase", "booking", "contact"].map((type) => ({ type }));
+    const out = distinctOpening(a, [["statement", "services", "showcase", "contact"]]);
+    expect(out[0].type).not.toBe("statement");
+    expect(out.at(-1)!.type).toBe("contact");
+    expect(out.map((x) => x.type).sort()).toEqual(a.map((x) => x.type).sort());
+    expect(distinctOpening(a, [])).toBe(a);
+    expect(distinctOpening(a, [["menu", "contact"]])).toBe(a);
+  });
+});

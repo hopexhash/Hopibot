@@ -117,7 +117,7 @@ const strategySchema = creativeBriefSchema.omit({ identity: true }).extend({
  */
 async function planForLook(
   usage: UsageContext,
-  input: { business: { name: string; category: string; city: string | null }; baseDesign: string; research: { profile: unknown; brief: unknown } | null; photos: boolean; model?: string | null; look: { name: string; description: string; accent?: string; avoid?: string[]; fonts?: { display: string[]; body: string[] } } },
+  input: { business: { name: string; category: string; city: string | null }; baseDesign: string; research: { profile: unknown; brief: unknown } | null; photos: boolean; model?: string | null; look: { name: string; description: string; accent?: string; avoid?: string[]; fonts?: { display: string[]; body: string[] }; orders?: string[][] } },
   profile: IndustryProfile,
 ): Promise<{ brief: CreativeBrief; costUsd: number; source: "ai" | "fallback"; note?: string }> {
   const fallback = fallbackBrief(input.business, input.baseDesign, [], input.photos);
@@ -140,6 +140,8 @@ ${input.photos ? "- Real photographs are available: plan a gallery or a showcase
 Architecture
 - 4 to 9 sections after the hero, each with a one-line purpose. Types: ${SECTION_TYPES.join(", ")}.
 - "statement" is one large sentence of the brand's point of view (use at most once). "showcase" is a full-width photograph with a caption (only with photographs). "menu" only for food. "contact" is always last.
+- Open with what this business's visitor needs first (its services, menu, work or a reason to trust it), not with a statement by habit.${input.look.orders?.length ? `
+- Other businesses already have a site in this design, with these section orders: ${input.look.orders.slice(0, 6).map((o) => o.join(" → ")).join("; ")}. Give this site a clearly different order and opening section, as far as this business allows.` : ""}
 
 Imagery: four English stock-photo search phrases of 2–5 words that fit this business's actual offer and the mood of the chosen design. Describe subject, light and mood only: never a city, country, landmark or building name, and nothing with signs or lettering.
 
@@ -159,6 +161,7 @@ ${input.look.fonts && (input.look.fonts.display.length > 1 || input.look.fonts.b
     const brief: CreativeBrief = { ...strategy, identity: fallback.identity, brandAccent, brandAccentSource, fonts: { display: fontDisplay, body: fontBody } };
     brief.architecture = brief.architecture.filter((s) => input.photos || (s.type !== "gallery" && s.type !== "showcase"));
     if (!brief.architecture.some((s) => s.type === "contact")) brief.architecture.push({ type: "contact", purpose: "Get in touch" });
+    brief.architecture = distinctOpening(brief.architecture, input.look.orders ?? []);
     return { brief, costUsd: res.costUsd, source: "ai" };
   } catch (err) {
     return { brief: fallback, costUsd: 0, source: "fallback", note: (err as Error).message.slice(0, 160) };
@@ -182,7 +185,7 @@ export async function planCreative(
     photos: boolean;
     model?: string | null;
     /** A fixed, hand-designed template: only strategy, structure and imagery are planned. */
-    look?: { name: string; description: string; accent?: string; avoid?: string[]; fonts?: { display: string[]; body: string[] } };
+    look?: { name: string; description: string; accent?: string; avoid?: string[]; fonts?: { display: string[]; body: string[] }; orders?: string[][] };
   },
 ): Promise<{ brief: CreativeBrief; costUsd: number; source: "ai" | "fallback"; note?: string }> {
   const profile = industryProfile(input.business.category);
@@ -249,4 +252,26 @@ Imagery: four English stock-photo search phrases of 2–5 words that fit this bu
   } catch (err) {
     return { brief: fallbackBrief(input.business, input.baseDesign, input.recent, input.photos), costUsd: 0, source: "fallback", note: (err as Error).message.slice(0, 160) };
   }
+}
+
+/**
+ * When sister sites in the same design already open with the same section, this one opens with
+ * its next section instead (the moved section follows it). Contact stays last; nothing is dropped.
+ */
+export function distinctOpening<T extends { type: string }>(arch: T[], orders: string[][]): T[] {
+  if (arch.length < 3 || !orders.length) return arch;
+  const opens = (t: string) => orders.filter((o) => o[0] === t).length;
+  const same = (a: T[]) => orders.some((o) => o.join() === a.map((x) => x.type).join());
+  if (!opens(arch[0].type) && !same(arch)) return arch;
+  const body = arch.slice(0, -1).length && arch[arch.length - 1].type === "contact" ? arch.slice(0, -1) : arch.slice();
+  const tail = body.length < arch.length ? [arch[arch.length - 1]] : [];
+  let best = arch;
+  let bestScore = Infinity;
+  for (let i = 0; i < body.length; i++) {
+    const cand = [body[i], ...body.filter((_, j) => j !== i)];
+    const all = [...cand, ...tail];
+    const score = opens(cand[0].type) * 10 + (same(all) ? 100 : 0) + i;
+    if (score < bestScore) (best = all), (bestScore = score);
+  }
+  return best;
 }
