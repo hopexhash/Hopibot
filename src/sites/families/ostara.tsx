@@ -22,7 +22,7 @@ const EXTRA = `
 .d-ostara .t-link{display:inline-flex;align-items:center;min-height:44px;font-size:11.5px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:1px}
 .d-ostara svg.t-emb{width:44px;height:44px;flex:none}
 .d-ostara .t-logo{min-width:0}
-.d-ostara .t-logo span{max-width:min(52vw,380px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.d-ostara .t-logo span{max-width:min(52vw,380px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
 .d-ostara .t-logo.is-long{font-size:13px;letter-spacing:.24em}
 .d-ostara .t-logo.is-long span{padding-left:.24em}
 .d-ostara.menu-open .t-nav{color:var(--ink)}
