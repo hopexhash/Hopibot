@@ -360,7 +360,11 @@ export const websiteBuilder: AgentHandler = async (ctx) => {
     if (!cur) throw new Error("No version to add a logo to");
     spec = cur.spec;
     const logo = isMock ? null : await designLogo(ctx.usage, { name: b.name, category: categoryLabel(b.category), city: b.city }, ctx.config.model).catch(() => null);
-    if (!logo) return { status: "completed", output: { logo: null, note: "The name has no clear picture: the design keeps its own mark." } };
+    if (!logo) {
+      // Nothing changes: the website goes back to how it was (it was marked as being made above).
+      await db().update(schema.websiteProjects).set({ status: project.status === "generating" ? "ready" : project.status, updatedAt: new Date() }).where(eq(schema.websiteProjects.id, project.id));
+      return { status: "completed", output: { logo: null, note: "The name has no clear picture: the design keeps its own mark." } };
+    }
     spec.business = { ...spec.business, logo };
     changeSummary = `Logo added: ${logo.subject}.`;
     createdBy = "agent";
