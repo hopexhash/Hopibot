@@ -1,10 +1,10 @@
 "use client";
 
 import { Bot, ChevronsLeft, ChevronsRight, Cpu, HeartPulse, KanbanSquare, Menu, MessageSquare, Search, X, type LucideIcon } from "lucide-react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useId, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Tooltip } from "@/components/ui";
 import { cn } from "@/lib/utils";
@@ -201,27 +201,71 @@ export function Sidebar({ counts }: { counts: Record<string, number> }) {
 
 export function MobileNav({ counts }: { counts: Record<string, number> }) {
   const [open, setOpen] = useState(false);
+  const reduce = useReducedMotion();
+  // The page behind stays still while the menu is open.
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.body.style.overflow = prev;
+      document.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
   return (
     <>
-      <button className="flex h-10 w-10 items-center justify-center rounded-md border border-border bg-surface text-foreground active:bg-surface-2 lg:hidden" onClick={() => setOpen(true)} aria-label="Open navigation">
+      <button className="flex h-10 w-10 items-center justify-center rounded-md border border-border bg-surface text-foreground active:bg-surface-2 lg:hidden" onClick={() => setOpen(true)} aria-label="Open navigation" aria-expanded={open}>
         <Menu className="h-5 w-5" />
       </button>
-      {open &&
+      {mounted &&
         createPortal(
-          <div className="fixed inset-0 z-[60] lg:hidden">
-            <div className="absolute inset-0 animate-overlay-in bg-[#0c0c0d]/40 backdrop-blur-[3px]" onClick={() => setOpen(false)} />
-            <div className="drawer-in absolute inset-y-0 left-0 flex w-[86%] max-w-[340px] flex-col border-r border-border bg-background px-4 pb-[calc(var(--safe-bottom)+16px)] pt-[calc(var(--safe-top)+16px)] animate-fade-in">
-              <div className="flex items-center justify-between">
-                <Brand />
-                <button className="flex h-10 w-10 items-center justify-center rounded-md border border-border bg-surface text-foreground" onClick={() => setOpen(false)} aria-label="Close navigation">
-                  <X className="h-5 w-5" />
-                </button>
+          <AnimatePresence>
+            {open && (
+              <div className="fixed inset-0 z-[60] lg:hidden" key="drawer">
+                {/* Plain dim (no blur): smooth on phones. */}
+                <motion.div
+                  className="absolute inset-0 bg-[#0c0c0d]/45"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: reduce ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}
+                  onClick={() => setOpen(false)}
+                />
+                <motion.div
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label="Navigation"
+                  className="absolute inset-y-0 left-0 flex w-[86%] max-w-[340px] flex-col border-r border-border bg-background px-4 pb-[calc(var(--safe-bottom)+16px)] pt-[calc(var(--safe-top)+16px)] shadow-[24px_0_60px_-30px_rgba(12,12,13,0.45)] will-change-transform"
+                  initial={{ x: "-100%" }}
+                  animate={{ x: 0 }}
+                  exit={{ x: "-100%" }}
+                  transition={reduce ? { duration: 0 } : { type: "tween", duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  <div className="flex items-center justify-between">
+                    <Brand />
+                    <button className="flex h-10 w-10 items-center justify-center rounded-md border border-border bg-surface text-foreground" onClick={() => setOpen(false)} aria-label="Close navigation">
+                      <X className="h-5 w-5" />
+                    </button>
+                  </div>
+                  <motion.div
+                    className="mt-6 flex-1 overflow-y-auto overscroll-contain pl-1 [&_a]:h-12 [&_a]:text-[15px]"
+                    initial={{ opacity: 0, x: -12 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: reduce ? 0 : 0.35, delay: reduce ? 0 : 0.08, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    <NavList counts={counts} onNavigate={() => setOpen(false)} />
+                  </motion.div>
+                </motion.div>
               </div>
-              <div className="mt-6 flex-1 overflow-y-auto pl-1 [&_a]:h-12 [&_a]:text-[15px]">
-                <NavList counts={counts} onNavigate={() => setOpen(false)} />
-              </div>
-            </div>
-          </div>,
+            )}
+          </AnimatePresence>,
           document.body,
         )}
     </>
