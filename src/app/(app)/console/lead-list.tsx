@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, Sparkles, X } from "lucide-react";
+import { ArrowUpRight, Contact, Mail, MailQuestion, Phone, Sparkles, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { createWebsiteForLeadAction } from "@/server/actions/websites";
 import type { Lead } from "@/server/studio/queries";
 import { CancelDialog } from "./approvals/cancel-dialog";
+import { ContactDialog } from "./approvals/contact-dialog";
 import { btn, card, Empty } from "./ui";
 
 const domain = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/.*$/, "");
@@ -40,6 +41,7 @@ function LeadCard({ lead: l, index, onStarted }: { lead: Lead; index: number; on
   const router = useRouter();
   const [pending, start] = useTransition();
   const [removing, setRemoving] = useState(false);
+  const [contact, setContact] = useState(false);
   const create = () =>
     start(async () => {
       const r = await createWebsiteForLeadAction(l.id);
@@ -99,16 +101,36 @@ function LeadCard({ lead: l, index, onStarted }: { lead: Lead; index: number; on
           ))}
         </ul>
       )}
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13.5px]">
+        {l.email ? (
+          <a href={`mailto:${l.email}`} className="inline-flex min-w-0 items-center gap-1.5 font-medium underline decoration-black/20 underline-offset-2 hover:decoration-black">
+            <Mail className="h-3.5 w-3.5 shrink-0 text-[#55534d]" /> <span className="truncate">{l.email}</span>
+          </a>
+        ) : (
+          <button type="button" onClick={() => setContact(true)} className="inline-flex items-center gap-1.5 rounded-full bg-[#f6ecd6] px-2.5 py-1 text-[12.5px] font-semibold text-[#8a5a00]">
+            <MailQuestion className="h-3.5 w-3.5" /> No e-mail yet: add it
+          </button>
+        )}
+        {l.phone && (
+          <a href={`tel:${l.phone.replace(/[^\d+]/g, "")}`} className="inline-flex items-center gap-1.5 text-[#3a3935] hover:underline">
+            <Phone className="h-3.5 w-3.5 text-[#55534d]" /> {l.phone}
+          </a>
+        )}
+      </div>
       {l.message && <p className="mt-3 rounded-2xl bg-black/[0.035] px-3.5 py-2.5 text-[13.5px] leading-relaxed text-[#3a3935]">“{l.message}”</p>}
 
       <div className="mt-auto flex flex-wrap gap-2 pt-5">
-        <button type="button" onClick={create} disabled={pending} className={cn(btn.primary, "flex-1 sm:flex-none")}>
+        <button type="button" onClick={create} disabled={pending} className={cn(btn.primary, "w-full sm:w-auto")}>
           <Sparkles className="h-4 w-4" /> {pending ? "Starting…" : "Create website"}
         </button>
-        <button type="button" onClick={() => setRemoving(true)} disabled={pending} className={cn(btn.secondary, "px-4 text-[#55534d]")}>
+        <button type="button" onClick={() => setContact(true)} className={cn(btn.secondary, "flex-1 px-4 sm:flex-none")}>
+          <Contact className="h-4 w-4" /> Contact
+        </button>
+        <button type="button" onClick={() => setRemoving(true)} disabled={pending} className={cn(btn.secondary, "flex-1 px-4 text-[#55534d] sm:flex-none")}>
           <X className="h-4 w-4" /> Cancel
         </button>
       </div>
+      {contact && <ContactDialog businessId={l.id} name={l.name} onClose={() => setContact(false)} />}
       {removing && <CancelDialog lead businessId={l.id} name={l.name} onClose={() => setRemoving(false)} />}
     </li>
   );

@@ -33,6 +33,9 @@ export type Lead = {
   requested: boolean;
   message: string | null;
   websiteDown: boolean;
+  /** The e-mail address to reach them, when one is known. */
+  email: string | null;
+  phone: string | null;
 };
 
 export async function listLeads(organizationId: string): Promise<Lead[]> {
@@ -55,7 +58,7 @@ export async function listLeads(organizationId: string): Promise<Lead[]> {
     .limit(200);
   if (!rows.length) return [];
   const ids = rows.map((r) => r.id);
-  const [inspections, notes] = await Promise.all([
+  const [inspections, notes, emails] = await Promise.all([
     db()
       .select({ businessId: schema.websiteInspections.businessId, problems: schema.websiteInspections.problems, summary: schema.websiteInspections.summary })
       .from(schema.websiteInspections)
@@ -66,6 +69,11 @@ export async function listLeads(organizationId: string): Promise<Lead[]> {
       .from(schema.crmActivities)
       .where(and(eq(schema.crmActivities.organizationId, organizationId), inArray(schema.crmActivities.businessId, ids), eq(schema.crmActivities.type, "note")))
       .orderBy(desc(schema.crmActivities.createdAt)),
+    db()
+      .select({ businessId: schema.businessContacts.businessId, value: schema.businessContacts.value })
+      .from(schema.businessContacts)
+      .where(and(inArray(schema.businessContacts.businessId, ids), eq(schema.businessContacts.type, "email"), ne(schema.businessContacts.verificationStatus, "invalid")))
+      .orderBy(sql`(${schema.businessContacts.source} = 'manual') desc`, schema.businessContacts.createdAt),
   ]);
   return rows.map((r) => {
     const insp = inspections.find((i) => i.businessId === r.id);
@@ -88,6 +96,8 @@ export async function listLeads(organizationId: string): Promise<Lead[]> {
       requested,
       message: note?.split("\n").find((l) => l.startsWith("Bericht:"))?.slice(8).trim() || null,
       websiteDown: r.qualification === "website_down",
+      email: emails.find((e) => e.businessId === r.id)?.value ?? null,
+      phone: r.phone,
     };
   });
 }
