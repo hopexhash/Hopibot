@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { BUSINESS_CATEGORIES } from "@/lib/constants";
 import { LOOKS_OF_CATEGORY, looksFor, selectLook, toneOf, type UsedLook } from "@/lib/design-select";
 import { buildBlueprintSpec } from "@/lib/site-blueprints";
-import { COLORWAYS, colorwayCount, colorwayOf, recolor, shiftHex } from "@/sites/colorways";
+import { brandColorway, COLORWAYS, colorwayCount, colorwayOf, contrastRatio, hueDistance, hueOf, recolor, shiftHex } from "@/sites/colorways";
 import { FAMILIES } from "@/sites/families";
 import { renderSite } from "@/sites/render";
 
@@ -86,5 +86,28 @@ describe("look selection", () => {
   it("is deterministic", () => {
     const seq = [biz("A"), biz("B"), biz("C", "restaurant", "Utrecht"), biz("D")];
     expect(run(seq)).toEqual(run(seq));
+  });
+});
+
+describe("brand colour on a design", () => {
+  const BRANDS = ["#1f5fbf", "#1f8a4c", "#c8202c", "#7a3fbf", "#f2c200", "#0b8a8a"];
+  const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as [number, number, number];
+  it("moves the accent to the brand colour and keeps button text readable in every design", () => {
+    for (const [key, fam] of Object.entries(FAMILIES)) {
+      const before = contrastRatio(rgb(fam.accent), rgb(fam.onAccent));
+      for (const brand of BRANDS) {
+        const cw = brandColorway(fam.accent, fam.onAccent, brand);
+        if (!cw) continue; // a monochrome design keeps its own look
+        const accent = shiftHex(fam.accent, cw);
+        expect(hueDistance(hueOf(accent)!, hueOf(brand)!), `${key} → ${brand}`).toBeLessThan(25);
+        expect(contrastRatio(rgb(accent), rgb(shiftHex(fam.onAccent, cw))), `${key} → ${brand}`).toBeGreaterThanOrEqual(Math.min(4.5, before) - 0.35);
+      }
+    }
+  });
+  it("renders a business's brand colour instead of the colourway", () => {
+    const spec = buildBlueprintSpec({ name: "Garage Test", category: "car_repair", city: "Apeldoorn", phone: null, address: null, openingHours: null, googleMapsUrl: null }, "kade");
+    const plain = renderSite(spec, { agencyName: "HOPI", seedKey: "k", assetBase: "/a/" })[0].content;
+    const branded = renderSite({ ...spec, theme: { ...spec.theme, brand: { accent: "#1f5fbf" } } }, { agencyName: "HOPI", seedKey: "k", assetBase: "/a/" })[0].content;
+    expect(branded).not.toBe(plain);
   });
 });

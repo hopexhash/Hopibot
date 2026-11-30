@@ -4,7 +4,7 @@ import { SiteDocument, type RenderOptions } from "./site";
 import { designFonts, designForSpec } from "./designs";
 import { fontFaces } from "./fonts";
 import { siteCss } from "./styles";
-import { colorwayOf, recolor, shiftHex } from "./colorways";
+import { brandColorway, colorwayOf, recolor, shiftHex } from "./colorways";
 import { familyOf } from "./families";
 import { BASE_CSS, BASE_JS } from "./families/base";
 import { KIT_CSS } from "./families/css/kit";
@@ -49,7 +49,8 @@ export function renderSite(spec: SiteSpec, opts: RenderOptions & { assetBase: st
     valid = { ...valid, sections: valid.sections.filter((s) => s !== hoursSection) };
     moved = [hoursSection.id, booking.id];
   }
-  const cw = base ? colorwayOf(base.key, valid.theme.variation) : null;
+  // A business's own brand colour wins over the design's prepared colourways.
+  const cw = base ? ((valid.theme.brand ? brandColorway(base.accent, base.onAccent, valid.theme.brand.accent) : null) ?? colorwayOf(base.key, valid.theme.variation)) : null;
   // The icon carries the accent URL-encoded, out of reach of the recolouring below: shift it here.
   const fam = base && cw ? { ...base, accent: shiftHex(base.accent, cw), onAccent: shiftHex(base.onAccent, cw) } : base;
   let markup: string;

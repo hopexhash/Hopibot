@@ -53,6 +53,8 @@ export const siteSpecSchema = z.object({
     design: z.string().max(40).optional(),
     /** Which layout variation of the design to use (0 = the design's primary look). */
     variation: z.number().int().min(0).max(9).optional(),
+    /** This business's own brand colour: the design's accent is moved to it (overrides the colourway). */
+    brand: z.object({ accent: z.string().regex(/^#[0-9a-fA-F]{6}$/) }).optional(),
     primary: z.string().regex(/^#[0-9a-fA-F]{6}$/),
     accent: z.string().regex(/^#[0-9a-fA-F]{6}$/),
     mode: z.enum(["light", "dark"]),

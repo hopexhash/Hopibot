@@ -266,3 +266,60 @@ export function recolor(text: string, cw: Colorway | null): string {
       return `${pre}${nr}${s1}${ng}${s2}${nb}`;
     });
 }
+
+/* ── brand colour: a custom colourway per business ── */
+
+const parseHex = (value: string): [number, number, number] | null => {
+  const m = /^#?([0-9a-f]{6})$/i.exec(value.trim());
+  if (!m) return null;
+  const n = parseInt(m[1], 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+};
+const lin = (v: number) => {
+  const c = v / 255;
+  return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+};
+const luminance = ([r, g, b]: [number, number, number]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+export const contrastRatio = (a: [number, number, number], b: [number, number, number]) => {
+  const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p);
+  return (x + 0.05) / (y + 0.05);
+};
+export const hueOf = (value: string) => {
+  const rgb = parseHex(value);
+  return rgb ? toHsl(...rgb)[0] : null;
+};
+/** Distance between two hues on the colour wheel (0–180). */
+export const hueDistance = (a: number, b: number) => {
+  const d = Math.abs(a - b) % 360;
+  return d > 180 ? 360 - d : d;
+};
+
+/**
+ * A colourway that turns a design's accent into a business's own brand colour. Only the accent's
+ * family of hues moves (the accent itself, its tints and shades); the design's neutrals, its
+ * lightness and its structure stay exactly as they were designed. Where the new hue would make
+ * text on accent buttons hard to read, the lightness is nudged until it reads as well as before.
+ */
+export function brandColorway(designAccent: string, onAccent: string, brand: string): Colorway | null {
+  const a = parseHex(designAccent);
+  const t = parseHex(brand);
+  const on = parseHex(onAccent);
+  if (!a || !t) return null;
+  const [ah, as] = toHsl(...a);
+  const [th, ts] = toHsl(...t);
+  if (as < 0.12) return null; // a monochrome design has no accent hue to move
+  const dh = Math.round((((th - ah) % 360) + 360) % 360);
+  const ds = Math.max(0.55, Math.min(1.35, ts / as));
+  const range: [number, number] = [(((ah - 38) % 360) + 360) % 360, (ah + 38) % 360];
+  // Soft tints of the accent (warm creams, tinted greys) follow the new hue, but only faintly.
+  // Very light and very dark tones (creams, off-whites, near-blacks) only take a faint hint of it.
+  const make = (dl: number): Colorway => ({ name: "Brand colour", swatch: brand, rules: [{ h: range, s: [0.18, 1], l: [0.14, 0.84], dh, ds, dl }, { h: range, dh, ds: 0.35 }] });
+  let cw = make(0);
+  if (on) {
+    // Text on accent buttons must read at least as well as in the design (up to the 4.5:1 norm).
+    const target = Math.min(4.5, contrastRatio(a, on));
+    const onIsDark = luminance(on) < 0.3;
+    for (let step = 1; step <= 25 && contrastRatio(shiftRgb(a, cw), shiftRgb(on, cw)) < target; step++) cw = make((onIsDark ? 1 : -1) * step * 0.02);
+  }
+  return cw;
+}

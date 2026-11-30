@@ -1,5 +1,5 @@
 import "../guard";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, isNull, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import { selectIndustry, selectLook } from "@/lib/design-select";
 import { industryProfile } from "@/lib/industry-intel";
@@ -9,7 +9,7 @@ import { fallbackBrief, planCreative, recentFingerprints, type CreativeBrief } f
 import { siteSpecSchema, type SiteSpec } from "@/lib/site-spec";
 import { DESIGN_KEYS, getDesign } from "@/sites/designs";
 import { familyOf } from "@/sites/families";
-import { COLORWAYS, colorwayCount } from "@/sites/colorways";
+import { colorwayCount, hueDistance, hueOf, shiftHex } from "@/sites/colorways";
 import { FONT_FAMILIES } from "@/sites/fonts";
 import { db, schema } from "../db";
 import { claudeStructured } from "../integrations/anthropic";
@@ -206,7 +206,9 @@ export const websiteBuilder: AgentHandler = async (ctx) => {
       brief = fallbackBrief(b, industry.key, recent, Boolean(photoProvider));
     } else {
       await ctx.heartbeat();
-      const planned = await planCreative(ctx.usage, { business: b, baseDesign: industry.key, research, recent, photos: Boolean(photoProvider), model: ctx.config.model, look: fixedLook ? { name: design.name, description: design.description } : undefined });
+      const fam = fixedLook ? familyOf(design.key) : null;
+      const taken = fixedLook ? await brandColoursInUse(ctx.organizationId, design.key, project.id) : [];
+      const planned = await planCreative(ctx.usage, { business: b, baseDesign: industry.key, research, recent, photos: Boolean(photoProvider), model: ctx.config.model, look: fixedLook ? { name: design.name, description: design.description, accent: fam?.accent, avoid: taken } : undefined });
       brief = planned.brief;
       if (planned.source === "fallback") await ctx.log("warn", `Creative direction could not be generated (${planned.note}); using the built-in direction for this industry.`);
       else plannedByAi = true;
@@ -271,6 +273,12 @@ export const websiteBuilder: AgentHandler = async (ctx) => {
       await stage(7, `${spec.sections.length} sections written`, "completed");
     }
     if (!fixedLook) spec.theme.identity = id;
+    // A custom look on the tested design: this business's own brand colour replaces the design's accent.
+    if (fixedLook && brief.brandAccent) {
+      const accent = distinctBrandColour(brief.brandAccent, brief.brandAccentSource === "chosen" ? await brandColoursInUse(ctx.organizationId, design.key, project.id) : []);
+      spec.theme = { ...spec.theme, brand: { accent } };
+      await ctx.log("info", `Brand colour ${accent} (${brief.brandAccentSource === "chosen" ? "chosen for this business" : `from their ${brief.brandAccentSource === "logo" ? "logo" : "current website"}`})`, { kind: "website.stage", stage: 4, status: "info" });
+    }
   } else if (type === "refine_design") {
     // Visual refinement: the reviewer looked at real screenshots; apply its concrete findings once.
     const cur = await currentSpec(project.id);
@@ -342,7 +350,7 @@ export const websiteBuilder: AgentHandler = async (ctx) => {
         system: `You are the Website Builder Agent applying a design change requested by the agency. Modify the existing spec to satisfy the request; keep content, structure and anything not mentioned intact unless the request requires changing it. Do not regenerate from scratch.\n${SPEC_GUIDE}${langRule}`,
         prompt: `Current SiteSpec:\n${JSON.stringify(cur.spec)}\n\nRequested change (from the agency operator):\n${instruction}\n\n${
           fixedLook
-            ? `Colours: this design comes in fixed colour schemes, chosen with theme.variation: 0 = original${(COLORWAYS[design.key] ?? []).map((c, i) => `, ${i + 1} = ${c.name} (${c.swatch})`).join("")}. To change the colours, set theme.variation to the closest scheme; other colour values are ignored. If none fits the request, keep the current one and say so in the change summary.\n\n`
+            ? `Colours: the design keeps its own light and dark tones; its accent colour (buttons, highlights, details) is the business's brand colour in theme.brand.accent (#rrggbb)${cur.spec.theme.brand ? `, now ${cur.spec.theme.brand.accent}` : ", not set yet (the design's own accent is used)"}. To change the colour, set theme.brand.accent to the requested colour as a clear, saturated #rrggbb. Other colour values in the theme are ignored.\n\n`
             : ""
         }Return the modified spec and a short change summary.`,
       });
@@ -377,7 +385,18 @@ export const websiteBuilder: AgentHandler = async (ctx) => {
   const v = spec.theme?.variation;
   const askedVariation = type === "improve_website" && typeof v === "number" && Number.isInteger(v) && v >= 0 && v < colorwayCount(design.key) ? v : null;
   spec.theme = fixedLook
-    ? { template: design.legacy, design: design.key, variation: askedVariation ?? (design.key === chosen.design.key ? (look?.variation ?? keptVariation) : 0), primary: design.palette.primary, accent: design.palette.accent, mode: design.mode, font: design.fonts.display, radius: design.radius }
+    ? {
+        template: design.legacy,
+        design: design.key,
+        variation: askedVariation ?? (design.key === chosen.design.key ? (look?.variation ?? keptVariation) : 0),
+        primary: design.palette.primary,
+        accent: design.palette.accent,
+        mode: design.mode,
+        font: design.fonts.display,
+        radius: design.radius,
+        // The business's own brand colour stays with the site (an edit may change it).
+        ...(spec.theme?.brand && /^#[0-9a-fA-F]{6}$/.test(spec.theme.brand.accent) ? { brand: { accent: spec.theme.brand.accent } } : {}),
+      }
     : { ...spec.theme, design: design.key, template: design.legacy, mode: design.mode, radius: design.radius, font: FONT_FAMILIES.includes(spec.theme.font as never) ? spec.theme.font : design.fonts.display };
   // Real photography: with Pexels or Unsplash connected, image slots get licensed photos chosen for this business.
   if (photoProvider && type === "generate_website") {
@@ -427,3 +446,27 @@ export const websiteBuilder: AgentHandler = async (ctx) => {
   await spawnQc(ctx, b.id, project.id, version.id, next, iteration, type === "refine_design" ? (input.visualRound ?? 1) : (input.visualRound ?? 0));
   return { status: "completed", output: { projectId: project.id, versionId: version.id, versionNo: version.versionNo, mock: isMock } };
 };
+
+/** Brand colours other websites in the same design already use (newest first). */
+async function brandColoursInUse(organizationId: string, design: string, exceptProjectId: string): Promise<string[]> {
+  const rows = await db()
+    .select({ accent: sql<string | null>`${schema.websiteVersions.spec}->'theme'->'brand'->>'accent'` })
+    .from(schema.websiteProjects)
+    .innerJoin(schema.websiteVersions, eq(schema.websiteVersions.id, schema.websiteProjects.currentVersionId))
+    .where(and(eq(schema.websiteProjects.organizationId, organizationId), eq(schema.websiteProjects.templateKey, design), isNull(schema.websiteProjects.deletedAt), ne(schema.websiteProjects.id, exceptProjectId)))
+    .limit(50);
+  return rows.map((r) => r.accent).filter((a): a is string => Boolean(a && /^#[0-9a-fA-F]{6}$/.test(a)));
+}
+
+/** A chosen colour that is too close to one already in use in this design is turned to a free hue. */
+function distinctBrandColour(colour: string, taken: string[]): string {
+  const hues = taken.map(hueOf).filter((h): h is number => h !== null);
+  const h0 = hueOf(colour);
+  if (h0 === null || hues.every((h) => hueDistance(h, h0) >= 32)) return colour;
+  for (let step = 1; step < 12; step++) {
+    const turned = shiftHex(colour, { name: "free hue", swatch: colour, rules: [{ h: [0, 360], dh: step * 31 }] });
+    const h = hueOf(turned);
+    if (h !== null && hues.every((x) => hueDistance(x, h) >= 32)) return turned;
+  }
+  return colour;
+}
