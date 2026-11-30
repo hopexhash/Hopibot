@@ -10,7 +10,7 @@ import { cancelWebsiteAction } from "@/server/actions/websites";
 import { btn } from "../ui";
 
 /** Cancel a website in Approvals: back to Qualified Leads, or remove the lead. */
-export function CancelDialog({ businessId, name, onClose, after }: { businessId: string; name: string; onClose: () => void; after?: () => void }) {
+export function CancelDialog({ businessId, name, onClose, after, lead = false }: { businessId: string; name: string; onClose: () => void; after?: () => void; lead?: boolean }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   useEffect(() => {
@@ -28,7 +28,7 @@ export function CancelDialog({ businessId, name, onClose, after }: { businessId:
     start(async () => {
       const r = await cancelWebsiteAction(businessId, mode);
       if (!r.ok) return void toast.error(r.error);
-      toast.success(mode === "back" ? `${name} is back in Qualified Leads` : `${name} is removed`);
+      toast.success(mode === "back" ? `${name} is back in Qualified Leads` : `${name} is removed`, lead ? { description: "HOPI will not suggest this business again." } : undefined);
       onClose();
       if (after) after();
       else router.refresh();
@@ -45,22 +45,26 @@ export function CancelDialog({ businessId, name, onClose, after }: { businessId:
       >
         <div className="flex items-start justify-between gap-4">
           <h2 id="cancel-title" className="font-display text-[21px] font-semibold leading-tight tracking-[-0.02em]">
-            Cancel the website for {name}?
+            {lead ? `Remove ${name} from your leads?` : `Cancel the website for ${name}?`}
           </h2>
           <button type="button" onClick={onClose} aria-label="Close" className="-mr-2 -mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full hover:bg-black/[0.05]">
             <X className="h-4 w-4" />
           </button>
         </div>
-        <p className="mt-2 text-[14px] leading-relaxed text-[#55534d]">The website is deleted and nothing is sent to the business.</p>
+        <p className="mt-2 text-[14px] leading-relaxed text-[#55534d]">
+          {lead ? "It disappears from Qualified Leads and HOPI will not suggest it again. Nothing is sent to the business." : "The website is deleted and nothing is sent to the business."}
+        </p>
         <div className="mt-5 grid gap-2.5">
-          <button type="button" disabled={pending} onClick={() => run("back")} className={cn(btn.primary, "h-12 justify-start px-5")}>
-            {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Undo2 className="h-4 w-4" />} Back to Qualified Leads
-          </button>
-          <button type="button" disabled={pending} onClick={() => run("remove")} className={cn(btn.secondary, "h-12 justify-start px-5 text-[#b3361b]")}>
-            <Trash2 className="h-4 w-4" /> Remove the lead completely
+          {!lead && (
+            <button type="button" disabled={pending} onClick={() => run("back")} className={cn(btn.primary, "h-12 justify-start px-5")}>
+              {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Undo2 className="h-4 w-4" />} Back to Qualified Leads
+            </button>
+          )}
+          <button type="button" disabled={pending} onClick={() => run("remove")} className={cn(lead ? btn.primary : btn.secondary, "h-12 justify-start px-5", lead ? "bg-[#b3361b] hover:bg-[#9a2c14]" : "text-[#b3361b]")}>
+            {pending && lead ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />} {lead ? "Remove lead" : "Remove the lead completely"}
           </button>
           <button type="button" disabled={pending} onClick={onClose} className={cn(btn.secondary, "h-12 border-transparent")}>
-            Keep the website
+            {lead ? "Keep the lead" : "Keep the website"}
           </button>
         </div>
       </div>

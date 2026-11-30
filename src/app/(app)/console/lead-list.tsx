@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, Sparkles } from "lucide-react";
+import { ArrowUpRight, Sparkles, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { createWebsiteForLeadAction } from "@/server/actions/websites";
 import type { Lead } from "@/server/studio/queries";
+import { CancelDialog } from "./approvals/cancel-dialog";
 import { btn, card, Empty } from "./ui";
 
 const domain = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/.*$/, "");
@@ -38,6 +39,7 @@ export function LeadList({ leads }: { leads: Lead[] }) {
 function LeadCard({ lead: l, index, onStarted }: { lead: Lead; index: number; onStarted: () => void }) {
   const router = useRouter();
   const [pending, start] = useTransition();
+  const [removing, setRemoving] = useState(false);
   const create = () =>
     start(async () => {
       const r = await createWebsiteForLeadAction(l.id);
@@ -99,11 +101,15 @@ function LeadCard({ lead: l, index, onStarted }: { lead: Lead; index: number; on
       )}
       {l.message && <p className="mt-3 rounded-2xl bg-black/[0.035] px-3.5 py-2.5 text-[13.5px] leading-relaxed text-[#3a3935]">“{l.message}”</p>}
 
-      <div className="mt-auto pt-5">
-        <button type="button" onClick={create} disabled={pending} className={cn(btn.primary, "w-full sm:w-auto")}>
+      <div className="mt-auto flex flex-wrap gap-2 pt-5">
+        <button type="button" onClick={create} disabled={pending} className={cn(btn.primary, "flex-1 sm:flex-none")}>
           <Sparkles className="h-4 w-4" /> {pending ? "Starting…" : "Create website"}
         </button>
+        <button type="button" onClick={() => setRemoving(true)} disabled={pending} className={cn(btn.secondary, "px-4 text-[#55534d]")}>
+          <X className="h-4 w-4" /> Cancel
+        </button>
       </div>
+      {removing && <CancelDialog lead businessId={l.id} name={l.name} onClose={() => setRemoving(false)} />}
     </li>
   );
 }

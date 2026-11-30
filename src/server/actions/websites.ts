@@ -476,7 +476,7 @@ export async function reopenWebsiteAction(projectId: string) {
  */
 export async function cancelWebsiteAction(businessId: string, mode: "back" | "remove") {
   return action(
-    { name: "website.cancel", revalidate: ["/console", "/console/approvals"], limit: 60, auditTarget: () => ({ type: "business", id: businessId }) },
+    { name: "website.cancel", revalidate: ["/console", "/console/approvals", "/console/requests"], limit: 60, auditTarget: () => ({ type: "business", id: businessId }) },
     async (auth) => {
       const id = z.string().uuid().parse(businessId);
       const how = z.enum(["back", "remove"]).parse(mode);
@@ -502,11 +502,18 @@ export async function cancelWebsiteAction(businessId: string, mode: "back" | "re
       for (const r of runs) await refreshRunStatus(r);
 
       if (projects.length) await db().update(P).set({ deletedAt: new Date(), previewUrl: null, updatedAt: new Date() }).where(inArray(P.id, projects.map((p) => p.id)));
-      await db()
+      const changed = await db()
         .update(schema.approvals)
-        .set(how === "back" ? { status: "pending", decidedBy: null, decidedAt: null, reason: null } : { status: "rejected", decidedBy: auth.user.id, decidedAt: new Date(), reason: "Website cancelled in Approvals" })
-        .where(and(eq(schema.approvals.organizationId, auth.org.id), eq(schema.approvals.kind, "generate_website"), eq(schema.approvals.subjectId, b.id), inArray(schema.approvals.status, ["pending", "approved"])));
-      await db().insert(schema.crmActivities).values({ organizationId: auth.org.id, businessId: b.id, userId: auth.user.id, type: "system", content: how === "back" ? "Website cancelled; back in Qualified Leads" : "Website cancelled; lead removed" });
+        .set(how === "back" ? { status: "pending", decidedBy: null, decidedAt: null, reason: null } : { status: "rejected", decidedBy: auth.user.id, decidedAt: new Date(), reason: projects.length ? "Website cancelled in Approvals" : "Lead removed" })
+        .where(and(eq(schema.approvals.organizationId, auth.org.id), eq(schema.approvals.kind, "generate_website"), eq(schema.approvals.subjectId, b.id), inArray(schema.approvals.status, ["pending", "approved"])))
+        .returning({ id: schema.approvals.id });
+      // A lead without a build request yet: record the "no" so it leaves Qualified Leads and is not proposed again.
+      if (how === "remove" && !changed.length) {
+        const [rejected] = await db().select({ id: schema.approvals.id }).from(schema.approvals).where(and(eq(schema.approvals.organizationId, auth.org.id), eq(schema.approvals.kind, "generate_website"), eq(schema.approvals.subjectId, b.id), eq(schema.approvals.status, "rejected"))).limit(1);
+        if (!rejected)
+          await db().insert(schema.approvals).values({ organizationId: auth.org.id, kind: "generate_website", subjectType: "business", subjectId: b.id, status: "rejected", summary: `Generate a website for ${b.name}`.slice(0, 300), payload: { source: "owner" }, decidedBy: auth.user.id, decidedAt: new Date(), reason: "Lead removed" });
+      }
+      await db().insert(schema.crmActivities).values({ organizationId: auth.org.id, businessId: b.id, userId: auth.user.id, type: "system", content: how === "back" ? "Website cancelled; back in Qualified Leads" : projects.length ? "Website cancelled; lead removed" : "Lead removed from Qualified Leads" });
       return { mode: how };
     },
   );
