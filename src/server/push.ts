@@ -70,8 +70,21 @@ export async function sendPush(organizationId: string, message: { title: string;
   return { sent };
 }
 
-/** Never lets a failed push break the work that triggered it. */
-export async function pushSafely(organizationId: string, message: Parameters<typeof sendPush>[1]) {
+/**
+ * A notification on the owner's phone, also kept in the notification list (the bell in the app and
+ * the console). `save: false` when the caller already records its own entry. Never lets a failure
+ * break the work that triggered it.
+ */
+export async function pushSafely(organizationId: string, message: Parameters<typeof sendPush>[1], opts: { save?: boolean; kind?: "info" | "success" | "warning" | "approval" } = {}) {
+  if (opts.save !== false) {
+    try {
+      await db()
+        .insert(schema.notifications)
+        .values({ organizationId, kind: opts.kind ?? "info", title: message.title.slice(0, 200), body: message.body?.slice(0, 500), href: message.url ?? null });
+    } catch (err) {
+      console.error("[notification]", (err as Error).message);
+    }
+  }
   try {
     await sendPush(organizationId, message);
   } catch (err) {

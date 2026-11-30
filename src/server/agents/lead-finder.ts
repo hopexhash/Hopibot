@@ -420,7 +420,7 @@ export const leadFinder: AgentHandler = async (ctx) => {
   if (qualified.length && !isMock) {
     await notify(ctx.organizationId, `${qualified.length} new qualified lead${qualified.length === 1 ? "" : "s"}`, `Found in ${params.city} (${found} businesses checked).`, "/console", "success");
     const names = await db().select({ name: schema.businesses.name }).from(schema.businesses).where(inArray(schema.businesses.id, qualified.map((q) => q.id)));
-    await pushSafely(ctx.organizationId, { title: `${qualified.length} new qualified lead${qualified.length === 1 ? "" : "s"}`, body: `${names.map((n) => n.name).slice(0, 3).join(", ")}${names.length > 3 ? ` and ${names.length - 3} more` : ""} (${params.city})`, url: "/console", tag: "leads" });
+    await pushSafely(ctx.organizationId, { title: `${qualified.length} new qualified lead${qualified.length === 1 ? "" : "s"}`, body: `${names.map((n) => n.name).slice(0, 3).join(", ")}${names.length > 3 ? ` and ${names.length - 3} more` : ""} (${params.city})`, url: "/console", tag: "leads" }, { save: false });
   }
   return {
     status: "completed",

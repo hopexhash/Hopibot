@@ -129,7 +129,7 @@ export async function submitInquiryAction(_prev: InquiryState, form: FormData): 
   } catch (err) {
     console.error("Could not send the e-mails for an enquiry", err);
   }
-  await pushSafely(org.id, { title: "New website request", body: `${p.company} (${p.name}) filled in the form.`, url: "/console", tag: `request-${businessId}` });
+  await pushSafely(org.id, { title: "New website request", body: `${p.company} (${p.name}) filled in the form.`, url: "/console", tag: `request-${businessId}` }, { save: false });
   await notify(org.id, "New enquiry from the website", `${p.company} (${p.name})${p.package ? `, package ${p.package}` : ""}${p.lang === "en" ? ", wrote in English (reply in English)" : ""}. ${next}`, "/approvals", build === "failed" ? "warning" : "success");
   return { ok: true };
 }

@@ -49,7 +49,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ orgId: string 
       .limit(1);
     if (!earlier) {
       const [b] = await db().select({ name: schema.businesses.name }).from(schema.businesses).where(eq(schema.businesses.id, email.businessId));
-      await pushSafely(orgId, { title: type === "opened" ? "E-mail opened" : "Link clicked", body: `${b?.name ?? email.toEmail} ${type === "opened" ? "opened your e-mail" : "clicked the link in your e-mail"}.`, url: "/console/finished", tag: `opened-${email.id}` });
+      await pushSafely(orgId, { title: type === "opened" ? "E-mail opened" : "Link clicked", body: `${b?.name ?? email.toEmail} ${type === "opened" ? "opened your e-mail" : "clicked the link in your e-mail"}.`, url: "/console/finished", tag: `opened-${email.id}` }, { kind: "success" });
     }
   }
   if ((type === "bounced" || type === "complained") && email.toEmail) {

@@ -17,7 +17,7 @@ async function pushReady(project: { id: string; businessId: string; organization
   if (project.qualityScore != null || project.approvalStatus === "approved") return;
   const [b] = await db().select({ name: schema.businesses.name, isMock: schema.businesses.isMock }).from(schema.businesses).where(eq(schema.businesses.id, project.businessId));
   if (!b || b.isMock) return;
-  await pushSafely(project.organizationId, { title: "Website ready to approve", body: `${b.name}: take a look and approve it.`, url: `/console/approvals/${project.id}`, tag: `ready-${project.id}` });
+  await pushSafely(project.organizationId, { title: "Website ready to approve", body: `${b.name}: take a look and approve it.`, url: `/console/approvals/${project.id}`, tag: `ready-${project.id}` }, { kind: "approval" });
 }
 
 export const qualityControl: AgentHandler = async (ctx) => {

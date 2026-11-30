@@ -73,7 +73,7 @@ export async function recordDemoView(demo: { project: { id: string; organization
   if (moved) {
     await db().insert(schema.crmActivities).values({ organizationId: demo.project.organizationId, businessId: moved.id, type: "stage_change", content: "Opened the demo page — stage changed to DEMO_VIEWED", metadata: { to: "DEMO_VIEWED", automated: true } });
     await notify(demo.project.organizationId, "Demo viewed", `${moved.name} opened their demo website.`, `/businesses/${moved.id}`, "info");
-    await pushSafely(demo.project.organizationId, { title: "Website opened", body: `${moved.name} is looking at their new website.`, url: "/console/finished", tag: `viewed-${moved.id}` });
+    await pushSafely(demo.project.organizationId, { title: "Website opened", body: `${moved.name} is looking at their new website.`, url: "/console/finished", tag: `viewed-${moved.id}` }, { save: false });
   }
 }
 
@@ -145,7 +145,7 @@ export async function placeOrder(raw: unknown): Promise<OrderResult> {
       const base = (process.env.APP_URL ?? "https://wearehopi.nl").replace(/\/+$/, "");
       const lines = priced.lines.map((l) => `${l.quantity > 1 ? `${l.quantity} × ` : ""}${l.name}`);
       await Promise.all([
-        pushSafely(orgId, { title: paying ? "Payment started" : "New website order", body: `${demo.business.name} (${input.name}): ${totalInc}`, url: "/console/approved", tag: `order-${order.id}` }),
+        pushSafely(orgId, { title: paying ? "Payment started" : "New website order", body: `${demo.business.name} (${input.name}): ${totalInc}`, url: "/console/approved", tag: `order-${order.id}` }, { save: false }),
         sendFormEmails(orgId, settings, {
           businessId: demo.business.id,
           customer: paying ? null : { to: input.email, email: orderReceivedEmail({ ctx, name: input.name, business: demo.business.name, lines, total: totalInc, designUrl: `${base}/d/${input.slug}` }) },

@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { signOutAction } from "@/server/actions/auth";
+import { NotificationBell, type BellItem } from "./bell";
 import { NotificationBanner, NotificationMenuItem, useNotifications } from "./notifications";
 
 const TABS = [
@@ -20,7 +21,7 @@ function active(pathname: string, href: string) {
 }
 
 /** The whole app in four places: qualified leads, websites to approve, approved websites, finished (e-mailed). */
-export function Shell({ children, vapidKey }: { children: React.ReactNode; vapidKey: string | null }) {
+export function Shell({ children, vapidKey, bell }: { children: React.ReactNode; vapidKey: string | null; bell: { items: BellItem[]; unread: number } }) {
   const pathname = usePathname();
   const notifications = useNotifications(vapidKey);
   // Safari in a normal tab ignores "user-scalable=no": stop pinch-zoom there too.
@@ -55,7 +56,10 @@ export function Shell({ children, vapidKey }: { children: React.ReactNode; vapid
               </Link>
             ))}
           </nav>
-          <Menu notifications={notifications} />
+          <div className="flex items-center gap-2">
+            <NotificationBell items={bell.items} unread={bell.unread} />
+            <Menu notifications={notifications} />
+          </div>
         </div>
       </header>
 
