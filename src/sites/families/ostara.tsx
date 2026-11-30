@@ -32,13 +32,14 @@ const EXTRA = `
 @media (min-width:1180px){.d-ostara .t-nav-cta{max-width:260px}}
 .d-ostara .t-menu nav a{padding:6px 0;line-height:1.3}
 .d-ostara .t-menu p a{display:inline-flex;align-items:center;min-height:44px}
-.d-ostara .t-open h1.t-open-h{display:block;max-width:min(100%,19em);padding-left:var(--ls);font-size:min(var(--fs),calc(80vw / var(--w)));letter-spacing:var(--ls);line-height:1.1;text-wrap:balance}
+.d-ostara .t-open h1.t-open-h{display:block;max-width:min(100%,19em);padding-left:var(--ls);font-size:min(var(--fs),calc(var(--fit,80vw) / var(--w)));letter-spacing:var(--ls);line-height:1.1;text-wrap:balance}
 .d-ostara .t-open-h span{display:inline-block;animation:t-letter 2s var(--ease) both;animation-delay:calc(.4s + var(--i) * 110ms)}
 .d-ostara .t-open-h em{color:var(--terra-l)}
 .d-ostara .t-open-h.is-xl{--fs:clamp(46px,11vw,170px);--ls:.2em}
 .d-ostara .t-open-h.is-l{--fs:clamp(38px,6.6vw,108px);--ls:.12em}
 .d-ostara .t-open-h.is-m{--fs:clamp(30px,4.6vw,74px);--ls:.08em}
 .d-ostara .t-open-h.is-s{--fs:clamp(26px,3.5vw,56px);--ls:.06em}
+@media (max-width:640px){.d-ostara .t-open{padding-top:72px}.d-ostara .t-open-in{align-content:start;padding-top:clamp(16px,4svh,40px)}.d-ostara .t-open h1.t-open-h{--fit:122vw}.d-ostara .t-open-h.is-l{--fs:56px}.d-ostara .t-open-h.is-m{--fs:46px}.d-ostara .t-open-h.is-s{--fs:36px}}
 .d-ostara .t-open-cta,.d-ostara .t-open-more{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 16px;margin-top:clamp(22px,2.6vw,34px);animation:t-rise 1.8s var(--ease) 1.4s both}
 .d-ostara .t-open-cta .t-btn::before{background:var(--cream)}
 .d-ostara .t-open-cta .t-btn:hover{color:var(--ink)}
@@ -352,6 +353,14 @@ function words(text: string) {
   return out;
 }
 
+/** A line with the business name taken out ("Restaurant Olijfje · Valkenburgerstraat" → "Valkenburgerstraat"). */
+function withoutName(text: string, name: string) {
+  const n = name.trim().toLowerCase();
+  if (!n || !text.toLowerCase().includes(n)) return text.trim();
+  const at = text.toLowerCase().indexOf(n);
+  return (text.slice(0, at) + " " + text.slice(at + n.length)).replace(/^[\s·•|,–—:-]+|[\s·•|,–—:-]+$/g, "").replace(/\s*([·•|])\s*[·•|]\s*/g, " $1 ").replace(/\s{2,}/g, " ").trim();
+}
+
 function Hero(c: Ctx) {
   const { hero } = c.spec;
   const p = c.photo(hero.image);
@@ -361,6 +370,8 @@ function Hero(c: Ctx) {
   const widest = Math.max(5, ...list.map((x) => x.w.length));
   const facts = heroFacts(c);
   const go = hero.primaryCta;
+  // The name is already in the bar above: the line over the headline does not repeat it.
+  const eyebrow = withoutName(hero.eyebrow ?? "", c.name);
   return (
     <section className={`t-open${p ? "" : " no-pic"}`}>
       {p ? (
@@ -372,14 +383,14 @@ function Hero(c: Ctx) {
       )}
       <div className="t-open-in">
         <Sun c={c} className="t-open-sun" />
-        {hero.eyebrow ? (
+        {eyebrow ? (
           <p className="t-open-eyebrow">
             <i aria-hidden="true" />
-            <span>{hero.eyebrow}</span>
+            <span>{eyebrow}</span>
             <i aria-hidden="true" />
           </p>
         ) : null}
-        <h1 className={`t-open-h ${size}`} style={css({ "--w": widest })}>
+        <h1 className={`t-open-h ${size}`} style={css({ "--w": widest })} data-fit-h="">
           {list.map((x, k) => (
             <Fragment key={k}>
               {k > 0 ? " " : null}
