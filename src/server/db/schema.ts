@@ -1015,3 +1015,36 @@ export const pushSubscriptions = pgTable(
   },
   (t) => [uniqueIndex("push_subscriptions_endpoint").on(t.endpoint), index("push_subscriptions_org").on(t.organizationId)],
 );
+
+/**
+ * Invoices the owner makes in the app. Numbers run per organisation and year (2026-0001) and are
+ * never reused; an invoice is cancelled, not deleted. Amounts are in cents and include VAT (the
+ * catalogue prices); the VAT part is stored alongside so the invoice shows both.
+ */
+export const invoices = pgTable(
+  "invoices",
+  {
+    id: id(),
+    organizationId: orgId(),
+    number: text("number").notNull(),
+    businessId: uuid("business_id").references(() => businesses.id, { onDelete: "set null" }),
+    orderId: uuid("order_id").references(() => orders.id, { onDelete: "set null" }),
+    /** issued | paid | cancelled */
+    status: text("status").notNull().default("issued"),
+    customer: jsonb("customer").$type<{ name: string; company: string; address: string; email: string; vatNumber: string }>().notNull(),
+    /** The agency's details as they were when the invoice was made (an invoice never changes afterwards). */
+    seller: jsonb("seller").$type<{ name: string; address: string; kvk: string; vatNumber: string; iban: string; email: string; website: string }>().notNull(),
+    items: jsonb("items").$type<{ key: string; name: string; kind: "one_time" | "monthly"; unitCents: number; quantity: number }[]>().notNull(),
+    vatPct: integer("vat_pct").notNull().default(21),
+    totalCents: integer("total_cents").notNull(),
+    vatCents: integer("vat_cents").notNull(),
+    note: text("note"),
+    issueDate: timestamp("issue_date", { withTimezone: true }).notNull().defaultNow(),
+    dueDate: timestamp("due_date", { withTimezone: true }).notNull(),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [uniqueIndex("invoices_org_number").on(t.organizationId, t.number), index("invoices_org_created").on(t.organizationId, t.createdAt)],
+);

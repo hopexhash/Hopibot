@@ -1,6 +1,6 @@
 "use client";
 
-import { BadgeCheck, Flag, LayoutGrid, LogOut, MoreHorizontal, Settings, ShieldCheck, Sparkles } from "lucide-react";
+import { BadgeCheck, Flag, LayoutGrid, LogOut, MoreHorizontal, Receipt, Settings, ShieldCheck, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -15,6 +15,7 @@ const TABS = [
   { href: "/console/approvals", label: "Approvals", short: "Approvals", icon: ShieldCheck },
   { href: "/console/approved", label: "Approved Websites", short: "Approved", icon: BadgeCheck },
   { href: "/console/finished", label: "Finished", short: "Finished", icon: Flag },
+  { href: "/console/invoices", label: "Invoices", short: "Invoices", icon: Receipt },
 ] as const;
 
 function active(pathname: string, href: string) {
@@ -36,8 +37,8 @@ export function Shell({ children, vapidKey, bell }: { children: React.ReactNode;
     };
   }, []);
   return (
-    <div className="min-h-[100dvh] touch-manipulation bg-[#f2eee6] text-[#0c0c0d]">
-      <header className="sticky top-0 z-30 border-b border-black/[0.06] bg-[#f2eee6]/85 backdrop-blur-md">
+    <div className="min-h-[100dvh] touch-manipulation bg-[#f2eee6] text-[#0c0c0d] print:min-h-0 print:bg-white">
+      <header className="sticky top-0 z-30 border-b print:hidden border-black/[0.06] bg-[#f2eee6]/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-8">
           <Link href="/console" className="font-display text-[22px] font-bold tracking-[-0.04em]">
             HOPI<span className="text-brand">.</span>
@@ -65,14 +66,14 @@ export function Shell({ children, vapidKey, bell }: { children: React.ReactNode;
       </header>
 
       <PullToRefresh />
-      <div className="pt-6 md:pt-8">
+      <div className="pt-6 md:pt-8 print:hidden">
         <NotificationBanner n={notifications} />
       </div>
       <main className="mx-auto max-w-6xl px-4 pb-32 pt-2 sm:px-8 md:pb-20 md:pt-4">{children}</main>
 
       {/* Phones: the three places as a tab bar at the bottom */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-black/[0.07] bg-[#f2eee6]/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden" aria-label="Main">
-        <div className="grid grid-cols-4">
+      <nav className="fixed inset-x-0 bottom-0 z-30 border-t print:hidden border-black/[0.07] bg-[#f2eee6]/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden" aria-label="Main">
+        <div className="grid grid-cols-5">
           {TABS.map((t) => {
             const on = active(pathname, t.href);
             return (

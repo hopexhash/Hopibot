@@ -82,6 +82,8 @@ export function AgencyForm({ settings, canAdmin }: { settings: OrgSettings; canA
           {f("agencyWebsite", "Agency website")}
           {f("agencyAddress", "Business address", "Required for identification in commercial email.")}
           {f("kvkNumber", "KvK number (Chamber of Commerce)")}
+          {f("vatNumber", "Btw-nummer (VAT number)", "Printed on invoices, e.g. NL123456789B01.")}
+          {f("iban", "IBAN", "Printed on invoices so customers can pay.")}
           {f("senderName", "Sender name")}
           {f("senderEmail", "Sender email", "Must be on a domain verified in Resend.", "email")}
           {f("replyToEmail", "Reply-to email", undefined, "email")}
@@ -92,7 +94,7 @@ export function AgencyForm({ settings, canAdmin }: { settings: OrgSettings; canA
             <Button
               variant="primary"
               loading={pending}
-              onClick={() => save({ agencyName: s.agencyName, agencyWebsite: s.agencyWebsite, agencyAddress: s.agencyAddress, kvkNumber: s.kvkNumber, senderName: s.senderName, senderEmail: s.senderEmail, replyToEmail: s.replyToEmail, previewBaseDomain: s.previewBaseDomain })}
+              onClick={() => save({ agencyName: s.agencyName, agencyWebsite: s.agencyWebsite, agencyAddress: s.agencyAddress, kvkNumber: s.kvkNumber, vatNumber: s.vatNumber, iban: s.iban, senderName: s.senderName, senderEmail: s.senderEmail, replyToEmail: s.replyToEmail, previewBaseDomain: s.previewBaseDomain })}
             >
               Save
             </Button>

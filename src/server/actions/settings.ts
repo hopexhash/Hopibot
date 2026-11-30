@@ -13,6 +13,10 @@ export async function updateSettingsAction(patch: Record<string, unknown>) {
     const current = await getOrgSettings(auth.org.id);
     const merged = orgSettingsSchema.parse({ ...current, ...patch });
     if (merged.senderEmail && !z.string().email().safeParse(merged.senderEmail).success) throw new UserError("Sender email is not a valid address.");
+    merged.vatNumber = merged.vatNumber.replace(/[\s.]/g, "").toUpperCase();
+    merged.iban = merged.iban.replace(/\s/g, "").toUpperCase();
+    if (merged.vatNumber && !/^(NL\d{9}B\d{2}|BE0?\d{9,10})$/.test(merged.vatNumber)) throw new UserError("The btw-nummer looks like NL123456789B01 (or BE0123456789).");
+    if (merged.iban && !/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(merged.iban)) throw new UserError("The IBAN looks like NL12BANK0123456789.");
     const site = merged.site;
     if (site.whatsapp && !/^\+[1-9]\d{7,14}$/.test(site.whatsapp.replace(/[\s().-]/g, ""))) throw new UserError("Write the WhatsApp number with the country code, for example +31612345678.");
     if (site.gaId && !/^G-[A-Z0-9]{4,}$/.test(site.gaId)) throw new UserError("The Google Analytics ID looks like G-XXXXXXXXXX.");

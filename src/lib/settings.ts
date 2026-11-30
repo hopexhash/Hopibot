@@ -12,6 +12,9 @@ export const orgSettingsSchema = z.object({
   agencyAddress: z.string().max(300).default(""),
   agencyWebsite: z.string().max(200).default(""),
   kvkNumber: z.string().max(40).default(""),
+  /** On invoices: the agency's VAT number (btw-identificatienummer) and the account customers pay into. */
+  vatNumber: z.string().max(30).default(""),
+  iban: z.string().max(40).default(""),
   senderName: z.string().max(120).default(""),
   senderEmail: z.string().max(200).default(""),
   replyToEmail: z.string().max(200).default(""),
