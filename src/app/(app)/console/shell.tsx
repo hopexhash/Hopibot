@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { signOutAction } from "@/server/actions/auth";
 import { NotificationBell, type BellItem } from "./bell";
+import { PullToRefresh } from "./pull-refresh";
 import { NotificationBanner, NotificationMenuItem, useNotifications } from "./notifications";
 
 const TABS = [
@@ -63,6 +64,7 @@ export function Shell({ children, vapidKey, bell }: { children: React.ReactNode;
         </div>
       </header>
 
+      <PullToRefresh />
       <div className="pt-6 md:pt-8">
         <NotificationBanner n={notifications} />
       </div>
