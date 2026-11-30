@@ -187,6 +187,9 @@ var fs=parseFloat(W.getComputedStyle(h).fontSize)||16;while(fs>16&&over()){fs-=1
 function fitFoot(){[].forEach.call(d.querySelectorAll('[class*="foot-name"]'),function(el){el.style.fontSize='';
 var over=function(){if(el.scrollWidth>el.clientWidth+1)return true;var r=d.createRange();r.selectNodeContents(el);var t=r.getBoundingClientRect(),b=el.getBoundingClientRect();return t.right>b.right+1||t.left<b.left-1||t.right>W.innerWidth};
 var fs=parseFloat(W.getComputedStyle(el).fontSize)||16,n=0;while(fs>14&&over()&&n++<200){fs=Math.max(14,fs*0.96);el.style.fontSize=fs+'px'}})}
+function hideBroken(img){img.style.visibility='hidden';img.setAttribute('data-broken','')}
+d.addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='IMG')hideBroken(t)},true);
+[].forEach.call(d.images,function(img){if(img.complete&&img.naturalWidth===0&&img.getAttribute('src'))hideBroken(img)});
 function all(){fit();fitH();fitFoot()}
 all();W.addEventListener('load',all);if(d.fonts&&d.fonts.ready)d.fonts.ready.then(all);
 var rt=0;W.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(all,120)});
