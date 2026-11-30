@@ -3,6 +3,7 @@ import { TriangleAlert } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CommandPalette } from "@/components/app/command-palette";
+import { PullToRefresh } from "@/components/app/pull-refresh";
 import { MobileTabBar, Sidebar } from "@/components/app/sidebar";
 import { Topbar } from "@/components/app/topbar";
 import { requireAuth } from "@/server/auth";
@@ -44,6 +45,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   return (
     <div className="relative flex min-h-dvh">
+      <PullToRefresh />
       <Sidebar counts={counts} />
       <div className="relative z-10 flex min-w-0 flex-1 flex-col">
         {mock && (

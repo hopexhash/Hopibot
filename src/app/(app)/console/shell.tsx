@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { signOutAction } from "@/server/actions/auth";
 import { NotificationBell, type BellItem } from "./bell";
-import { PullToRefresh } from "./pull-refresh";
+import { PullToRefresh } from "@/components/app/pull-refresh";
 import { NotificationBanner, NotificationMenuItem, useNotifications } from "./notifications";
 
 const TABS = [
