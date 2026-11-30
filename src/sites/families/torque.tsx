@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Btn, DemoForm, em, heroFacts, hoursRows, Hours, i, Icon, Legal, long, offerWords, Pic, Reach, splitLines, tel, type Ctx, type Family, type Photo, Initial } from "./kit";
+import { Btn, DemoForm, em, heroFacts, hoursRows, Hours, i, Icon, Legal, long, offerWords, Pic, Reach, splitLines, tel, type Ctx, type Family, type Photo, Initial , heroSizes } from "./kit";
 import { NowBadge, TODAY_JS } from "./today";
 
 /**
@@ -327,6 +327,19 @@ const CSS = `
 
 /** Restyles the kit's shared sections (their rules come after the family stylesheet). */
 const EXTRA = `
+.d-torque[data-hero=mirror] .tq-art{order:-1}
+.d-torque[data-hero=mirror] .tq-photo{margin-left:0;margin-right:6%}
+.d-torque[data-hero=mirror] .tq-art>.tq-gauge{left:auto;right:-2%}
+@media (min-width:1000px){.d-torque[data-hero=mirror] .tq-hero-grid{grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr)}}
+.d-torque[data-hero=cover] .tq-hero-grid{position:static}
+.d-torque[data-hero=cover] .tq-art{position:absolute;inset:0;z-index:0}
+.d-torque[data-hero=cover] .tq-art>.tq-gauge{display:none}
+.d-torque[data-hero=cover] .tq-photo{position:absolute;inset:0;aspect-ratio:auto;margin:0;clip-path:none;animation:none}
+.d-torque[data-hero=cover] .tq-photo::after{left:0;width:auto;background:linear-gradient(180deg,rgba(13,13,13,.55),rgba(13,13,13,.82) 50%,rgba(13,13,13,.95))}
+.d-torque[data-hero=cover] .tq-photo img{scale:1.04;animation:none}
+.d-torque[data-hero=cover] .tq-hero-copy{max-width:min(980px,100%)}
+@media (min-width:1000px){.d-torque[data-hero=cover] .tq-hero-grid{grid-template-columns:minmax(0,1fr)}.d-torque[data-hero=cover] .tq-hero-copy{max-width:min(980px,70%)}.d-torque[data-hero=cover] .tq-photo::after{background:linear-gradient(90deg,rgba(13,13,13,.94),rgba(13,13,13,.72) 55%,rgba(13,13,13,.4))}}
+
 .d-torque .z-sec h2{font-weight:900}
 .d-torque .z-hours{border-top:0}
 .d-torque .z-hours div{display:grid;grid-template-columns:minmax(96px,.8fr) minmax(0,1.6fr);gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
@@ -657,7 +670,7 @@ function Hero(c: Ctx) {
         {p ? (
           <div className="tq-art">
             <figure className="tq-photo">
-              <Pic p={p} eager sizes="(min-width: 1000px) 46vw, 94vw" />
+              <Pic p={p} eager sizes={heroSizes(c, "(min-width: 1000px) 46vw, 94vw")} />
             </figure>
             <Gauge c={c} />
           </div>
@@ -729,6 +742,7 @@ export const torque: Family = {
   onAccent: "#0d0d0d",
   css: CSS,
   extra: EXTRA,
+  heroVariants: ["mirror", "cover"],
   js: TODAY_JS + JS,
   cls: { wrap: "tq-wrap", eyebrow: "tq-kick", btn: "tq-fill", btnAlt: "tq-line", btnText: "tq-text" },
   Header,

@@ -47,7 +47,25 @@ export type Family = {
   /** Section heading. Defaults to eyebrow + h2 + intro. */
   Head?: (p: HeadProps, c: Ctx) => ReactNode;
   sections: SectionRenderers;
+  /**
+   * Other arrangements of the hero this design supports, styled in its own stylesheet under
+   * [data-hero="…"] on the root: "mirror" puts the picture on the other side (on a phone above
+   * the text), "cover" puts the photograph behind the text.
+   */
+  heroVariants?: HeroVariant[];
 };
+
+export type HeroVariant = "mirror" | "cover";
+
+/** Image sizes for the hero photograph: the whole width when it covers the hero. */
+export const heroSizes = (c: Ctx, normal: string) => (c.spec.theme.hero === "cover" && c.fam.heroVariants?.includes("cover") ? "100vw" : normal);
+
+/** The hero arrangement a site gets: only one its design supports; "cover" only with a photograph. */
+export function heroVariantOf(spec: SiteSpec, fam: Pick<Family, "heroVariants">, hasPhoto: boolean): HeroVariant | null {
+  const v = spec.theme.hero;
+  if (!v || !fam.heroVariants?.includes(v)) return null;
+  return v === "cover" && !hasPhoto ? null : v;
+}
 
 export type HeadProps = { kicker?: string; title: string; intro?: string; id?: string };
 
@@ -879,7 +897,7 @@ export function FamilyDocument({ spec: input, opts, fam, css: styles, script }: 
         </a>
         <Notice c={c} />
         {/* The design lives in this element, as in the demo: it clips what is wider than the screen. */}
-        <div className={`demo fam ${fam.root}${c.hasPhotos ? "" : " no-photos"}`}>
+        <div className={`demo fam ${fam.root}${c.hasPhotos ? "" : " no-photos"}`} data-hero={heroVariantOf(spec, fam, spec.images.some((im) => im.key === spec.hero.image && im.license !== "generated" && /^https:\/\//.test(im.src))) ?? undefined}>
           {fam.Header(c)}
           <main id="main">
             {fam.Hero(c)}

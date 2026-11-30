@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Btn, DemoForm, em, heroFacts, Hours, i, Icon, Legal, long, offerWords, Pic, Reach, splitLines, tel, type Ctx, type Family, type Photo, Initial } from "./kit";
+import { Btn, DemoForm, em, heroFacts, Hours, i, Icon, Legal, long, offerWords, Pic, Reach, splitLines, tel, type Ctx, type Family, type Photo, Initial , heroSizes } from "./kit";
 import { NowBadge, TODAY_JS } from "./today";
 
 /**
@@ -398,7 +398,7 @@ function Hero(c: Ctx) {
           {p ? (
             <div className="am-hero-pic">
               <figure>
-                <Pic p={p} eager sizes="(min-width: 980px) 44vw, 92vw" />
+                <Pic p={p} eager sizes={heroSizes(c, "(min-width: 980px) 44vw, 92vw")} />
               </figure>
               {c.spec.business.city ? (
                 <p className="am-hero-tag">
@@ -521,7 +521,21 @@ export const ambacht: Family = {
   accent: "#f26a1b",
   onAccent: "#ffffff",
   css: CSS,
-  extra: "",
+  extra: `
+.d-ambacht[data-hero=mirror] .am-hero-grid>:last-child{order:-1}
+.d-ambacht[data-hero=mirror] .am-hero-pic figure{clip-path:polygon(0 0,100% 0,91% 100%,0 100%)}
+.d-ambacht[data-hero=mirror] .am-hero-pic::after{left:auto;right:0;transform-origin:right}
+@media (min-width:980px){.d-ambacht[data-hero=mirror] .am-hero-grid{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr)}}
+.d-ambacht[data-hero=cover] .am-hero-grid{position:static}
+.d-ambacht[data-hero=cover] .am-hero-grid>*{position:relative;z-index:1}
+.d-ambacht[data-hero=cover] .am-hero-pic{position:absolute;inset:0;z-index:0;animation:none}
+.d-ambacht[data-hero=cover] .am-hero-pic::after,.d-ambacht[data-hero=cover] .am-hero-tag{display:none}
+.d-ambacht[data-hero=cover] .am-hero-pic figure{position:absolute;inset:0;aspect-ratio:auto;border-radius:0;clip-path:none}
+.d-ambacht[data-hero=cover] .am-hero-pic figure::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,36,64,.6),rgba(14,36,64,.85) 50%,rgba(14,36,64,.96))}
+.d-ambacht[data-hero=cover] .am-hero-pic img{scale:1.04;animation:none}
+@media (min-width:980px){.d-ambacht[data-hero=cover] .am-hero-grid{grid-template-columns:minmax(0,1fr)}.d-ambacht[data-hero=cover] .am-hero-grid>:first-child{max-width:min(980px,70%)}.d-ambacht[data-hero=cover] .am-hero-pic figure::after{background:linear-gradient(90deg,rgba(14,36,64,.95),rgba(14,36,64,.74) 55%,rgba(14,36,64,.42))}}
+`,
+  heroVariants: ["mirror", "cover"],
   js: JS + TODAY_JS,
   cls: { wrap: "am-wrap", eyebrow: "am-kick", btn: "am-fill", btnAlt: "am-line", btnText: "am-text" },
   Header,

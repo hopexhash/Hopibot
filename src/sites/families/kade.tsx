@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { CSS } from "./css/construction";
-import { Btn, css, DemoForm, em, heroFacts, hoursRows, i, Icon, Legal, long, offerWords, Pic, tel, type Ctx, type Family, type FormKind, type HeadProps, type Photo, MarkOr } from "./kit";
+import { Btn, css, DemoForm, em, heroFacts, heroSizes, hoursRows, i, Icon, Legal, long, offerWords, Pic, tel, type Ctx, type Family, type FormKind, type HeadProps, type Photo, MarkOr } from "./kit";
 
 /**
  * Kade (demo: /demos/construction). A drawing sheet in concrete grey, black and signal yellow:
@@ -9,6 +9,22 @@ import { Btn, css, DemoForm, em, heroFacts, hoursRows, i, Icon, Legal, long, off
  */
 
 const EXTRA = `
+.d-kade[data-hero=mirror] .k-hero-fig{order:-1}
+@media (min-width:960px){.d-kade[data-hero=mirror] .k-hero-in{grid-template-columns:minmax(0,1fr) minmax(0,1.42fr)}}
+.d-kade[data-hero=cover] .k-hero{background:var(--k);color:var(--w)}
+.d-kade[data-hero=cover] .k-hero-copy,.d-kade[data-hero=cover] .k-figs{position:relative;z-index:2}
+.d-kade[data-hero=cover] .k-hero-fig{position:absolute;inset:0;z-index:0;display:block}
+.d-kade[data-hero=cover] .k-hero-fig::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(17,17,17,.5),rgba(17,17,17,.78) 55%,rgba(17,17,17,.92))}
+.d-kade[data-hero=cover] .k-hero-fig .k-dim,.d-kade[data-hero=cover] .k-title-block,.d-kade[data-hero=cover] .k-stamp{display:none}
+.d-kade[data-hero=cover] .k-hero-photo{position:absolute;inset:0;aspect-ratio:auto;min-height:0}
+.d-kade[data-hero=cover] .k-hero-photo::before{display:none}
+.d-kade[data-hero=cover] .k-hero-photo img{position:absolute;inset:0}
+.d-kade[data-hero=cover] .k-lede{color:rgba(255,255,255,.86)}
+.d-kade[data-hero=cover] .k-hero .k-btn:not(.k-btn-y){border-color:var(--w);color:var(--w)}
+.d-kade[data-hero=cover] .k-hero .k-btn:not(.k-btn-y)::before{background:var(--w)}
+.d-kade[data-hero=cover] .k-hero .k-btn:not(.k-btn-y):not([disabled]):hover{color:var(--k)}
+@media (min-width:960px){.d-kade[data-hero=cover] .k-hero-in{grid-template-columns:minmax(0,1fr)}.d-kade[data-hero=cover] .k-hero-copy{max-width:min(1000px,72%)}.d-kade[data-hero=cover] .k-hero-fig::after{background:linear-gradient(90deg,rgba(17,17,17,.9),rgba(17,17,17,.66) 55%,rgba(17,17,17,.35))}}
+
 .d-kade{--k-sans:"Archivo Wide";--k-narrow:"Archivo Narrow";--fp:clamp(16px,2.4vw,34px);--z-bg2:var(--paper);--z-ink:var(--k);--z-dim:var(--mut);--z-line:var(--line);--z-accent:var(--k);--z-on-accent:var(--y);--z-display:var(--k-narrow),"Arial Narrow",sans-serif;--z-display-weight:700;--z-radius:0;--z-field-radius:0;--z-ico-radius:0;--z-sec:var(--sec);--z-h3:clamp(20px,1.9vw,28px);--z-statement:clamp(25px,3.9vw,64px)}
 .d-kade h2,.d-kade .k-method h2,.d-kade .k-quote h2{--base:clamp(27px,max(6vw,min(7.6vw,33px)),100px);--fit:88vw;font-size:min(var(--base),max(17px,calc(var(--fit) / (var(--wl,8) * .9))));overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:20 9 9;-webkit-hyphenate-limit-before:9;-webkit-hyphenate-limit-after:9}
 .d-kade h2.is-long{--base:clamp(23px,max(4vw,min(6.4vw,28px)),64px);line-height:.98}
@@ -403,7 +419,7 @@ function Hero(c: Ctx) {
           ) : null}
           <div className={`k-hero-photo${p ? "" : " is-plate"}`}>
             {p ? (
-              <Pic p={p} eager sizes="(min-width: 960px) 42vw, 100vw" />
+              <Pic p={p} eager sizes={heroSizes(c, "(min-width: 960px) 42vw, 100vw")} />
             ) : (
               <>
                 <span className="k-plate-mark" aria-hidden="true">
@@ -601,6 +617,7 @@ export const kade: Family = {
   onAccent: "#111111",
   css: CSS,
   extra: EXTRA,
+  heroVariants: ["mirror", "cover"],
   cls: { wrap: "k-wrap", eyebrow: "k-tag", btn: "k-btn k-btn-y", btnAlt: "k-btn k-btn-line", btnText: "k-link" },
   Header,
   Hero,

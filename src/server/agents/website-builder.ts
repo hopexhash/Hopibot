@@ -284,6 +284,21 @@ export const websiteBuilder: AgentHandler = async (ctx) => {
         await ctx.log("info", `Typography ${fonts.display ?? famFonts[0]} with ${fonts.body ?? famFonts[1] ?? famFonts[0]}`, { kind: "website.stage", stage: 4, status: "info" });
       }
     }
+    // Its own hero arrangement within the design: the one its sister sites use least.
+    const famVariants = fixedLook ? familyOf(design.key)?.heroVariants : undefined;
+    if (famVariants?.length) {
+      const options = [null, ...famVariants.filter((v) => v !== "cover" || photoProvider)];
+      const used = await heroesInUse(ctx.organizationId, design.key, project.id);
+      let h = 0;
+      for (const ch of b.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+      const pick = options
+        .map((v, n) => ({ v, n: used.filter((u) => u === v).length, r: (h + n * 7919) % options.length }))
+        .sort((x, y) => x.n - y.n || x.r - y.r)[0].v;
+      if (pick) {
+        spec.theme = { ...spec.theme, hero: pick };
+        await ctx.log("info", `Hero arrangement: ${pick === "cover" ? "photograph behind the text" : "picture on the other side"}`, { kind: "website.stage", stage: 4, status: "info" });
+      }
+    }
     if (fixedLook && brief.brandAccent) {
       const accent = distinctBrandColour(brief.brandAccent, brief.brandAccentSource === "chosen" ? await brandColoursInUse(ctx.organizationId, design.key, project.id) : []);
       spec.theme = { ...spec.theme, brand: { accent } };
@@ -365,6 +380,11 @@ export const websiteBuilder: AgentHandler = async (ctx) => {
                 return o.display.length > 1 || o.body.length > 1
                   ? `Typography: theme.fonts.display (headings) is one of ${o.display.join(", ")}; theme.fonts.body (text) is one of ${o.body.join(", ")}. Now ${cur.spec.theme.fonts?.display ?? o.display[0]} with ${cur.spec.theme.fonts?.body ?? o.body[0] ?? o.display[0]}. To change the fonts, set theme.fonts to faces from these lists only.\n\n`
                   : "";
+              })()}${(() => {
+                const hv = familyOf(design.key)?.heroVariants ?? [];
+                return hv.length
+                  ? `Hero arrangement: theme.hero is ${hv.map((v) => (v === "mirror" ? '"mirror" (picture on the other side)' : '"cover" (photograph behind the text)')).join(" or ")}; leave it out for the design's own arrangement. Now ${cur.spec.theme.hero ?? "the design's own"}.\n\n`
+                  : "";
               })()}`
             : ""
         }Return the modified spec and a short change summary.`,
@@ -411,6 +431,8 @@ export const websiteBuilder: AgentHandler = async (ctx) => {
         radius: design.radius,
         // The business's own brand colour stays with the site (an edit may change it).
         ...(spec.theme?.brand && /^#[0-9a-fA-F]{6}$/.test(spec.theme.brand.accent) ? { brand: { accent: spec.theme.brand.accent } } : {}),
+        // And its hero arrangement, when the design has it.
+        ...(spec.theme?.hero && familyOf(design.key)?.heroVariants?.includes(spec.theme.hero) ? { hero: spec.theme.hero } : {}),
         // So does its typography, when the faces are allowed in this design.
         ...(() => {
           const ff = familyOf(design.key)?.fonts;
@@ -467,6 +489,17 @@ export const websiteBuilder: AgentHandler = async (ctx) => {
   await spawnQc(ctx, b.id, project.id, version.id, next, iteration, type === "refine_design" ? (input.visualRound ?? 1) : (input.visualRound ?? 0));
   return { status: "completed", output: { projectId: project.id, versionId: version.id, versionNo: version.versionNo, mock: isMock } };
 };
+
+/** The hero arrangements of the other websites in the same design (null: the design's own). */
+async function heroesInUse(organizationId: string, design: string, exceptProjectId: string): Promise<(string | null)[]> {
+  const rows = await db()
+    .select({ hero: sql<string | null>`${schema.websiteVersions.spec}->'theme'->>'hero'` })
+    .from(schema.websiteProjects)
+    .innerJoin(schema.websiteVersions, eq(schema.websiteVersions.id, schema.websiteProjects.currentVersionId))
+    .where(and(eq(schema.websiteProjects.organizationId, organizationId), eq(schema.websiteProjects.templateKey, design), isNull(schema.websiteProjects.deletedAt), ne(schema.websiteProjects.id, exceptProjectId)))
+    .limit(50);
+  return rows.map((r) => r.hero ?? null);
+}
 
 /** The section orders of the other websites in the same design. */
 async function sectionOrdersInUse(organizationId: string, design: string, exceptProjectId: string): Promise<string[][]> {

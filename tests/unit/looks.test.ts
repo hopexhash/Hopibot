@@ -153,3 +153,17 @@ describe("section order per business", () => {
     expect(distinctOpening(a, [["menu", "contact"]])).toBe(a);
   });
 });
+
+describe("hero arrangement per business", () => {
+  it("applies only arrangements the design supports, and cover only with a photograph", async () => {
+    const { heroVariantOf } = await import("@/sites/families/kit");
+    const { FAMILIES } = await import("@/sites/families");
+    const spec = (hero?: string) => ({ theme: { hero } }) as never;
+    expect(heroVariantOf(spec("cover"), FAMILIES.kade, true)).toBe("cover");
+    expect(heroVariantOf(spec("cover"), FAMILIES.kade, false)).toBeNull();
+    expect(heroVariantOf(spec("mirror"), FAMILIES.kade, false)).toBe("mirror");
+    expect(heroVariantOf(spec(undefined), FAMILIES.kade, true)).toBeNull();
+    const without = Object.values(FAMILIES).find((f) => !f.heroVariants)!;
+    expect(heroVariantOf(spec("mirror"), without, true)).toBeNull();
+  });
+});
