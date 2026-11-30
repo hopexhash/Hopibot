@@ -140,9 +140,8 @@ export async function placeOrder(raw: unknown): Promise<OrderResult> {
       const settings = await getOrgSettings(orgId);
       const lang = demo.lang === "nl" ? "nl" : "en";
       const ctx = emailContext(settings, lang);
-      const vat = 1 + demo.catalog.vatPct / 100;
       const eur = (c: number) => `€ ${(c / 100).toLocaleString("nl-NL", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-      const totalInc = `${eur(priced.oneTimeCents * vat)}${priced.monthlyCents ? ` + ${eur(priced.monthlyCents * vat)} ${lang === "nl" ? "per maand" : "per month"}` : ""} ${lang === "nl" ? "incl. btw" : "incl. VAT"}`;
+      const totalInc = `${eur(priced.oneTimeCents)}${priced.monthlyCents ? ` + ${eur(priced.monthlyCents)} ${lang === "nl" ? "per maand" : "per month"}` : ""} ${lang === "nl" ? "incl. btw" : "incl. VAT"}`;
       const base = (process.env.APP_URL ?? "https://wearehopi.nl").replace(/\/+$/, "");
       const lines = priced.lines.map((l) => `${l.quantity > 1 ? `${l.quantity} × ` : ""}${l.name}`);
       await Promise.all([
@@ -164,8 +163,8 @@ export async function placeOrder(raw: unknown): Promise<OrderResult> {
         orderId: order.id,
         businessId: demo.business.id,
         customerEmail: input.email,
-        // The customer sees VAT-inclusive totals, so the amount charged includes VAT as well.
-        lines: priced.lines.map((l) => ({ ...l, unitCents: Math.round(l.unitCents * (1 + demo.catalog.vatPct / 100)), name: `${l.name} (incl. ${demo.catalog.vatPct}% ${demo.lang === "fr" ? "TVA" : demo.lang === "en" ? "VAT" : "btw"})` })),
+        // Catalogue prices include VAT: charged as shown.
+        lines: priced.lines.map((l) => ({ ...l, name: `${l.name} (incl. ${demo.catalog.vatPct}% ${demo.lang === "fr" ? "TVA" : demo.lang === "en" ? "VAT" : "btw"})` })),
         successUrl: `${base}/d/${input.slug}?paid=1`,
         cancelUrl: `${base}/d/${input.slug}?cancelled=1#order`,
       });

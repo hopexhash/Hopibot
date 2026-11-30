@@ -18,7 +18,7 @@ export const unsubscribeLink = (token: string) => `${appUrl()}/u/${token}`;
 /** Everything an email needs to know about the sender, from Settings (missing details stay empty). */
 export function emailContext(s: OrgSettings, lang: Lang): EmailContext {
   // Shown to customers, so including btw.
-  const prices = s.catalog.packages.filter((p) => p.enabled && p.priceCents !== null).map((p) => Math.round((p.priceCents as number) * (1 + s.catalog.vatPct / 100)));
+  const prices = s.catalog.packages.filter((p) => p.enabled && p.priceCents !== null).map((p) => p.priceCents as number);
   return {
     lang,
     siteUrl: appUrl(),

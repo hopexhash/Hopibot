@@ -57,16 +57,16 @@ describe("autopilot limits", () => {
 describe("price catalogue", () => {
   it("ships the agreed default prices", () => {
     const price = (list: { key: string; priceCents: number | null }[], k: string) => list.find((x) => x.key === k)?.priceCents;
-    expect([price(DEFAULT_CATALOG.packages, "starter"), price(DEFAULT_CATALOG.packages, "business"), price(DEFAULT_CATALOG.packages, "premium")]).toEqual([29900, 49900, 79900]);
-    expect([price(DEFAULT_CATALOG.plans, "hosting"), price(DEFAULT_CATALOG.plans, "care"), price(DEFAULT_CATALOG.plans, "growth")]).toEqual([4900, 7900, 14900]);
+    expect([price(DEFAULT_CATALOG.packages, "starter"), price(DEFAULT_CATALOG.packages, "business"), price(DEFAULT_CATALOG.packages, "premium")]).toEqual([30000, 50000, 70000]);
+    expect([price(DEFAULT_CATALOG.plans, "hosting"), price(DEFAULT_CATALOG.plans, "care"), price(DEFAULT_CATALOG.plans, "growth")]).toEqual([5000, 8000, 15000]);
     expect(price(DEFAULT_CATALOG.addons, "ordering")).toBeNull();
   });
 
   it("prices orders on the server and keeps one-time and monthly apart", () => {
     const r = priceOrder(DEFAULT_CATALOG, { packageKey: "business", planKey: "care", addons: { pages: 3, logo: 1, ordering: 1, unknown: 2 } });
     if ("error" in r) throw new Error(r.error);
-    expect(r.oneTimeCents).toBe(49900 + 3 * 3900 + 9900);
-    expect(r.monthlyCents).toBe(7900);
+    expect(r.oneTimeCents).toBe(50000 + 3 * 4000 + 10000);
+    expect(r.monthlyCents).toBe(8000);
     expect(r.onRequest).toHaveLength(1);
     expect(r.lines.some((l) => l.key === "unknown")).toBe(false);
   });

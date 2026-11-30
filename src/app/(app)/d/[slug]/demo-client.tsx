@@ -5,7 +5,7 @@ import {
   MessageCircle, Minus, Monitor, PenTool, Plus, Search, ShoppingBag, Smartphone, Sparkles, Type, X, type LucideIcon,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { eur, priceOrder, type Catalog, type CatalogAddon } from "@/lib/catalog";
+import { eur, priceOrder, vatIn, type Catalog, type CatalogAddon } from "@/lib/catalog";
 import type { ClientStrings } from "./strings";
 
 type S = ClientStrings;
@@ -185,9 +185,8 @@ export function Configurator({ slug, catalog, recommended, paymentsLive, busines
   const ok = !("error" in priced);
   const once = ok ? priced.oneTimeCents : 0;
   const monthly = ok ? priced.monthlyCents : 0;
-  const vat = (c: number) => Math.round((c * catalog.vatPct) / 100);
-  /** Every price on this page is shown including VAT; the catalog itself is stored excluding it. */
-  const inc = (c: number) => c + vat(c);
+  /** Catalogue prices include VAT; vat() is the part of a price that is VAT. */
+  const vat = (c: number) => vatIn(c, catalog.vatPct);
   const rec = addons.filter((a) => recommended.includes(a.key));
   const rest = addons.filter((a) => !recommended.includes(a.key));
   const visible = showAll || rec.length === 0 ? [...rec, ...rest] : rec;
@@ -280,7 +279,7 @@ export function Configurator({ slug, catalog, recommended, paymentsLive, busines
               {l.name}
               {l.quantity > 1 && <span className="muted"> × {l.quantity}</span>}
             </span>
-            <span className="flex-none font-semibold">{eur(inc(l.unitCents * l.quantity))}</span>
+            <span className="flex-none font-semibold">{eur(l.unitCents * l.quantity)}</span>
           </li>
         ))}
         {ok &&
@@ -297,7 +296,7 @@ export function Configurator({ slug, catalog, recommended, paymentsLive, busines
             {s.totalOnce} <span className="muted text-[13px] font-medium">{s.inclVat}</span>
           </dt>
           <dd>
-            <Amount cents={once + vat(once)} className="text-[28px] font-semibold font-[family-name:var(--f-display)] tracking-[-0.03em]" />
+            <Amount cents={once} className="text-[28px] font-semibold font-[family-name:var(--f-display)] tracking-[-0.03em]" />
           </dd>
         </div>
         <div className="muted flex justify-between text-[13.5px]">
@@ -315,7 +314,7 @@ export function Configurator({ slug, catalog, recommended, paymentsLive, busines
             {monthLines.map((l) => (
               <li key={l.key} className="flex items-baseline justify-between gap-4 text-[15.5px]">
                 <span>{l.name}</span>
-                <span className="flex-none font-semibold">{eur(inc(l.unitCents))}</span>
+                <span className="flex-none font-semibold">{eur(l.unitCents)}</span>
               </li>
             ))}
           </ul>
@@ -324,7 +323,7 @@ export function Configurator({ slug, catalog, recommended, paymentsLive, busines
               {s.totalMonthly} <span className="muted text-[13px] font-medium">{s.inclVat}</span>
             </span>
             <span>
-              <Amount cents={monthly + vat(monthly)} className="text-[20px] font-semibold font-[family-name:var(--f-display)] tracking-[-0.02em]" />
+              <Amount cents={monthly} className="text-[20px] font-semibold font-[family-name:var(--f-display)] tracking-[-0.02em]" />
             </span>
           </div>
         </div>
@@ -366,7 +365,7 @@ export function Configurator({ slug, catalog, recommended, paymentsLive, busines
                     <Tick />
                   </span>
                   <span className="mt-5 flex items-baseline gap-2">
-                    <span className="text-[44px] font-semibold font-[family-name:var(--f-display)] leading-none tracking-[-0.045em]">{eur(inc(p.priceCents!))}</span>
+                    <span className="text-[44px] font-semibold font-[family-name:var(--f-display)] leading-none tracking-[-0.045em]">{eur(p.priceCents!)}</span>
                     <span className="muted text-[15px] font-medium leading-tight">
                       {s.oneTime}, {s.inclVat}
                     </span>
@@ -399,7 +398,7 @@ export function Configurator({ slug, catalog, recommended, paymentsLive, busines
                       <Tick />
                     </span>
                     <span className="mt-3 flex items-baseline gap-1.5">
-                      <span className="text-[34px] font-semibold font-[family-name:var(--f-display)] leading-none tracking-[-0.04em]">{eur(inc(p.priceCents!))}</span>
+                      <span className="text-[34px] font-semibold font-[family-name:var(--f-display)] leading-none tracking-[-0.04em]">{eur(p.priceCents!)}</span>
                       <span className="muted text-[15px] font-medium leading-tight">
                         {s.perMonth}, {s.inclVat}
                       </span>
@@ -462,7 +461,7 @@ export function Configurator({ slug, catalog, recommended, paymentsLive, busines
                         {a.priceCents === null ? (
                           <span className="muted text-[14.5px] font-medium">{s.onRequest}</span>
                         ) : (
-                          <span className="block text-[16.5px] font-bold">{eur(inc(a.priceCents))}</span>
+                          <span className="block text-[16.5px] font-bold">{eur(a.priceCents)}</span>
                         )}
                         {a.priceCents !== null && a.perUnit && <span className="muted block text-[12.5px] leading-none">{s.per} {a.unit}</span>}
                       </span>
@@ -544,10 +543,10 @@ export function Configurator({ slug, catalog, recommended, paymentsLive, busines
               </span>
               <span className="min-w-0">
                 <span className="block text-[19px] font-semibold font-[family-name:var(--f-display)] leading-tight tracking-[-0.03em]">
-                  <Amount cents={once + vat(once)} />
+                  <Amount cents={once} />
                 </span>
                 <span className="muted block truncate text-[12.5px] font-medium leading-tight">
-                  {monthly > 0 ? `+ ${eur(monthly + vat(monthly), 2)} ${s.perMonthShort} · ` : ""}
+                  {monthly > 0 ? `+ ${eur(monthly)} ${s.perMonthShort} · ` : ""}
                   {s.inclVat}
                 </span>
               </span>

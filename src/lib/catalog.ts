@@ -3,7 +3,7 @@ import { z } from "zod";
 /**
  * Price catalogue: website packages (one-time), care plans (monthly) and add-ons.
  * Defaults live here; every organisation can edit names, prices and availability in
- * Settings → Pricing. Prices are in euro cents, excluding VAT.
+ * Settings → Pricing. Prices are in euro cents, including VAT: what the customer pays.
  */
 
 const item = z.object({
@@ -30,30 +30,30 @@ export type CatalogAddon = Catalog["addons"][number];
 export const DEFAULT_CATALOG: Catalog = {
   vatPct: 21,
   packages: [
-    { key: "starter", name: "Starter", description: "Een professionele one-page website om gevonden en benaderd te worden.", priceCents: 29900, featured: false, enabled: true, features: ["Professionele one-page website", "Geoptimaliseerd voor mobiel", "Basis-SEO", "Contactformulier", "Google Maps-integratie"] },
-    { key: "business", name: "Business", description: "Een complete website met meerdere pagina's die klanten oplevert.", priceCents: 49900, featured: true, enabled: true, features: ["Alles uit Starter", "Tot vijf pagina's", "Uitgebreid ontwerp", "Fotogalerij", "Menu- of dienstenpagina", "Betere lokale vindbaarheid"] },
-    { key: "premium", name: "Premium", description: "Op maat ontworpen en gebouwd om te converteren, met reserveringen of bestellingen.", priceCents: 79900, featured: false, enabled: true, features: ["Alles uit Business", "Op maat ontworpen pagina's", "Koppeling met reserverings- of boekingssysteem", "Geavanceerde conversie-optimalisatie", "Extra inhoudssecties", "Levering met voorrang"] },
+    { key: "starter", name: "Starter", description: "Een professionele one-page website om gevonden en benaderd te worden.", priceCents: 30000, featured: false, enabled: true, features: ["Professionele one-page website", "Geoptimaliseerd voor mobiel", "Basis-SEO", "Contactformulier", "Google Maps-integratie"] },
+    { key: "business", name: "Business", description: "Een complete website met meerdere pagina's die klanten oplevert.", priceCents: 50000, featured: true, enabled: true, features: ["Alles uit Starter", "Tot vijf pagina's", "Uitgebreid ontwerp", "Fotogalerij", "Menu- of dienstenpagina", "Betere lokale vindbaarheid"] },
+    { key: "premium", name: "Premium", description: "Op maat ontworpen en gebouwd om te converteren, met reserveringen of bestellingen.", priceCents: 70000, featured: false, enabled: true, features: ["Alles uit Business", "Op maat ontworpen pagina's", "Koppeling met reserverings- of boekingssysteem", "Geavanceerde conversie-optimalisatie", "Extra inhoudssecties", "Levering met voorrang"] },
   ],
   plans: [
-    { key: "hosting", name: "Hosting & Onderhoud", description: "Uw website online, snel en veilig.", priceCents: 4900, enabled: true, features: ["Hosting", "SSL-certificaat", "Beveiligingsupdates", "Back-ups", "Technische monitoring"] },
-    { key: "care", name: "Website Care", description: "Wij houden uw inhoud voor u up-to-date.", priceCents: 7900, enabled: true, features: ["Alles uit Hosting & Onderhoud", "Maandelijkse inhoudswijzigingen", "Openingstijden bijwerken", "Menu of diensten bijwerken", "Support met voorrang"] },
-    { key: "growth", name: "Growth", description: "Doorlopende verbetering voor meer klanten.", priceCents: 14900, enabled: true, features: ["Alles uit Website Care", "Maandelijkse SEO-verbeteringen", "Prestatierapporten", "Optimalisatie van uw Google Bedrijfsprofiel", "Conversieverbeteringen"] },
+    { key: "hosting", name: "Hosting & Onderhoud", description: "Uw website online, snel en veilig.", priceCents: 5000, enabled: true, features: ["Hosting", "SSL-certificaat", "Beveiligingsupdates", "Back-ups", "Technische monitoring"] },
+    { key: "care", name: "Website Care", description: "Wij houden uw inhoud voor u up-to-date.", priceCents: 8000, enabled: true, features: ["Alles uit Hosting & Onderhoud", "Maandelijkse inhoudswijzigingen", "Openingstijden bijwerken", "Menu of diensten bijwerken", "Support met voorrang"] },
+    { key: "growth", name: "Growth", description: "Doorlopende verbetering voor meer klanten.", priceCents: 15000, enabled: true, features: ["Alles uit Website Care", "Maandelijkse SEO-verbeteringen", "Prestatierapporten", "Optimalisatie van uw Google Bedrijfsprofiel", "Conversieverbeteringen"] },
   ],
   addons: [
-    { key: "logo", name: "Logo-ontwerp", description: "Een logo en kleurenpalet voor uw bedrijf.", priceCents: 9900, kind: "one_time", unit: "", perUnit: false, enabled: true, features: [] },
-    { key: "pages", name: "Extra pagina", description: "Een extra pagina op uw website.", priceCents: 3900, kind: "one_time", unit: "pagina", perUnit: true, enabled: true, features: [] },
-    { key: "booking", name: "Koppeling boekingssysteem", description: "Klanten boeken online een afspraak of tafel.", priceCents: 9900, kind: "one_time", unit: "", perUnit: false, enabled: true, features: [] },
-    { key: "menu", name: "Digitale menukaart", description: "Uw menukaart, makkelijk bij te werken en goed leesbaar op een telefoon.", priceCents: 7900, kind: "one_time", unit: "", perUnit: false, enabled: true, features: [] },
+    { key: "logo", name: "Logo-ontwerp", description: "Een logo en kleurenpalet voor uw bedrijf.", priceCents: 10000, kind: "one_time", unit: "", perUnit: false, enabled: true, features: [] },
+    { key: "pages", name: "Extra pagina", description: "Een extra pagina op uw website.", priceCents: 4000, kind: "one_time", unit: "pagina", perUnit: true, enabled: true, features: [] },
+    { key: "booking", name: "Koppeling boekingssysteem", description: "Klanten boeken online een afspraak of tafel.", priceCents: 10000, kind: "one_time", unit: "", perUnit: false, enabled: true, features: [] },
+    { key: "menu", name: "Digitale menukaart", description: "Uw menukaart, makkelijk bij te werken en goed leesbaar op een telefoon.", priceCents: 8000, kind: "one_time", unit: "", perUnit: false, enabled: true, features: [] },
     { key: "ordering", name: "Online bestellen", description: "Bestellingen voor afhalen en bezorgen via uw eigen website.", priceCents: null, kind: "one_time", unit: "", perUnit: false, enabled: true, features: [] },
-    { key: "multilingual", name: "Meertalige website", description: "Uw website in een extra taal.", priceCents: 9900, kind: "one_time", unit: "taal", perUnit: true, enabled: true, features: [] },
-    { key: "copywriting", name: "Professionele teksten", description: "Alle teksten voor u geschreven.", priceCents: 9900, kind: "one_time", unit: "", perUnit: false, enabled: true, features: [] },
-    { key: "seo", name: "Lokaal SEO-pakket", description: "Gevonden worden door klanten in uw omgeving.", priceCents: 14900, kind: "one_time", unit: "", perUnit: false, enabled: true, features: [] },
-    { key: "gbp", name: "Google Bedrijfsprofiel instellen", description: "Een compleet en geoptimaliseerd Google-profiel.", priceCents: 7900, kind: "one_time", unit: "", perUnit: false, enabled: true, features: [] },
+    { key: "multilingual", name: "Meertalige website", description: "Uw website in een extra taal.", priceCents: 10000, kind: "one_time", unit: "taal", perUnit: true, enabled: true, features: [] },
+    { key: "copywriting", name: "Professionele teksten", description: "Alle teksten voor u geschreven.", priceCents: 10000, kind: "one_time", unit: "", perUnit: false, enabled: true, features: [] },
+    { key: "seo", name: "Lokaal SEO-pakket", description: "Gevonden worden door klanten in uw omgeving.", priceCents: 15000, kind: "one_time", unit: "", perUnit: false, enabled: true, features: [] },
+    { key: "gbp", name: "Google Bedrijfsprofiel instellen", description: "Een compleet en geoptimaliseerd Google-profiel.", priceCents: 8000, kind: "one_time", unit: "", perUnit: false, enabled: true, features: [] },
     { key: "photography", name: "Fotografie", description: "Professionele foto's voor uw website.", priceCents: null, kind: "one_time", unit: "", perUnit: false, enabled: true, features: [] },
-    { key: "email", name: "Zakelijke e-mail instellen", description: "E-mail op uw eigen domeinnaam.", priceCents: 4900, kind: "one_time", unit: "", perUnit: false, enabled: true, features: [] },
+    { key: "email", name: "Zakelijke e-mail instellen", description: "E-mail op uw eigen domeinnaam.", priceCents: 5000, kind: "one_time", unit: "", perUnit: false, enabled: true, features: [] },
     { key: "domain", name: "Domeinregistratie", description: "Wij registreren en koppelen uw domeinnaam.", priceCents: null, kind: "one_time", unit: "", perUnit: false, enabled: true, features: [] },
-    { key: "whatsapp", name: "WhatsApp-koppeling", description: "Klanten sturen u met één tik een bericht.", priceCents: 4900, kind: "one_time", unit: "", perUnit: false, enabled: true, features: [] },
-    { key: "analytics", name: "Statistieken & conversiemeting", description: "Zie hoe bezoekers uw website vinden en gebruiken.", priceCents: 7900, kind: "one_time", unit: "", perUnit: false, enabled: true, features: [] },
+    { key: "whatsapp", name: "WhatsApp-koppeling", description: "Klanten sturen u met één tik een bericht.", priceCents: 5000, kind: "one_time", unit: "", perUnit: false, enabled: true, features: [] },
+    { key: "analytics", name: "Statistieken & conversiemeting", description: "Zie hoe bezoekers uw website vinden en gebruiken.", priceCents: 8000, kind: "one_time", unit: "", perUnit: false, enabled: true, features: [] },
   ],
 };
 
@@ -68,11 +68,9 @@ export const eur = (cents: number, digits?: number) => {
   return new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR", minimumFractionDigits: d, maximumFractionDigits: d }).format(cents / 100);
 };
 
-/** The catalogue as customers see it: every price including btw (prices are stored excluding btw). */
-export function withVat(catalog: Catalog): Catalog {
-  const f = 1 + catalog.vatPct / 100;
-  const inc = <T extends { priceCents: number | null }>(x: T): T => ({ ...x, priceCents: x.priceCents === null ? null : Math.round(x.priceCents * f) });
-  return { ...catalog, packages: catalog.packages.map(inc), plans: catalog.plans.map(inc), addons: catalog.addons.map(inc) };
+/** The btw contained in a price that includes it (prices in the catalogue include btw). */
+export function vatIn(cents: number, vatPct: number) {
+  return cents - Math.round((cents * 100) / (100 + vatPct));
 }
 
 export type OrderSelection = { packageKey: string; planKey?: string | null; addons?: Record<string, number> };
