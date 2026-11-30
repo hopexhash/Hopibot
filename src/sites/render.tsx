@@ -5,6 +5,7 @@ import { designFonts, designForSpec } from "./designs";
 import { fontFaces } from "./fonts";
 import { siteCss } from "./styles";
 import { brandColorway, colorwayOf, recolor, shiftHex } from "./colorways";
+import { swapFonts, validFontChoice } from "./font-pairs";
 import { familyOf } from "./families";
 import { BASE_CSS, BASE_JS } from "./families/base";
 import { KIT_CSS } from "./families/css/kit";
@@ -55,7 +56,10 @@ export function renderSite(spec: SiteSpec, opts: RenderOptions & { assetBase: st
   const fam = base && cw ? { ...base, accent: shiftHex(base.accent, cw), onAccent: shiftHex(base.onAccent, cw) } : base;
   let markup: string;
   if (fam) {
-    const css = fontFaces(opts.assetBase, fam.fonts) + KIT_CSS + fam.css + BASE_CSS + fam.extra;
+    // A business's own typefaces replace the design's, within the faces that suit the design.
+    const fontChoice = validFontChoice(fam.fonts, valid.theme.fonts);
+    const faces = fontChoice ? fam.fonts.map((f, i) => (i === 0 && fontChoice.display ? fontChoice.display : i === 1 && fontChoice.body ? fontChoice.body : f)) : fam.fonts;
+    const css = fontFaces(opts.assetBase, faces) + KIT_CSS + (fontChoice ? swapFonts(fam.css, fam.fonts, fontChoice) : fam.css) + BASE_CSS + (fontChoice ? swapFonts(fam.extra, fam.fonts, fontChoice) : fam.extra);
     markup = renderToStaticMarkup(<FamilyDocument spec={valid} opts={opts} fam={fam} css={css} script={BASE_JS + (fam.js ?? "")} />);
     // A colourway recolours the family's own palette once, in the finished document: its
     // stylesheet, its inline colours, the browser colour and the icon.

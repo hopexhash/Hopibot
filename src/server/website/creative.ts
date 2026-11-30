@@ -34,6 +34,8 @@ export type CreativeBrief = z.infer<typeof creativeBriefSchema> & {
   /** For a site in a fixed design: the business's own brand colour, applied to the design's accent. */
   brandAccent?: string;
   brandAccentSource?: "current_website" | "logo" | "chosen";
+  /** For a site in a fixed design: the typefaces chosen for this business within the design. */
+  fonts?: { display?: string; body?: string };
 };
 
 /** What the most recent sites of this workspace looked like, newest first. */
@@ -103,6 +105,9 @@ const strategySchema = creativeBriefSchema.omit({ identity: true }).extend({
   brandAccent: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   /** Where it comes from: their current website or logo, or chosen for them. */
   brandAccentSource: z.enum(["current_website", "logo", "chosen"]),
+  /** Its typography within the design: one display and one body face from the allowed lists. */
+  fontDisplay: z.string().max(40).optional(),
+  fontBody: z.string().max(40).optional(),
 });
 
 /**
@@ -112,7 +117,7 @@ const strategySchema = creativeBriefSchema.omit({ identity: true }).extend({
  */
 async function planForLook(
   usage: UsageContext,
-  input: { business: { name: string; category: string; city: string | null }; baseDesign: string; research: { profile: unknown; brief: unknown } | null; photos: boolean; model?: string | null; look: { name: string; description: string; accent?: string; avoid?: string[] } },
+  input: { business: { name: string; category: string; city: string | null }; baseDesign: string; research: { profile: unknown; brief: unknown } | null; photos: boolean; model?: string | null; look: { name: string; description: string; accent?: string; avoid?: string[]; fonts?: { display: string[]; body: string[] } } },
   profile: IndustryProfile,
 ): Promise<{ brief: CreativeBrief; costUsd: number; source: "ai" | "fallback"; note?: string }> {
   const fallback = fallbackBrief(input.business, input.baseDesign, [], input.photos);
@@ -140,7 +145,7 @@ Imagery: four English stock-photo search phrases of 2–5 words that fit this bu
 
 Brand colour (brandAccent): the one colour this business is recognised by. It replaces the design's own accent${input.look.accent ? ` (${input.look.accent})` : ""} on buttons, highlights and details; the design's light and dark tones stay. When the research shows a clear brand colour on their current website or in their logo, use exactly that (brandAccentSource current_website or logo). Otherwise choose one that suits this business and its character (brandAccentSource chosen): a clear, saturated colour, not grey, not black.${input.look.avoid?.length ? ` Other businesses in this design already use ${input.look.avoid.join(", ")}: choose a clearly different hue unless their own brand colour is one of these.` : ""}
 
-rationale: one or two sentences on why this structure suits this business.`,
+${input.look.fonts && (input.look.fonts.display.length > 1 || input.look.fonts.body.length > 1) ? `Typography (fontDisplay, fontBody): choose the pairing that suits this business's character, so its site does not look like every other site in this design. Headings (fontDisplay), exactly one of: ${input.look.fonts.display.join(", ")}. Text (fontBody), exactly one of: ${input.look.fonts.body.join(", ")}. The first of each list is the design's own.\n\n` : ""}rationale: one or two sentences on why this structure suits this business.`,
       prompt: [
         `Business: ${input.business.name}${input.business.city ? `, ${input.business.city}` : ""}`,
         `Industry: ${profile.label}. Typical audience: ${profile.audience}. What visitors want: ${profile.goal}.`,
@@ -150,8 +155,8 @@ rationale: one or two sentences on why this structure suits this business.`,
         untrusted("business research", JSON.stringify(input.research ?? {}), 9000),
       ].join("\n\n"),
     });
-    const { brandAccent, brandAccentSource, ...strategy } = res.data;
-    const brief: CreativeBrief = { ...strategy, identity: fallback.identity, brandAccent, brandAccentSource };
+    const { brandAccent, brandAccentSource, fontDisplay, fontBody, ...strategy } = res.data;
+    const brief: CreativeBrief = { ...strategy, identity: fallback.identity, brandAccent, brandAccentSource, fonts: { display: fontDisplay, body: fontBody } };
     brief.architecture = brief.architecture.filter((s) => input.photos || (s.type !== "gallery" && s.type !== "showcase"));
     if (!brief.architecture.some((s) => s.type === "contact")) brief.architecture.push({ type: "contact", purpose: "Get in touch" });
     return { brief, costUsd: res.costUsd, source: "ai" };
@@ -177,7 +182,7 @@ export async function planCreative(
     photos: boolean;
     model?: string | null;
     /** A fixed, hand-designed template: only strategy, structure and imagery are planned. */
-    look?: { name: string; description: string; accent?: string; avoid?: string[] };
+    look?: { name: string; description: string; accent?: string; avoid?: string[]; fonts?: { display: string[]; body: string[] } };
   },
 ): Promise<{ brief: CreativeBrief; costUsd: number; source: "ai" | "fallback"; note?: string }> {
   const profile = industryProfile(input.business.category);

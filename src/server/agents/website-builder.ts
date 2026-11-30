@@ -10,6 +10,7 @@ import { siteSpecSchema, type SiteSpec } from "@/lib/site-spec";
 import { DESIGN_KEYS, getDesign } from "@/sites/designs";
 import { familyOf } from "@/sites/families";
 import { colorwayCount, hueDistance, hueOf, shiftHex } from "@/sites/colorways";
+import { fontOptions, pickFonts, validFontChoice } from "@/sites/font-pairs";
 import { FONT_FAMILIES } from "@/sites/fonts";
 import { db, schema } from "../db";
 import { claudeStructured } from "../integrations/anthropic";
@@ -208,7 +209,7 @@ export const websiteBuilder: AgentHandler = async (ctx) => {
       await ctx.heartbeat();
       const fam = fixedLook ? familyOf(design.key) : null;
       const taken = fixedLook ? await brandColoursInUse(ctx.organizationId, design.key, project.id) : [];
-      const planned = await planCreative(ctx.usage, { business: b, baseDesign: industry.key, research, recent, photos: Boolean(photoProvider), model: ctx.config.model, look: fixedLook ? { name: design.name, description: design.description, accent: fam?.accent, avoid: taken } : undefined });
+      const planned = await planCreative(ctx.usage, { business: b, baseDesign: industry.key, research, recent, photos: Boolean(photoProvider), model: ctx.config.model, look: fixedLook ? { name: design.name, description: design.description, accent: fam?.accent, avoid: taken, fonts: fam ? fontOptions(fam.fonts) : undefined } : undefined });
       brief = planned.brief;
       if (planned.source === "fallback") await ctx.log("warn", `Creative direction could not be generated (${planned.note}); using the built-in direction for this industry.`);
       else plannedByAi = true;
@@ -274,6 +275,15 @@ export const websiteBuilder: AgentHandler = async (ctx) => {
     }
     if (!fixedLook) spec.theme.identity = id;
     // A custom look on the tested design: this business's own brand colour replaces the design's accent.
+    // Its own typography within the design: the planned pairing, or a free one when another site already has it.
+    const famFonts = fixedLook ? familyOf(design.key)?.fonts : undefined;
+    if (famFonts) {
+      const fonts = pickFonts(famFonts, brief.fonts, await fontsInUse(ctx.organizationId, design.key, project.id), b.id);
+      if (fonts.display || fonts.body) {
+        spec.theme = { ...spec.theme, fonts };
+        await ctx.log("info", `Typography ${fonts.display ?? famFonts[0]} with ${fonts.body ?? famFonts[1] ?? famFonts[0]}`, { kind: "website.stage", stage: 4, status: "info" });
+      }
+    }
     if (fixedLook && brief.brandAccent) {
       const accent = distinctBrandColour(brief.brandAccent, brief.brandAccentSource === "chosen" ? await brandColoursInUse(ctx.organizationId, design.key, project.id) : []);
       spec.theme = { ...spec.theme, brand: { accent } };
@@ -350,7 +360,12 @@ export const websiteBuilder: AgentHandler = async (ctx) => {
         system: `You are the Website Builder Agent applying a design change requested by the agency. Modify the existing spec to satisfy the request; keep content, structure and anything not mentioned intact unless the request requires changing it. Do not regenerate from scratch.\n${SPEC_GUIDE}${langRule}`,
         prompt: `Current SiteSpec:\n${JSON.stringify(cur.spec)}\n\nRequested change (from the agency operator):\n${instruction}\n\n${
           fixedLook
-            ? `Colours: the design keeps its own light and dark tones; its accent colour (buttons, highlights, details) is the business's brand colour in theme.brand.accent (#rrggbb)${cur.spec.theme.brand ? `, now ${cur.spec.theme.brand.accent}` : ", not set yet (the design's own accent is used)"}. To change the colour, set theme.brand.accent to the requested colour as a clear, saturated #rrggbb. Other colour values in the theme are ignored.\n\n`
+            ? `Colours: the design keeps its own light and dark tones; its accent colour (buttons, highlights, details) is the business's brand colour in theme.brand.accent (#rrggbb)${cur.spec.theme.brand ? `, now ${cur.spec.theme.brand.accent}` : ", not set yet (the design's own accent is used)"}. To change the colour, set theme.brand.accent to the requested colour as a clear, saturated #rrggbb. Other colour values in the theme are ignored.\n\n${(() => {
+                const o = fontOptions(familyOf(design.key)?.fonts ?? []);
+                return o.display.length > 1 || o.body.length > 1
+                  ? `Typography: theme.fonts.display (headings) is one of ${o.display.join(", ")}; theme.fonts.body (text) is one of ${o.body.join(", ")}. Now ${cur.spec.theme.fonts?.display ?? o.display[0]} with ${cur.spec.theme.fonts?.body ?? o.body[0] ?? o.display[0]}. To change the fonts, set theme.fonts to faces from these lists only.\n\n`
+                  : "";
+              })()}`
             : ""
         }Return the modified spec and a short change summary.`,
       });
@@ -396,6 +411,12 @@ export const websiteBuilder: AgentHandler = async (ctx) => {
         radius: design.radius,
         // The business's own brand colour stays with the site (an edit may change it).
         ...(spec.theme?.brand && /^#[0-9a-fA-F]{6}$/.test(spec.theme.brand.accent) ? { brand: { accent: spec.theme.brand.accent } } : {}),
+        // So does its typography, when the faces are allowed in this design.
+        ...(() => {
+          const ff = familyOf(design.key)?.fonts;
+          const v = ff ? validFontChoice(ff, spec.theme?.fonts) : null;
+          return v ? { fonts: { ...(v.display ? { display: v.display } : {}), ...(v.body ? { body: v.body } : {}) } } : {};
+        })(),
       }
     : { ...spec.theme, design: design.key, template: design.legacy, mode: design.mode, radius: design.radius, font: FONT_FAMILIES.includes(spec.theme.font as never) ? spec.theme.font : design.fonts.display };
   // Real photography: with Pexels or Unsplash connected, image slots get licensed photos chosen for this business.
@@ -446,6 +467,17 @@ export const websiteBuilder: AgentHandler = async (ctx) => {
   await spawnQc(ctx, b.id, project.id, version.id, next, iteration, type === "refine_design" ? (input.visualRound ?? 1) : (input.visualRound ?? 0));
   return { status: "completed", output: { projectId: project.id, versionId: version.id, versionNo: version.versionNo, mock: isMock } };
 };
+
+/** The typography other websites in the same design already use. */
+async function fontsInUse(organizationId: string, design: string, exceptProjectId: string): Promise<{ display?: string; body?: string }[]> {
+  const rows = await db()
+    .select({ fonts: sql<{ display?: string; body?: string } | null>`${schema.websiteVersions.spec}->'theme'->'fonts'` })
+    .from(schema.websiteProjects)
+    .innerJoin(schema.websiteVersions, eq(schema.websiteVersions.id, schema.websiteProjects.currentVersionId))
+    .where(and(eq(schema.websiteProjects.organizationId, organizationId), eq(schema.websiteProjects.templateKey, design), isNull(schema.websiteProjects.deletedAt), ne(schema.websiteProjects.id, exceptProjectId)))
+    .limit(50);
+  return rows.map((r) => r.fonts ?? {});
+}
 
 /** Brand colours other websites in the same design already use (newest first). */
 async function brandColoursInUse(organizationId: string, design: string, exceptProjectId: string): Promise<string[]> {

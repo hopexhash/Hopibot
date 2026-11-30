@@ -111,3 +111,32 @@ describe("brand colour on a design", () => {
     expect(branded).not.toBe(plain);
   });
 });
+
+describe("typography per business", () => {
+  it("every design offers alternatives and keeps a chosen pairing valid", async () => {
+    const { FAMILIES } = await import("@/sites/families");
+    const { fontOptions, pickFonts, validFontChoice } = await import("@/sites/font-pairs");
+    for (const [k, fam] of Object.entries(FAMILIES)) {
+      const o = fontOptions(fam.fonts);
+      expect(o.display[0], k).toBe(fam.fonts[0]);
+      const taken: { display?: string; body?: string }[] = [];
+      const seen = new Set<string>();
+      for (let i = 0; i < 4; i++) {
+        const f = pickFonts(fam.fonts, undefined, taken, `biz-${i}`);
+        if (f.display || f.body) expect(validFontChoice(fam.fonts, f), k).not.toBeNull();
+        seen.add(`${f.display ?? fam.fonts[0]}|${f.body ?? fam.fonts[1]}`);
+        taken.push(f);
+      }
+      expect(seen.size, k).toBe(Math.min(4, o.display.filter((d) => d !== fam.fonts[1]).length * Math.max(1, o.body.length)));
+    }
+  });
+  it("uses the planned faces unless another site already has that pairing", async () => {
+    const { pickFonts, fontOptions } = await import("@/sites/font-pairs");
+    const fonts = ["Playfair Display", "Inter"];
+    const o = fontOptions(fonts);
+    const want = { display: o.display[1], body: o.body[2] };
+    expect(pickFonts(fonts, want, [], "a")).toEqual(want);
+    expect(pickFonts(fonts, want, [want], "a")).not.toEqual(want);
+    expect(pickFonts(fonts, { display: "Comic Sans" }, [], "a").display).not.toBe("Comic Sans");
+  });
+});
