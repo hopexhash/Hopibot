@@ -140,7 +140,7 @@ describe("HTML email", () => {
   });
 });
 
-import { classify, computeRedesignScore, isConcreteProblem, isQualifiedLead, measuredNeeds, type AiAssessment, type Measured } from "@/lib/qualification";
+import { classify, computeRedesignScore, isConcreteProblem, isQualifiedLead, measuredLeadReasons, measuredNeeds, type AiAssessment, type Measured } from "@/lib/qualification";
 import { mockInspection } from "@/server/inspection/qualify";
 
 describe("website redesign qualification", () => {
@@ -183,8 +183,9 @@ describe("website redesign qualification", () => {
     expect(classify(90, twoProblems).qualification).toBe("high_priority");
   });
 
-  it("keeps 55–69 at 'needs review' at best and never qualifies below 55", () => {
-    expect(classify(62, twoProblems).qualification).toBe("review");
+  it("keeps 55–59 at 'needs review', qualifies from 60, never below 55", () => {
+    expect(classify(57, twoProblems).qualification).toBe("review");
+    expect(classify(62, twoProblems).qualification).toBe("qualified");
     expect(classify(50, twoProblems).qualification).toBe("average");
     expect(classify(30, twoProblems).qualification).toBe("good");
     expect(classify(10, twoProblems).qualification).toBe("excellent");
@@ -241,5 +242,21 @@ describe("dead website detection", () => {
   it("makes a confirmed dead website a lead", () => {
     expect(isQualifiedLead("website_down")).toBe(true);
     expect(isQualifiedLead("not_inspected")).toBe(false);
+  });
+});
+
+describe("measured problems make a lead", () => {
+  const ok = { https: true, hasViewportMeta: true, mobileOverflowPx: 0, brokenNavLinks: [], brokenImages: 0, hasTelLink: true, hasMailLink: true, hasForm: true, hasContactLink: true, copyrightYear: 2026, currentYear: 2026, loadMs: 1500, mobileLoadMs: 1800 } as never;
+  it("finds nothing on a healthy website", () => {
+    expect(measuredLeadReasons(ok)).toEqual({ reasons: [], strong: false });
+  });
+  it("counts a slow website, and a very slow one as strong", () => {
+    expect(measuredLeadReasons({ ...(ok as object), mobileLoadMs: 5200 } as never)).toMatchObject({ strong: false, reasons: ["Slow: the page takes 5.2s to load on a phone"] });
+    expect(measuredLeadReasons({ ...(ok as object), mobileLoadMs: 9000 } as never).strong).toBe(true);
+  });
+  it("counts no HTTPS, broken mobile, dead links, no contact and an old copyright", () => {
+    const r = measuredLeadReasons({ ...(ok as object), https: false, hasViewportMeta: false, brokenNavLinks: ["/x"], hasTelLink: false, hasMailLink: false, hasForm: false, hasContactLink: false, copyrightYear: 2022 } as never);
+    expect(r.strong).toBe(true);
+    expect(r.reasons).toHaveLength(5);
   });
 });

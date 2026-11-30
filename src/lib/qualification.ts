@@ -18,7 +18,7 @@ export const AREA_LABEL: Record<RedesignArea, string> = {
 };
 
 /** Fixed thresholds. They are deliberately not configurable: quality over quantity. */
-export const THRESHOLDS = { excellentBelow: 25, goodBelow: 40, averageBelow: 55, qualifiedFrom: 70, highPriorityFrom: 85 } as const;
+export const THRESHOLDS = { excellentBelow: 25, goodBelow: 40, averageBelow: 55, qualifiedFrom: 60, highPriorityFrom: 85 } as const;
 
 export const QUALIFICATIONS = ["excellent", "good", "average", "rejected", "review", "qualified", "high_priority", "website_down", "no_email", "not_inspected"] as const;
 export type Qualification = (typeof QUALIFICATIONS)[number];
@@ -238,6 +238,34 @@ export function computeRedesignScore(m: Measured, ai: AiAssessment): RedesignSco
   }
   const findings = Object.values(needs).flatMap((n) => n.findings);
   return { score: Math.max(0, Math.min(100, score)), areas, exclusion, findings };
+}
+
+/**
+ * Measured problems that cost a business customers, whatever the design looks like (the owner's
+ * rule): any one of them makes the website a lead. "strong" ones also count for a website that
+ * looks excellent. Only facts the browser measured; no opinions.
+ */
+export function measuredLeadReasons(m: Measured): { reasons: string[]; strong: boolean } {
+  const reasons: string[] = [];
+  let strong = false;
+  const load = m.mobileLoadMs ?? m.loadMs;
+  if (load != null && load > 4000) {
+    reasons.push(`Slow: the page takes ${(load / 1000).toFixed(1)}s to load on a phone`);
+    if (load > 8000) strong = true;
+  }
+  if (!m.https) {
+    reasons.push("No HTTPS: browsers mark the site as not secure");
+    strong = true;
+  }
+  if (mobileMeasurablyBroken(m)) {
+    reasons.push(!m.hasViewportMeta ? "No mobile layout: the desktop page is squeezed onto phone screens" : "The page scrolls sideways on a phone");
+    strong = true;
+  }
+  if (m.brokenNavLinks.length) reasons.push(`${m.brokenNavLinks.length} menu link(s) lead to an error page`);
+  if (m.brokenImages > 0) reasons.push(`${m.brokenImages} image(s) fail to load`);
+  if (!m.hasTelLink && !m.hasMailLink && !m.hasForm && !m.hasContactLink) reasons.push("No way to get in touch from the homepage");
+  if (m.copyrightYear && m.copyrightYear <= m.currentYear - 2) reasons.push(`Not maintained: the footer still shows copyright ${m.copyrightYear}`);
+  return { reasons, strong };
 }
 
 export type Verification = { approach: boolean; problems: string[]; reasoning: string };

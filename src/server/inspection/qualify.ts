@@ -1,6 +1,6 @@
 import "../guard";
 import { and, eq } from "drizzle-orm";
-import { classify, computeRedesignScore, measuredNeeds, QUALIFICATION_META, REFERENCE_GOOD_SITES, THRESHOLDS, type AiAssessment, type Measured, type Qualification, type Verification } from "@/lib/qualification";
+import { classify, computeRedesignScore, isQualifiedLead, measuredLeadReasons, measuredNeeds, QUALIFICATION_META, REFERENCE_GOOD_SITES, THRESHOLDS, type AiAssessment, type Measured, type Qualification, type Verification } from "@/lib/qualification";
 import type { UsageContext } from "../costs/usage";
 import { db, schema } from "../db";
 import { domainOf } from "../scoring/lead-score";
@@ -166,6 +166,14 @@ export async function qualifyWebsite(deps: Deps, b: { id: string; name: string; 
   if (c.qualification === "excellent" && assessment.verdict !== "excellent" && assessment.verdict !== "modern") {
     c.qualification = "good";
     c.reason = `Redesign score ${s.score}: a decent website without significant problems, skipped.`;
+  }
+  // The owner's rule: a measured problem that costs customers (slow, not secure, broken on a phone,
+  // dead links, no way to get in touch, not maintained) makes it a lead, also when it looks fine.
+  const lead = measuredLeadReasons(inspection.measured);
+  if (!isQualifiedLead(c.qualification) && lead.reasons.length && (assessment.verdict !== "excellent" || lead.strong)) {
+    c.qualification = "qualified";
+    c.reason = `Qualified on measured problems: ${lead.reasons.slice(0, 3).join("; ")}.`;
+    s.exclusion = null;
   }
   const reason = [s.exclusion ?? c.reason, assessment.summary, verification?.approach && verification.problems.length ? `Problems: ${verification.problems.slice(0, 3).join(" | ")}` : ""].filter(Boolean).join(" ");
   return done(c.qualification, s.score, reason, { areas: s.areas, measured: inspection.measured, assessment, verification, shots: inspection.shots, costUsd: cost });
