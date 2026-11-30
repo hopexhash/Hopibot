@@ -126,6 +126,43 @@ export const LOOKS_OF_CATEGORY: Record<string, string[]> = {
   shop: ["lune", "kiosk", "zondag", "aurum", "linnen", "snuf", "flora", "antipode", "sage"],
 };
 
+/**
+ * Extra light designs per group, so every kind of business has enough light designs to choose
+ * from (websites are light by default): neighbours of the same kind should not look alike.
+ */
+const LIGHT_EXTRA: Record<string, string[]> = {
+  food: ["ostara", "brasa", "zondag", "kiosk", "lune", "maison", "shiro", "sage", "linnen", "meridiaan"],
+  car: ["torque", "kade", "ambacht", "beton", "stroom", "atlas", "helder", "meridiaan", "kinetik"],
+  beauty: ["noord", "sage", "lune", "serene", "helder", "puur", "flora", "maison", "linnen"],
+  trade: ["kade", "ambacht", "stroom", "beton", "helder", "atlas", "meridiaan", "torque"],
+  care: ["helder", "puur", "fjord", "noord", "sage", "serene", "nimbus", "aerden"],
+  pro: ["aerden", "lexis", "ledger", "nimbus", "atlas", "meridiaan", "kinetik", "linnen"],
+  sport: ["pulse", "vigor", "antipode", "kinetik", "torque", "noord", "helder"],
+  shop: ["lune", "kiosk", "zondag", "aurum", "linnen", "snuf", "flora", "sage", "maison"],
+  event: ["vow", "flora", "ostara", "zondag", "voyage", "maison", "lune", "kinetik"],
+};
+const GROUP_OF: Record<string, keyof typeof LIGHT_EXTRA> = {
+  restaurant: "food", italian_restaurant: "food", turkish_restaurant: "food", sushi_restaurant: "food", burger_restaurant: "food", pizzeria: "food", bar: "food", coffee_shop: "food", bakery: "food", street_food: "food", asian_restaurant: "food", food_truck: "food", hotel: "food",
+  car_detailing: "car", car_repair: "car", car_dealer: "car",
+  barbershop: "beauty", hair_salon: "beauty", beauty_salon: "beauty", beauty_clinic: "beauty", tattoo_studio: "beauty",
+  construction: "trade", roofing: "trade", plumber: "trade", electrician: "trade", local_service: "trade", cleaning: "trade", landscaping: "trade",
+  dentist: "care", physiotherapist: "care",
+  real_estate: "pro", architect: "pro", interior_designer: "pro", lawyer: "pro", accountant: "pro", consultant: "pro", marketing_agency: "pro", it_company: "pro", photographer: "pro",
+  gym: "sport", personal_trainer: "sport",
+  jewelry_store: "shop", pet_store: "shop", clothing_store: "shop", shop: "shop",
+  travel_agency: "event", wedding_planner: "event", event_business: "event",
+};
+/** The designs of a category, topped up with light designs of its group to at least seven light ones. */
+function withLightChoice(category: string, list: string[]) {
+  const extra = LIGHT_EXTRA[GROUP_OF[category] ?? "trade"] ?? [];
+  const out = [...list];
+  for (const f of extra) {
+    if (out.filter((x) => !DARK_FAMILIES.has(x)).length >= 7) break;
+    if (!out.includes(f)) out.push(f);
+  }
+  return out;
+}
+
 /** The same, for an industry that a signal in the name refined (a "Sushi" place in the restaurant category). */
 const LOOKS_OF_INDUSTRY: Record<string, string[]> = {
   sushi: LOOKS_OF_CATEGORY.sushi_restaurant,
@@ -175,7 +212,7 @@ export function looksFor(b: { category: string; name: string; text?: string | nu
   const industry = selectIndustry(b);
   const refined = industry.design.key !== (cat?.design ?? "local-service");
   const primary = selectDesign(b).design.key;
-  const list = (refined && LOOKS_OF_INDUSTRY[industry.design.key]) || LOOKS_OF_CATEGORY[b.category] || [];
+  const list = withLightChoice(b.category, (refined && LOOKS_OF_INDUSTRY[industry.design.key]) || LOOKS_OF_CATEGORY[b.category] || []);
   return [primary, ...list.filter((k) => k !== primary)];
 }
 
@@ -199,7 +236,8 @@ export function selectLook(b: { category: string; name: string; city?: string | 
       for (const u of peers) {
         const near = Boolean(city) && norm(u.city) === city;
         if (u.family === family && u.variation === variation) score += near ? 1000 : 100;
-        else if (u.family === family) score += near ? 30 : 8;
+        // Another colourway of the same design still looks alike: prefer a different design.
+        else if (u.family === family) score += near ? 60 : 30;
       }
       const tie = hash(`${b.name}:${family}:${variation}`);
       if (!best || score < best.score || (score === best.score && tie < best.tie)) best = { family, variation, score, tie };
