@@ -58,7 +58,7 @@ export const siteSpecSchema = z.object({
     /** This business's own typefaces on the design (only ones that suit the design are used). */
     fonts: z.object({ display: z.string().max(40).optional(), body: z.string().max(40).optional() }).optional(),
     /** How this site's hero is arranged within the design (absent: the design's own arrangement). */
-    hero: z.enum(["mirror", "cover"]).optional(),
+    hero: z.enum(["mirror", "cover", "split"]).optional(),
     primary: z.string().regex(/^#[0-9a-fA-F]{6}$/),
     accent: z.string().regex(/^#[0-9a-fA-F]{6}$/),
     mode: z.enum(["light", "dark"]),

@@ -739,7 +739,12 @@ export const maison: Family = {
   accent: "#5b1820",
   onAccent: "#f7f1e7",
   css: CSS,
-  extra: EXTRA,
+  extra: EXTRA + `
+.d-maison[data-hero=mirror] .mk-hero-grid{grid-template-areas:"art" "copy" "facts"}
+.d-maison[data-hero=mirror] .mk-hero-fob{right:auto;left:clamp(-8px,-1vw,0px)}
+@media (min-width:980px){.d-maison[data-hero=mirror] .mk-hero-grid{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);grid-template-areas:"art copy" "art facts"}.d-maison[data-hero=mirror] .mk-art{justify-self:start}.d-maison[data-hero=mirror] .mk-hero-copy,.d-maison[data-hero=mirror] .mk-reg{padding-left:clamp(0px,2vw,32px)}}
+`,
+  heroVariants: ["mirror"],
   js: JS + TODAY_JS,
   cls: { wrap: "mk-wrap", eyebrow: "mk-kick", btn: "mk-fill", btnAlt: "mk-alt", btnText: "mk-txt" },
   Header,

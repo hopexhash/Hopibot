@@ -287,7 +287,7 @@ export const websiteBuilder: AgentHandler = async (ctx) => {
     // Its own hero arrangement within the design: the one its sister sites use least.
     const famVariants = fixedLook ? familyOf(design.key)?.heroVariants : undefined;
     if (famVariants?.length) {
-      const options = [null, ...famVariants.filter((v) => v !== "cover" || photoProvider)];
+      const options = [null, ...famVariants.filter((v) => (v !== "cover" && v !== "split") || photoProvider)];
       const used = await heroesInUse(ctx.organizationId, design.key, project.id);
       let h = 0;
       for (const ch of b.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
@@ -296,7 +296,7 @@ export const websiteBuilder: AgentHandler = async (ctx) => {
         .sort((x, y) => x.n - y.n || x.r - y.r)[0].v;
       if (pick) {
         spec.theme = { ...spec.theme, hero: pick };
-        await ctx.log("info", `Hero arrangement: ${pick === "cover" ? "photograph behind the text" : "picture on the other side"}`, { kind: "website.stage", stage: 4, status: "info" });
+        await ctx.log("info", `Hero arrangement: ${pick === "cover" ? "photograph behind the text" : pick === "split" ? "photograph beside the text" : "picture on the other side"}`, { kind: "website.stage", stage: 4, status: "info" });
       }
     }
     if (fixedLook && brief.brandAccent) {
@@ -383,7 +383,7 @@ export const websiteBuilder: AgentHandler = async (ctx) => {
               })()}${(() => {
                 const hv = familyOf(design.key)?.heroVariants ?? [];
                 return hv.length
-                  ? `Hero arrangement: theme.hero is ${hv.map((v) => (v === "mirror" ? '"mirror" (picture on the other side)' : '"cover" (photograph behind the text)')).join(" or ")}; leave it out for the design's own arrangement. Now ${cur.spec.theme.hero ?? "the design's own"}.\n\n`
+                  ? `Hero arrangement: theme.hero is ${hv.map((v) => (v === "mirror" ? '"mirror" (picture on the other side)' : v === "split" ? '"split" (photograph beside the text)' : '"cover" (photograph behind the text)')).join(" or ")}; leave it out for the design's own arrangement. Now ${cur.spec.theme.hero ?? "the design's own"}.\n\n`
                   : "";
               })()}`
             : ""

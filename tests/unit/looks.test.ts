@@ -167,3 +167,16 @@ describe("hero arrangement per business", () => {
     expect(heroVariantOf(spec("mirror"), without, true)).toBeNull();
   });
 });
+
+describe("hero arrangements declared by designs", () => {
+  it("the split arrangement needs a photograph; designs only declare the ones they style", async () => {
+    const { heroVariantOf } = await import("@/sites/families/kit");
+    const { FAMILIES } = await import("@/sites/families");
+    const spec = (hero?: string) => ({ theme: { hero } }) as never;
+    expect(heroVariantOf(spec("split"), FAMILIES.ostara, true)).toBe("split");
+    expect(heroVariantOf(spec("split"), FAMILIES.ostara, false)).toBeNull();
+    expect(heroVariantOf(spec("mirror"), FAMILIES.ostara, true)).toBeNull();
+    for (const f of Object.values(FAMILIES))
+      for (const v of f.heroVariants ?? []) expect(f.extra.includes(`[data-hero=${v}]`), `${f.key} ${v}`).toBe(true);
+  });
+});

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { NowBadge, TODAY_JS } from "./today";
-import { Btn, DemoForm, em, heroFacts, Hours, i, Icon, Legal, long, offerWords, Pic, Reach, splitLines, tel, type Ctx, type Family, type Photo, Initial } from "./kit";
+import { Btn, DemoForm, em, heroFacts, heroSizes, Hours, i, Icon, Legal, long, offerWords, Pic, Reach, splitLines, tel, type Ctx, type Family, type Photo, Initial } from "./kit";
 
 /**
  * Brasa: an original template (no portfolio demo). Casual food with an appetite: warm cream,
@@ -468,7 +468,7 @@ function Hero(c: Ctx) {
             <>
               <span className="br-blob" aria-hidden="true" />
               <figure className="br-frame">
-                <Pic p={p} eager sizes="(min-width: 960px) 42vw, 92vw" />
+                <Pic p={p} eager sizes={heroSizes(c, "(min-width: 960px) 42vw, 92vw")} />
               </figure>
               <Ring c={c} id="br-ring-hero" center={sticker} />
             </>
@@ -581,7 +581,24 @@ export const brasa: Family = {
   accent: "#d9381e",
   onAccent: "#fffaf1",
   css: CSS,
-  extra: "",
+  extra: `
+.d-brasa[data-hero=mirror] .br-hero-grid>.br-art{order:-1}
+.d-brasa[data-hero=mirror] .br-frame{transform:rotate(-2.5deg);box-shadow:-12px 12px 0 var(--ink)}
+.d-brasa[data-hero=mirror] .br-blob{inset:6% 8% -6% -8%}
+@media (min-width:960px){.d-brasa[data-hero=mirror] .br-hero-grid{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}}
+.d-brasa[data-hero=cover] .br-hero{color:var(--paper);background:var(--ink)}
+.d-brasa[data-hero=cover] .br-hero-grid{position:static}
+.d-brasa[data-hero=cover] .br-hero-grid>div:first-child{position:relative;z-index:2}
+.d-brasa[data-hero=cover] .br-art{position:absolute;inset:0;z-index:0;width:auto;justify-self:stretch;align-self:stretch;animation:none}
+.d-brasa[data-hero=cover] .br-blob,.d-brasa[data-hero=cover] .br-art>:not(.br-frame){display:none}
+.d-brasa[data-hero=cover] .br-frame{position:absolute;inset:0;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none;transform:none}
+.d-brasa[data-hero=cover] .br-frame::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(29,23,18,.55),rgba(29,23,18,.8) 50%,rgba(29,23,18,.94))}
+.d-brasa[data-hero=cover] .br-frame img{scale:1.04;animation:none}
+.d-brasa[data-hero=cover] .br-lede{color:rgba(255,250,241,.84)}
+.d-brasa[data-hero=cover] .br-chip,.d-brasa[data-hero=cover] .br-ticket{color:var(--ink)}
+@media (min-width:960px){.d-brasa[data-hero=cover] .br-hero-grid{grid-template-columns:minmax(0,1fr)}.d-brasa[data-hero=cover] .br-hero-grid>div:first-child{max-width:min(940px,68%)}.d-brasa[data-hero=cover] .br-frame::after{background:linear-gradient(90deg,rgba(29,23,18,.92),rgba(29,23,18,.7) 55%,rgba(29,23,18,.35))}}
+`,
+  heroVariants: ["mirror", "cover"],
   js: JS + TODAY_JS,
   cls: { wrap: "br-wrap", eyebrow: "br-kick", btn: "br-fill", btnAlt: "br-line", btnText: "br-text" },
   Header,

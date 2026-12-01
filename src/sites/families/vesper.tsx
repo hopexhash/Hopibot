@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { CSS } from "./css/restaurant";
-import { Btn, css, DemoForm, em, heroFacts, Hours, i, Legal, long, offerWords, Pic, splitLines, tel, type Ctx, type Family, type Photo, Initial, Emblem } from "./kit";
+import { Btn, css, DemoForm, em, heroFacts, heroSizes, Hours, i, Legal, long, offerWords, Pic, splitLines, tel, type Ctx, type Family, type Photo, Initial, Emblem } from "./kit";
 
 /**
  * Vesper (demo: /demos/restaurant). Dark, warm and editorial: a tall serif with italic brass
@@ -9,6 +9,12 @@ import { Btn, css, DemoForm, em, heroFacts, Hours, i, Legal, long, offerWords, P
  */
 
 const EXTRA = `
+.d-vesper[data-hero=split] .v-hero{padding-top:96px}
+.d-vesper[data-hero=split] .v-hero-media{overflow:hidden;position:relative;inset:auto;height:clamp(240px,62vw,440px);margin:0 calc(var(--pad) * -1) 8px}
+.d-vesper[data-hero=split] .v-hero-media::after{background:linear-gradient(180deg,rgba(15,12,10,0) 50%,var(--bg))}
+.d-vesper[data-hero=split] .v-hero-mark{display:none}
+@media (min-width:960px){.d-vesper[data-hero=split] .v-hero{padding-top:140px}.d-vesper[data-hero=split] .v-hero-media{position:absolute;inset:0 0 0 auto;width:46%;height:auto;margin:0}.d-vesper[data-hero=split] .v-hero-media::after{background:linear-gradient(90deg,var(--bg),rgba(15,12,10,0) 24%),linear-gradient(180deg,rgba(15,12,10,.5),rgba(15,12,10,0) 30%)}.d-vesper[data-hero=split] .v-hero-in,.d-vesper[data-hero=split] .v-hero-foot{max-width:50%}.d-vesper[data-hero=split] .v-hero h1{font-size:clamp(48px,6.4vw,116px)}.d-vesper[data-hero=split] .v-hero h1.is-m{font-size:clamp(40px,5vw,88px)}.d-vesper[data-hero=split] .v-hero h1.is-s{font-size:clamp(34px,4vw,68px)}}
+
 .d-vesper{--v-serif:"Cormorant Garamond";--v-sans:"Jost";--z-bg2:var(--bg-2);--z-ink:var(--ink);--z-dim:var(--dim);--z-line:var(--line);--z-accent:var(--brass);--z-on-accent:#14100c;--z-display:var(--v-serif),Georgia,serif;--z-h3:clamp(24px,2.2vw,34px);--z-statement:clamp(32px,4.6vw,78px)}
 .d-vesper h2.is-long{font-size:clamp(34px,4.4vw,72px);line-height:1.04}
 .d-vesper .v-logo{max-width:62vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -134,7 +140,7 @@ function Hero(c: Ctx) {
     <section className={`v-hero${p ? "" : " no-pic"}`}>
       {p ? (
         <div className="v-hero-media">
-          <Pic p={p} eager sizes="100vw" />
+          <Pic p={p} eager sizes={heroSizes(c, "100vw")} />
         </div>
       ) : (
         <span className="v-hero-mark" aria-hidden="true">
@@ -251,6 +257,7 @@ export const vesper: Family = {
   onAccent: "#14100c",
   css: CSS,
   extra: EXTRA,
+  heroVariants: ["split"],
   cls: { wrap: "v-wrap", eyebrow: "v-eyebrow", btn: "v-btn v-btn-fill", btnAlt: "v-btn v-btn-line", btnText: "v-btn v-btn-text" },
   Header,
   Hero,

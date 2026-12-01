@@ -50,21 +50,27 @@ export type Family = {
   /**
    * Other arrangements of the hero this design supports, styled in its own stylesheet under
    * [data-hero="…"] on the root: "mirror" puts the picture on the other side (on a phone above
-   * the text), "cover" puts the photograph behind the text.
+   * the text), "cover" puts the photograph behind the text, "split" (for designs whose own hero
+   * is a full photograph) sets the text on a plain ground with the photograph beside it.
    */
   heroVariants?: HeroVariant[];
 };
 
-export type HeroVariant = "mirror" | "cover";
+export type HeroVariant = "mirror" | "cover" | "split";
 
 /** Image sizes for the hero photograph: the whole width when it covers the hero. */
-export const heroSizes = (c: Ctx, normal: string) => (c.spec.theme.hero === "cover" && c.fam.heroVariants?.includes("cover") ? "100vw" : normal);
+export const heroSizes = (c: Ctx, normal: string) => {
+  const v = c.spec.theme.hero;
+  if (v === "cover" && c.fam.heroVariants?.includes("cover")) return "100vw";
+  if (v === "split" && c.fam.heroVariants?.includes("split")) return "(min-width: 960px) 48vw, 100vw";
+  return normal;
+};
 
 /** The hero arrangement a site gets: only one its design supports; "cover" only with a photograph. */
 export function heroVariantOf(spec: SiteSpec, fam: Pick<Family, "heroVariants">, hasPhoto: boolean): HeroVariant | null {
   const v = spec.theme.hero;
   if (!v || !fam.heroVariants?.includes(v)) return null;
-  return v === "cover" && !hasPhoto ? null : v;
+  return (v === "cover" || v === "split") && !hasPhoto ? null : v;
 }
 
 export type HeadProps = { kicker?: string; title: string; intro?: string; id?: string };

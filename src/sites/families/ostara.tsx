@@ -1,7 +1,7 @@
 import { Fragment, type ReactNode } from "react";
 import type { SiteSection, SiteSpec } from "@/lib/site-spec";
 import { CSS } from "./css/hotel";
-import { Btn, css, DemoForm, em, heroFacts, hoursRows, i, Icon, Legal, long, Pic, tel, type Ctx, type Family, type HeadProps, type Photo, Emblem, MarkOr } from "./kit";
+import { Btn, css, DemoForm, em, heroFacts, heroSizes, hoursRows, i, Icon, Legal, long, Pic, tel, type Ctx, type Family, type HeadProps, type Photo, Emblem, MarkOr } from "./kit";
 
 /**
  * Ostara (demo: /demos/hotel). Linen, terracotta and Roman capitals: a brochure set like a
@@ -10,6 +10,12 @@ import { Btn, css, DemoForm, em, heroFacts, hoursRows, i, Icon, Legal, long, Pic
  */
 
 const EXTRA = `
+.d-ostara[data-hero=split] .t-open-media{overflow:hidden;position:relative;inset:auto;flex:none;height:clamp(240px,62vw,440px);margin-bottom:8px}
+.d-ostara[data-hero=split] .t-open-media::after{background:linear-gradient(180deg,rgba(31,26,23,0) 55%,var(--night))}
+.d-ostara[data-hero=split] .t-open-mark{display:none}
+.d-ostara[data-hero=split] .t-open{padding-top:72px}
+@media (min-width:960px){.d-ostara[data-hero=split] .t-open{padding-top:84px}.d-ostara[data-hero=split] .t-open-media{position:absolute;inset:0 0 0 auto;width:47%;height:auto;margin:0}.d-ostara[data-hero=split] .t-open-media::after{background:linear-gradient(90deg,var(--night),rgba(31,26,23,0) 22%)}.d-ostara[data-hero=split] .t-open-in{width:53%;padding-right:clamp(24px,3vw,48px)}.d-ostara[data-hero=split] .t-open h1.t-open-h{--fit:44vw}.d-ostara[data-hero=split] .t-facts-bar{width:53%}}
+
 .d-ostara{--t-display:"Marcellus";--t-text:"Mulish";--z-bg2:var(--linen);--z-ink:var(--ink);--z-dim:var(--dim);--z-line:var(--line);--z-accent:var(--terra);--z-on-accent:var(--cream);--z-display:var(--t-display),"Times New Roman",serif;--z-sec:var(--sec);--z-h3:clamp(17px,1.4vw,21px);--z-radius:0}
 .d-ostara h2{overflow-wrap:break-word}
 .d-ostara h2 em,.d-ostara h1 em{font-style:normal;color:var(--terra)}
@@ -377,7 +383,7 @@ function Hero(c: Ctx) {
     <section className={`t-open${p ? "" : " no-pic"}`}>
       {p ? (
         <div className="t-open-media">
-          <Pic p={p} eager sizes="100vw" />
+          <Pic p={p} eager sizes={heroSizes(c, "100vw")} />
         </div>
       ) : (
         <Sun c={c} className="t-open-mark" />
@@ -607,6 +613,7 @@ export const ostara: Family = {
   onAccent: "#f7f1e6",
   css: CSS,
   extra: EXTRA,
+  heroVariants: ["split"],
   cls: { wrap: "t-wrap", eyebrow: "t-eyebrow", btn: "t-btn", btnAlt: "t-btn t-btn-line", btnText: "t-link" },
   Header,
   Hero,
