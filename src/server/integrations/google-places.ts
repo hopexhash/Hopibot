@@ -118,7 +118,17 @@ export async function searchPlaces(
         : {}),
       ...(pageToken ? { pageToken } : {}),
     };
-    const json = await call(cred.secret, body, FIELD_MASK);
+    let json: Awaited<ReturnType<typeof call>>;
+    try {
+      json = await call(cred.secret, body, FIELD_MASK);
+    } catch (err) {
+      // A place type Google no longer accepts: search by the text alone rather than not at all.
+      if (!body.includedType || !/invalid included_type/i.test((err as Error).message)) throw err;
+      delete body.includedType;
+      delete body.strictTypeFiltering;
+      q = { ...q, includedType: null };
+      json = await call(cred.secret, body, FIELD_MASK);
+    }
     await recordUsage(ctx, { provider: "google_places", operation: "text_search", costUsd: UNIT_PRICING.google_places_text_search });
     out.push(...(json.places ?? []).map(mapPlace));
     pageToken = json.nextPageToken;

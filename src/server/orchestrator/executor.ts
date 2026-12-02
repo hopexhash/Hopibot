@@ -1,7 +1,8 @@
 import "../guard";
 import { and, count, eq } from "drizzle-orm";
 import { AGENT_META, type AgentKey, type RuntimeKey } from "@/lib/constants";
-import { AgentError } from "../integrations/anthropic";
+import { AgentError, NO_CREDIT } from "../integrations/anthropic";
+import { pushSafely } from "../push";
 import { IntegrationUnavailableError, integrationMode } from "../integrations/credentials";
 import { checkBudget } from "../costs/usage";
 import { db, schema } from "../db";
@@ -161,6 +162,20 @@ export async function executeTask(taskId: string): Promise<"ran" | "skipped" | "
     const retryable =
       err instanceof AgentError ? err.retryable : err instanceof IntegrationUnavailableError ? false : !(e as { code?: string }).code?.startsWith("SSRF");
     const code = (err as { code?: string }).code ?? "ERROR";
+    if (code === NO_CREDIT) {
+      // No credits: not this task's fault. It waits and tries again, without using up its attempts.
+      await log("warn", "Paused: the Anthropic credit balance is empty. Retrying automatically every 20 minutes.", { code, kind: "task.waiting", status: "waiting" });
+      const next = await transitionTask(task.id, "RUNNING", "PENDING", {
+        error: { message: e.message, code, retryable: true },
+        attempts: Math.max(0, claimed.attempts - 1),
+        scheduledAt: new Date(Date.now() + 20 * 60_000),
+      });
+      if (next) await safeEnqueue(next);
+      await warnNoCredit(claimed.organizationId);
+      if (task.runId) await refreshRunStatus(task.runId);
+      clearInterval(hb);
+      return "ran";
+    }
     const canRetry = retryable && claimed.attempts < claimed.maxAttempts;
     await log(canRetry ? "warn" : "error", `${canRetry ? "Attempt failed, will retry" : "Failed"}: ${e.message}`, { code, kind: "task.failed", status: canRetry ? "warning" : "failed" });
     if (canRetry) {
@@ -178,6 +193,14 @@ export async function executeTask(taskId: string): Promise<"ran" | "skipped" | "
   }
   if (task.runId) await refreshRunStatus(task.runId);
   return "ran";
+}
+
+/** One notification per worker per 6 hours while credits are empty. */
+let lastNoCreditWarning = 0;
+async function warnNoCredit(organizationId: string) {
+  if (Date.now() - lastNoCreditWarning < 6 * 3600_000) return;
+  lastNoCreditWarning = Date.now();
+  await pushSafely(organizationId, { title: "Anthropic credits are empty", body: "Research, inspections and website building are paused. They resume by themselves once credits are topped up.", url: "/integrations" }, { kind: "warning" });
 }
 
 async function onTaskFailed(task: TaskRow, message: string) {

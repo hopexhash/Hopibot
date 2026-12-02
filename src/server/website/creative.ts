@@ -1,4 +1,5 @@
 import "../guard";
+import { NO_CREDIT } from "../integrations/anthropic";
 import { and, desc, eq, gt } from "drizzle-orm";
 import { z } from "zod";
 import { industryProfile, type IndustryProfile } from "@/lib/industry-intel";
@@ -164,6 +165,7 @@ ${input.look.fonts && (input.look.fonts.display.length > 1 || input.look.fonts.b
     brief.architecture = distinctOpening(brief.architecture, input.look.orders ?? []);
     return { brief, costUsd: res.costUsd, source: "ai" };
   } catch (err) {
+    if ((err as { code?: string }).code === NO_CREDIT) throw err;
     return { brief: fallback, costUsd: 0, source: "fallback", note: (err as Error).message.slice(0, 160) };
   }
 }
@@ -250,6 +252,7 @@ Imagery: four English stock-photo search phrases of 2–5 words that fit this bu
     if (!brief.architecture.some((s) => s.type === "contact")) brief.architecture.push({ type: "contact", purpose: "Get in touch" });
     return { brief, costUsd: res.costUsd, source: "ai" };
   } catch (err) {
+    if ((err as { code?: string }).code === NO_CREDIT) throw err;
     return { brief: fallbackBrief(input.business, input.baseDesign, input.recent, input.photos), costUsd: 0, source: "fallback", note: (err as Error).message.slice(0, 160) };
   }
 }

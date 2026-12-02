@@ -149,7 +149,7 @@ export const BUSINESS_CATEGORIES = [
   { key: "beauty_salon", label: "Beauty salons", placesType: "beauty_salon", design: "beauty-salon", family: "sage" },
   { key: "car_detailing", label: "Car detailing", placesType: "car_wash", design: "car-detailing", family: "obsidian" },
   { key: "car_repair", label: "Car garages", placesType: "car_repair", design: "garage", family: "obsidian" },
-  { key: "construction", label: "Construction companies", placesType: "general_contractor", design: "construction", family: "kade" },
+  { key: "construction", label: "Construction companies", placesType: null, design: "construction", family: "kade" },
   { key: "cleaning", label: "Cleaning companies", placesType: null, design: "cleaning", family: "helder" },
   { key: "landscaping", label: "Landscapers & gardeners", placesType: null, design: "landscaping", family: "meridiaan" },
   { key: "dentist", label: "Dentists", placesType: "dentist", design: "clinic", family: "helder" },

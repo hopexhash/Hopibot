@@ -256,12 +256,17 @@ export async function claudeToolTurn(ctx: UsageContext, operation: string, p: To
   return message;
 }
 
+/** Error code for an empty Anthropic credit balance: tasks wait and retry, they do not fail. */
+export const NO_CREDIT = "NO_CREDIT";
+
 export function mapAnthropicError(err: unknown): Error {
   if (err instanceof AgentError || err instanceof IntegrationUnavailableError) return err;
   if (err instanceof Anthropic.AuthenticationError) return new AgentError("Anthropic rejected the API key.", "AUTH", false);
   if (err instanceof Anthropic.PermissionDeniedError) return new AgentError("The Anthropic key lacks permission for this model.", "PERMISSION", false);
   if (err instanceof Anthropic.NotFoundError) return new AgentError("The configured Claude model was not found.", "MODEL_NOT_FOUND", false);
   if (err instanceof Anthropic.RateLimitError) return new AgentError("Anthropic rate limit reached.", "RATE_LIMIT", true);
+  // An empty credit balance is temporary: the work waits and resumes once credits are topped up.
+  if (err instanceof Anthropic.APIError && /credit balance is too low/i.test(err.message)) return new AgentError("The Anthropic credit balance is empty. Paused until credits are topped up.", NO_CREDIT, true);
   if (err instanceof Anthropic.BadRequestError) return new AgentError(`Anthropic rejected the request: ${err.message}`, "BAD_REQUEST", false);
   if (err instanceof Anthropic.InternalServerError) return new AgentError("Anthropic API error (5xx).", "UPSTREAM", true);
   if (err instanceof Anthropic.APIConnectionTimeoutError) return new AgentError("The Anthropic request timed out.", "TIMEOUT", true);

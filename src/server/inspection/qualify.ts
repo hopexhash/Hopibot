@@ -5,6 +5,7 @@ import type { UsageContext } from "../costs/usage";
 import { db, schema } from "../db";
 import { domainOf } from "../scoring/lead-score";
 import { assessVisually, calibrationExamples, verifyIndependently } from "./assess";
+import { NO_CREDIT } from "../integrations/anthropic";
 import { inspectSite, type SiteInspection } from "./inspect-site";
 import { confirmUnreachable } from "./reachability";
 
@@ -142,6 +143,8 @@ export async function qualifyWebsite(deps: Deps, b: { id: string; name: string; 
     assessment = a.assessment;
     cost += a.costUsd;
   } catch (err) {
+    // No credits: the inspection waits and runs again later instead of leaving the lead uninspected.
+    if ((err as { code?: string }).code === NO_CREDIT) throw err;
     return done("not_inspected", 0, `The visual assessment could not run (${(err as Error).message.slice(0, 140)}).`, { measured: inspection.measured, shots: inspection.shots }, false);
   }
   const s = computeRedesignScore(inspection.measured, assessment);
@@ -157,6 +160,7 @@ export async function qualifyWebsite(deps: Deps, b: { id: string; name: string; 
       cost += v.costUsd;
       await step(`Independent check: ${v.verification.approach ? "yes, worth approaching" : "no, not worth approaching"}. ${v.verification.reasoning}`, "verified", "info");
     } catch (err) {
+      if ((err as { code?: string }).code === NO_CREDIT) throw err;
       await deps.log("warn", `Verification could not run for ${b.name}: ${(err as Error).message.slice(0, 140)}`);
     }
   }
