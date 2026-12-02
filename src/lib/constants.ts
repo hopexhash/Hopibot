@@ -149,7 +149,7 @@ export const BUSINESS_CATEGORIES = [
   { key: "beauty_salon", label: "Beauty salons", placesType: "beauty_salon", design: "beauty-salon", family: "sage" },
   { key: "car_detailing", label: "Car detailing", placesType: "car_wash", design: "car-detailing", family: "obsidian" },
   { key: "car_repair", label: "Car garages", placesType: "car_repair", design: "garage", family: "obsidian" },
-  { key: "construction", label: "Construction companies", placesType: null, design: "construction", family: "kade" },
+  { key: "construction", label: "Construction companies", placesType: null, design: "construction", family: "beton" },
   { key: "cleaning", label: "Cleaning companies", placesType: null, design: "cleaning", family: "helder" },
   { key: "landscaping", label: "Landscapers & gardeners", placesType: null, design: "landscaping", family: "meridiaan" },
   { key: "dentist", label: "Dentists", placesType: "dentist", design: "clinic", family: "helder" },
@@ -169,7 +169,7 @@ export const BUSINESS_CATEGORIES = [
   { key: "tattoo_studio", label: "Tattoo studios", placesType: null, design: "barbershop", family: "forge" },
   { key: "photographer", label: "Photography studios", placesType: null, design: "studio", family: "antipode" },
   { key: "car_dealer", label: "Car dealerships", placesType: "car_dealer", design: "garage", family: "obsidian" },
-  { key: "roofing", label: "Roofing companies", placesType: "roofing_contractor", design: "construction", family: "kade" },
+  { key: "roofing", label: "Roofing companies", placesType: "roofing_contractor", design: "construction", family: "beton" },
   { key: "architect", label: "Architects", placesType: null, design: "estate", family: "monolith" },
   { key: "interior_designer", label: "Interior designers", placesType: null, design: "estate", family: "meridiaan" },
   { key: "travel_agency", label: "Travel agencies", placesType: "travel_agency", design: "studio", family: "voyage" },
@@ -179,7 +179,7 @@ export const BUSINESS_CATEGORIES = [
   { key: "jewelry_store", label: "Jewellers & watchmakers", placesType: "jewelry_store", design: "studio", family: "aurum" },
   { key: "pet_store", label: "Pet shops & groomers", placesType: "pet_store", design: "studio", family: "snuf" },
   { key: "shop", label: "Shops & web shops", placesType: "store", design: "studio", family: "lune" },
-  { key: "local_service", label: "Local service businesses", placesType: null, design: "local-service", family: "kade" },
+  { key: "local_service", label: "Local service businesses", placesType: null, design: "local-service", family: "helder" },
 ] as const;
 export type CategoryKey = (typeof BUSINESS_CATEGORIES)[number]["key"];
 

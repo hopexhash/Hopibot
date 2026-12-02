@@ -132,7 +132,7 @@ describe("template library", () => {
     expect(look("car_repair", "Pizza Auto Service").key).toBe("obsidian");
     expect(look("local_service", "Hoveniersbedrijf Groen").key).toBe("meridiaan");
     expect(look("plumber", "Loodgieter Bakker").key).toBe("ambacht");
-    expect(look("unknown_category", "Iets Anders").key).toBe("kade");
+    expect(look("unknown_category", "Iets Anders").key).toBe("helder");
     // Every category has a look, and every look is a demo design.
     for (const c of BUSINESS_CATEGORIES) expect(look(c.key, "Voorbeeld").demo, c.key).toBeTruthy();
     // The content of a site still follows the business's own industry, whatever the look.

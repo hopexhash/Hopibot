@@ -303,7 +303,7 @@ export const LANDINGS: Landing[] = [
         list: ["Een opvallend, eigen ontwerp", "Diensten en werkgebied in één oogopslag", "Vaste belknop op de telefoon", "Offerteformulier voor grotere klussen", "Ruimte voor erkenningen en foto's van je werk", "Een basis om gevonden te worden op 'loodgieter' plus je plaats"],
       },
     ],
-    work: "construction",
+    work: "real-estate",
     addons: ["whatsapp", "seo", "gbp", "pages"],
     addonsTitle: "Veel gekozen door installateurs",
     faq: [
@@ -338,7 +338,7 @@ export const LANDINGS: Landing[] = [
         list: ["Een betrouwbaar, eigen ontwerp", "Projectenoverzicht met foto's", "Diensten per type werk", "Offerteformulier bovenaan en onderaan", "Ruimte voor keurmerken en garanties", "Een basis om gevonden te worden op 'aannemer' of 'bouwbedrijf' plus je regio"],
       },
     ],
-    work: "construction",
+    work: "real-estate",
     addons: ["pages", "photography", "seo", "copywriting"],
     addonsTitle: "Veel gekozen door bouwbedrijven",
     faq: [

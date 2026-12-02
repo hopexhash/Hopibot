@@ -2,7 +2,7 @@ import { and, desc, eq, isNull } from "drizzle-orm";
 import Link from "next/link";
 import { PageHeader } from "@/components/app/page";
 import { BUSINESS_CATEGORIES } from "@/lib/constants";
-import { LOOKS_OF_CATEGORY } from "@/lib/design-select";
+import { LOOKS_OF_CATEGORY, RETIRED_FAMILIES } from "@/lib/design-select";
 import { hasRole, requireAuth } from "@/server/auth";
 import { db, schema } from "@/server/db";
 import { COLORWAYS } from "@/sites/colorways";
@@ -29,7 +29,7 @@ const SECTOR_OF: Record<string, string> = {
 const SECTORS = [...new Set(Object.values(SECTOR_OF))];
 
 function templates(): GalleryTemplate[] {
-  return FAMILY_DESIGNS.filter((d) => FAMILIES[d.key]).map((d) => {
+  return FAMILY_DESIGNS.filter((d) => FAMILIES[d.key] && !RETIRED_FAMILIES.has(d.key)).map((d) => {
     const first = BUSINESS_CATEGORIES.filter((c) => c.family === d.key);
     const also = BUSINESS_CATEGORIES.filter((c) => c.family !== d.key && (LOOKS_OF_CATEGORY[c.key] ?? []).includes(d.key));
     return {

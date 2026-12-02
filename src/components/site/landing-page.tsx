@@ -16,9 +16,9 @@ import { SiteHeader } from "./site-client";
 
 /** Preview shown in the hero of pages that are not about one industry. */
 const VISUAL: Record<string, [browser: string, phone: string]> = {
-  "/website-laten-maken": ["construction", "beauty-salon"],
+  "/website-laten-maken": ["real-estate", "beauty-salon"],
   "/website-laten-maken/zzp": ["creative-agency", "fitness"],
-  "/website-laten-maken/mkb": ["dental", "construction"],
+  "/website-laten-maken/mkb": ["dental", "fitness"],
   "/website-onderhoud": ["automotive", "dental"],
   "/website-redesign": ["real-estate", "automotive"],
   "/webdesign": ["creative-agency", "hotel"],

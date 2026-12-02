@@ -193,3 +193,15 @@ describe("research text does not move a specific category", () => {
     expect(selectIndustry({ category: "restaurant", name: "De Hoek", text: "verse sushi en sashimi" }).design.key).toBe("sushi");
   });
 });
+
+describe("retired designs", () => {
+  it("no business category can get a retired design (Kade, Torque)", async () => {
+    const { selectLook, looksFor, RETIRED_FAMILIES } = await import("@/lib/design-select");
+    const { BUSINESS_CATEGORIES } = await import("@/lib/constants");
+    for (const c of BUSINESS_CATEGORIES) {
+      expect(RETIRED_FAMILIES.has(c.family), c.key).toBe(false);
+      for (const f of looksFor({ category: c.key, name: "Test" })) expect(RETIRED_FAMILIES.has(f), `${c.key}: ${f}`).toBe(false);
+      for (const tone of ["light", "dark"] as const) expect(RETIRED_FAMILIES.has(selectLook({ category: c.key, name: "Test" }, [], tone).design.key), c.key).toBe(false);
+    }
+  });
+});

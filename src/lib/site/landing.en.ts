@@ -292,7 +292,7 @@ export const LANDINGS_EN: Landing[] = [
         list: ["A striking design of your own", "Services and service area at a glance", "A fixed call button on the phone", "A quote form for bigger jobs", "Room for accreditations and photos of your work", "A foundation for being found on 'plumber' plus your town"],
       },
     ],
-    work: "construction",
+    work: "real-estate",
     addons: ["whatsapp", "seo", "gbp", "pages"],
     addonsTitle: "Popular with installers",
     faq: [
@@ -330,7 +330,7 @@ export const LANDINGS_EN: Landing[] = [
         list: ["A reliable design of your own", "A project overview with photos", "Services per type of work", "A quote form at the top and bottom", "Room for quality marks and guarantees", "A foundation for being found on 'contractor' or 'construction company' plus your region"],
       },
     ],
-    work: "construction",
+    work: "real-estate",
     addons: ["pages", "photography", "seo", "copywriting"],
     addonsTitle: "Popular with construction companies",
     faq: [

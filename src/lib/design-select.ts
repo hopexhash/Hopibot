@@ -41,7 +41,7 @@ const LOOK_OF_INDUSTRY: Record<string, string> = {
   "luxury-restaurant": "vesper", "modern-italian": "vesper", "turkish-restaurant": "vesper", sushi: "vesper", burger: "brasa", pizzeria: "brasa",
   "street-food": "brasa", "fine-dining": "vesper", "asian-fusion": "vesper", "food-truck": "brasa", barbershop: "vesper",
   "coffee-shop": "zondag", bakery: "zondag", "hair-salon": "sage", "beauty-salon": "sage", "car-detailing": "obsidian", garage: "obsidian",
-  construction: "kade", "local-service": "kade", cleaning: "helder", clinic: "helder", landscaping: "meridiaan", estate: "meridiaan",
+  construction: "beton", "local-service": "helder", cleaning: "helder", clinic: "helder", landscaping: "meridiaan", estate: "meridiaan",
 };
 
 /** The look of a business: the demo design its website is built in. */
@@ -49,7 +49,7 @@ export function selectDesign(b: { category: string; name: string; text?: string 
   const cat = BUSINESS_CATEGORIES.find((c) => c.key === b.category);
   const industry = selectIndustry(b);
   const refined = industry.design.key !== (cat?.design ?? "local-service");
-  const key = (refined && LOOK_OF_INDUSTRY[industry.design.key]) || cat?.family || "kade";
+  const key = (refined && LOOK_OF_INDUSTRY[industry.design.key]) || cat?.family || "helder";
   const design = getDesign(key);
   return { design, reason: `${design.name} design: ${refined ? industry.reason : `the look for ${cat?.label.toLowerCase() ?? "local businesses"}`}` };
 }
@@ -96,16 +96,16 @@ export const LOOKS_OF_CATEGORY: Record<string, string[]> = {
   hair_salon: ["sage", "noord", "lune", "helder", "ostara", "cutline"],
   beauty_salon: ["sage", "noord", "lune", "serene", "helder", "ostara", "flora"],
   beauty_clinic: ["sage", "serene", "puur", "noord", "velours", "helder", "lune"],
-  car_detailing: ["obsidian", "apex", "forge", "ambacht", "kade"],
-  car_repair: ["obsidian", "ambacht", "apex", "kade", "forge"],
+  car_detailing: ["obsidian", "apex", "forge", "ambacht"],
+  car_repair: ["obsidian", "ambacht", "apex", "forge"],
   car_dealer: ["obsidian", "apex", "meridiaan", "forge"],
-  construction: ["kade", "beton", "ambacht", "monolith", "atlas", "meridiaan", "aerden", "forge"],
-  roofing: ["kade", "beton", "ambacht", "atlas", "monolith", "meridiaan", "forge"],
-  plumber: ["ambacht", "stroom", "kade", "helder", "meridiaan"],
-  electrician: ["ambacht", "stroom", "kade", "helder", "veldwerk"],
-  local_service: ["kade", "ambacht", "stroom", "helder", "beton", "meridiaan"],
+  construction: ["beton", "ambacht", "monolith", "atlas", "meridiaan", "aerden", "forge"],
+  roofing: ["beton", "ambacht", "atlas", "monolith", "meridiaan", "forge"],
+  plumber: ["ambacht", "stroom", "helder", "meridiaan"],
+  electrician: ["ambacht", "stroom", "helder", "veldwerk"],
+  local_service: ["ambacht", "stroom", "helder", "beton", "meridiaan"],
   cleaning: ["helder", "fjord", "nimbus", "sage", "stroom", "ambacht"],
-  landscaping: ["meridiaan", "flora", "ambacht", "atlas", "kade", "sage"],
+  landscaping: ["meridiaan", "flora", "ambacht", "atlas", "sage"],
   dentist: ["helder", "puur", "fjord", "noord", "sage", "serene", "aerden"],
   physiotherapist: ["helder", "puur", "noord", "fjord", "sage", "serene", "pulse", "forge", "vigor"],
   real_estate: ["meridiaan", "ivoor", "atlas", "aerden", "lune"],
@@ -136,9 +136,9 @@ export const LOOKS_OF_CATEGORY: Record<string, string[]> = {
  */
 const LIGHT_EXTRA: Record<string, string[]> = {
   food: ["ostara", "brasa", "zondag", "kiosk", "lune", "maison", "shiro", "sage", "linnen", "meridiaan"],
-  car: ["kade", "ambacht", "beton", "stroom", "atlas", "helder", "meridiaan", "kinetik"],
+  car: ["ambacht", "beton", "stroom", "atlas", "helder", "meridiaan", "kinetik"],
   beauty: ["noord", "sage", "lune", "serene", "helder", "puur", "flora", "maison", "linnen"],
-  trade: ["kade", "ambacht", "stroom", "beton", "helder", "atlas", "meridiaan"],
+  trade: ["ambacht", "stroom", "beton", "helder", "atlas", "meridiaan"],
   care: ["helder", "puur", "fjord", "noord", "sage", "serene", "nimbus", "aerden"],
   pro: ["aerden", "lexis", "ledger", "nimbus", "atlas", "meridiaan", "kinetik", "linnen"],
   sport: ["pulse", "vigor", "antipode", "kinetik", "noord", "helder"],
@@ -191,11 +191,17 @@ const LOOKS_OF_INDUSTRY: Record<string, string[]> = {
  * Designs whose pages are mostly dark (measured on the rendered designs: more than half of the page
  * is dark). Websites are light by default; these are used when the owner chooses dark mode.
  */
+/**
+ * Designs no longer given to new sites (the owner judged them not good enough). Sites that
+ * already have one keep it; they are hidden from the template library.
+ */
+export const RETIRED_FAMILIES = new Set(["kade", "torque"]);
+
 export const DARK_FAMILIES = new Set(["obsidian", "velours", "apex", "veldwerk", "vesper", "skyline", "frame", "monolith", "forge", "cutline", "ivoor", "etoile"]);
 export type Tone = "light" | "dark";
 export const toneOf = (family: string): Tone => (DARK_FAMILIES.has(family) ? "dark" : "light");
 /** When no design of the wanted tone suits the category: calm, versatile ones of that tone. */
-const FALLBACK: Record<Tone, string[]> = { light: ["helder", "kade", "meridiaan", "ambacht", "atlas"], dark: ["monolith", "vesper", "obsidian", "veldwerk", "frame"] };
+const FALLBACK: Record<Tone, string[]> = { light: ["helder", "meridiaan", "ambacht", "atlas"], dark: ["monolith", "vesper", "obsidian", "veldwerk", "frame"] };
 
 /** A look: one of the demo designs, in its original colours (variation 0) or one of its colourways. */
 export type Look = { family: string; variation: number };
@@ -248,7 +254,7 @@ export function selectLook(b: { category: string; name: string; city?: string | 
     }
   });
   const pick = best as { family: string; variation: number; score: number } | null;
-  const design = getDesign(pick?.family ?? families[0] ?? "kade");
+  const design = getDesign(pick?.family ?? families[0] ?? "helder");
   const variation = pick?.variation ?? 0;
   const sameKind = peers.length;
   const colours = colorwayName(design.key, variation);
