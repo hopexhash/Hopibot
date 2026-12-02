@@ -48,3 +48,4 @@ dump.rdb
 /test-results/
 /playwright-report/
 public/site-assets/templates/
+public/site-assets/showcase/

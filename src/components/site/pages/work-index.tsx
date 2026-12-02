@@ -1,7 +1,6 @@
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { DemoPreview } from "@/components/site/demo-preview";
 import { ContactSection, CtaBand, JsonLd, SiteFooter } from "@/components/site/parts";
 import { SiteHeader } from "@/components/site/site-client";
 import { Words } from "@/components/site/split";
@@ -9,7 +8,7 @@ import type { Locale } from "@/lib/site/i18n";
 import { allProjects, inLang, projectPathIn } from "@/lib/site/projects";
 import { breadcrumbLd } from "@/lib/site/seo";
 import { seoMeta } from "@/lib/site/seo-meta";
-import { demoHref } from "@/lib/site/work";
+import { demoHref, shot } from "@/lib/site/work";
 import { getSiteData } from "@/server/site";
 import "@/components/site/work.css";
 
@@ -31,13 +30,14 @@ const T = {
     demos: "demo-websites",
     h1: "Werk dat blijft hangen",
     lead: (n: string) =>
-      `${capital(n)} complete websites, elk met een eigen ontwerp, eigen letters en een eigen karakter. Het zijn demo's: wij ontwierpen en bouwden ze voor fictieve bedrijven, om te laten zien wat we leveren. Het zijn geen klantprojecten. Elke website werkt echt, dus klik gerust door alle pagina-onderdelen, ook op je telefoon.`,
+      `${capital(n)} complete websites, elk met een eigen ontwerp, eigen letters en een eigen karakter. Het zijn demo's: wij ontwierpen en bouwden ze voor fictieve bedrijven, om te laten zien wat we leveren. Het zijn geen klantprojecten. Twaalf branches, twaalf ontwerprichtingen. Elke website werkt echt: open hem en klik door alle onderdelen, ook op je telefoon.`,
     index: "Alle demo's",
     list: "Demo-websites",
     demo: "Demo",
     concept: "Ontwerpconcept",
     type: "Typografie",
-    live: "Bekijk live demo",
+    live: "Bekijk demo",
+    view: "Open demo",
     want: "Ik wil deze website",
     more: "Over dit ontwerp",
     band: "Jouw website als volgende?",
@@ -50,13 +50,14 @@ const T = {
     demos: "demo websites",
     h1: "Work that sticks",
     lead: (n: string) =>
-      `${capital(n)} complete websites, each with its own design, its own typefaces and its own character. They are demos: we designed and built them for fictional businesses to show what we deliver. They are not client projects. Every website really works, so feel free to click through all the sections, on your phone too. The demo websites themselves are in Dutch.`,
+      `${capital(n)} complete websites, each with its own design, its own typefaces and its own character. They are demos: we designed and built them for fictional businesses to show what we deliver. They are not client projects. Twelve industries, twelve design directions. Every website really works: open it and click through every part, on your phone too. The demo websites themselves are in Dutch.`,
     index: "All demos",
     list: "Demo websites",
     demo: "Demo",
     concept: "Design concept",
     type: "Typography",
-    live: "View live demo",
+    live: "View demo",
+    view: "Open demo",
     want: "I want this website",
     more: "About this design",
     band: "Your website next?",
@@ -98,46 +99,56 @@ export async function WorkIndexPage({ lang }: { lang: Locale }) {
           </div>
         </section>
 
-        <section className="pf-list" aria-label={t.list}>
-          {projects.map((p, i) => (
-            <article key={p.key} id={p.key} className="pf" style={{ "--tone": p.tone, "--on": p.on } as CSSProperties}>
-              <div className="pf-media" data-in data-p>
-                <DemoPreview slug={p.key} name={p.work.name} mode="card" eager={i === 0} />
-              </div>
-              <div className="pf-info">
-                <p className="mono pf-n">
-                  <span>{String(i + 1).padStart(2, "0")}</span> / {String(projects.length).padStart(2, "0")} · {t.demo}
-                </p>
-                <h2>{p.work.name}</h2>
-                <p className="mono pf-cat">
-                  {p.industry} · {p.city}
-                </p>
-                <p className="pf-line">{p.line}</p>
-                <p className="pf-sum">{p.summary}</p>
-                <dl className="pf-facts">
-                  <div>
-                    <dt className="mono">{t.concept}</dt>
-                    <dd>{p.idea}</dd>
-                  </div>
-                  <div>
-                    <dt className="mono">{t.type}</dt>
-                    <dd>{p.type}</dd>
-                  </div>
-                </dl>
-                <div className="pf-actions">
-                  <a href={demoHref(p.key)} target="_blank" rel="noopener" className="btn btn-dark" data-track="portfolio_click" data-track-label={p.key} data-track-location={path}>
-                    {t.live} <ArrowUpRight aria-hidden="true" />
+        <section className="sg" aria-label={t.list}>
+          <div className="sg-grid">
+            {projects.map((p, i) => {
+              const href = demoHref(p.key);
+              const wide = Math.floor(i / 2) % 2 === 0 ? i % 2 === 0 : i % 2 === 1;
+              return (
+                <article key={p.key} id={p.key} className={`sg-card${wide ? " is-wide" : ""}`} style={{ "--tone": p.tone, "--on": p.on } as CSSProperties} data-in>
+                  <a href={href} target="_blank" rel="noopener" className="sg-shot" data-track="portfolio_click" data-track-label={p.key} data-track-location={path} aria-label={`${t.live}: ${p.work.name}`} data-cursor={t.view}>
+                    <span className="sg-frame">
+                      <img
+                        className="sg-desk"
+                        src={shot(p.key, "d-1440")}
+                        srcSet={`${shot(p.key, "d-720")} 720w, ${shot(p.key, "d-1440")} 1440w`}
+                        sizes={wide ? "(min-width: 1000px) 58vw, 100vw" : "(min-width: 1000px) 40vw, 100vw"}
+                        alt=""
+                        width={1440}
+                        height={900}
+                        loading={i < 2 ? "eager" : "lazy"}
+                        fetchPriority={i === 0 ? "high" : undefined}
+                        decoding="async"
+                      />
+                    </span>
+                    <span className="sg-phone" aria-hidden="true">
+                      <img src={shot(p.key, "m-390")} alt="" width={390} height={844} loading="lazy" decoding="async" />
+                    </span>
+                    <span className="sg-pill mono" aria-hidden="true">
+                      {t.view} <ArrowUpRight />
+                    </span>
                   </a>
-                  <Link href={`${projectPathIn(p.key, lang)}#contact`} className="btn btn-accent" data-track="cta_click" data-track-label={`get-${p.key}`} data-track-location={path} data-pt={p.work.name}>
-                    {t.want} <ArrowRight aria-hidden="true" />
-                  </Link>
-                </div>
-                <Link href={projectPathIn(p.key, lang)} className="pf-more mono" data-pt={p.work.name}>
-                  {t.more}
-                </Link>
-              </div>
-            </article>
-          ))}
+                  <div className="sg-meta">
+                    <p className="sg-n mono">
+                      <span>{String(i + 1).padStart(2, "0")}</span>
+                      <i aria-hidden="true" />
+                      {p.industry}
+                    </p>
+                    <h2 className="sg-name">{p.work.name}</h2>
+                    <p className="sg-line">{p.line}</p>
+                    <div className="sg-actions">
+                      <a href={href} target="_blank" rel="noopener" className="btn btn-dark" data-track="portfolio_click" data-track-label={p.key} data-track-location={path}>
+                        {t.live} <ArrowUpRight aria-hidden="true" />
+                      </a>
+                      <Link href={projectPathIn(p.key, lang)} className="sg-more mono" data-pt={p.work.name}>
+                        {t.more} <ArrowRight aria-hidden="true" />
+                      </Link>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
         </section>
         <CtaBand location={path} title={t.band} lang={lang} />
         <ContactSection data={data} source={path} lang={lang} />

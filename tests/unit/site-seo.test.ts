@@ -10,6 +10,8 @@ import { PROJECTS, projectPath, selectedProjects } from "@/lib/site/projects";
 import { WORK, workByKey } from "@/lib/site/work";
 import { existsSync, readFileSync } from "node:fs";
 import { ALL_DEMOS, DEMOS } from "@/demos/catalog";
+import { renderSite } from "@/sites/render";
+import { SAMPLE_SITES } from "@/sites/samples";
 import { IMAGES } from "@/demos/images";
 import sitemap from "@/app/sitemap";
 
@@ -110,6 +112,18 @@ describe("public website: SEO content", () => {
 
   it("builds every demo website as a real page that says it is a demo and sends nothing", () => {
     for (const d of DEMOS) {
+      // A demo made from a template: the family renders its own fictional demo content with the HOPI bar.
+      if (d.template) {
+        const spec = SAMPLE_SITES[d.slug];
+        expect(spec, d.slug).toBeDefined();
+        expect(spec.business.name).toBe(d.name);
+        const html = renderSite(structuredClone(spec), { agencyName: "HOPI", seedKey: d.slug, assetBase: "/site-assets/", showcase: { back: `/werk/${d.slug}`, get: `/werk/${d.slug}#contact` } })[0].content;
+        expect(html).toContain("Demo-ontwerp van HOPI");
+        expect(html).toMatch(/is een fictief bedrijf/);
+        expect(html).toContain(`href="/werk/${d.slug}"`);
+        expect(html).not.toMatch(/<form[^>]*(action|method)=|<iframe|<script[^>]+src=/);
+        continue;
+      }
       const dir = `src/app/(demos)/demos/${d.slug}`;
       for (const f of ["page.tsx", "ui.tsx", "style.css"]) expect(existsSync(`${dir}/${f}`), `${d.slug}/${f}`).toBe(true);
       const page = readFileSync(`${dir}/page.tsx`, "utf8");

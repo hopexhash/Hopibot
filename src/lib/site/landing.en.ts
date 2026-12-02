@@ -85,7 +85,7 @@ export const LANDINGS_EN: Landing[] = [
         list: ["A design of your own that suits your cuisine and your guests", "A menu that's easy to have updated", "A booking button, or a connection to your reservation system", "Opening hours, address and a route map", "Special attention for groups and private evenings", "A foundation for being found on 'restaurant' plus your town"],
       },
     ],
-    work: "restaurant",
+    work: "casaverde",
     addons: ["menu", "booking", "photography", "gbp"],
     addonsTitle: "Popular with restaurants",
     faq: [
@@ -138,7 +138,7 @@ export const LANDINGS_EN: Landing[] = [
         ],
       },
     ],
-    work: "restaurant",
+    work: "casaverde",
     addons: ["menu", "booking", "gbp", "photography"],
     addonsTitle: "Popular with hospitality businesses",
     faq: [
@@ -178,7 +178,7 @@ export const LANDINGS_EN: Landing[] = [
         list: ["A design of your own in the style of your salon", "A price list per treatment", "An appointment button, or a connection to your online calendar", "Room for photos of your work and your team", "A WhatsApp button for quick questions", "A foundation for being found on 'hairdresser' plus your town"],
       },
     ],
-    work: "beauty-salon",
+    work: "goldenhour",
     addons: ["booking", "whatsapp", "gbp", "photography"],
     addonsTitle: "Popular with hairdressers",
     faq: [
@@ -216,7 +216,7 @@ export const LANDINGS_EN: Landing[] = [
         list: ["A design of your own in the style of your salon", "An overview of treatments with prices and duration", "A booking button, or a connection to your booking system", "A page or section about you and the way you work", "Room for special offers and gift vouchers", "A foundation for being found on 'beauty salon' plus your town"],
       },
     ],
-    work: "beauty-salon",
+    work: "aura",
     addons: ["booking", "whatsapp", "copywriting", "gbp"],
     addonsTitle: "Popular with salons",
     faq: [
@@ -254,7 +254,7 @@ export const LANDINGS_EN: Landing[] = [
         list: ["A businesslike design of your own", "Services clearly listed", "A button for a workshop appointment and a direct call button", "Room for car makes, quality marks and your team", "Address, directions and opening hours", "A foundation for being found on 'garage' or 'APK' plus your town"],
       },
     ],
-    work: "automotive",
+    work: "veloce",
     addons: ["booking", "whatsapp", "gbp", "seo"],
     addonsTitle: "Popular with garages",
     faq: [
@@ -292,7 +292,7 @@ export const LANDINGS_EN: Landing[] = [
         list: ["A striking design of your own", "Services and service area at a glance", "A fixed call button on the phone", "A quote form for bigger jobs", "Room for accreditations and photos of your work", "A foundation for being found on 'plumber' plus your town"],
       },
     ],
-    work: "real-estate",
+    work: "forma",
     addons: ["whatsapp", "seo", "gbp", "pages"],
     addonsTitle: "Popular with installers",
     faq: [
@@ -330,7 +330,7 @@ export const LANDINGS_EN: Landing[] = [
         list: ["A reliable design of your own", "A project overview with photos", "Services per type of work", "A quote form at the top and bottom", "Room for quality marks and guarantees", "A foundation for being found on 'contractor' or 'construction company' plus your region"],
       },
     ],
-    work: "real-estate",
+    work: "forma",
     addons: ["pages", "photography", "seo", "copywriting"],
     addonsTitle: "Popular with construction companies",
     faq: [
@@ -368,7 +368,7 @@ export const LANDINGS_EN: Landing[] = [
         list: ["A modern, reassuring design", "A registration and appointment form", "Emergency information in a fixed place", "A team page and an explanation per treatment", "Practical information: getting there, parking, accessibility", "A foundation for being found on 'dentist' plus your town"],
       },
     ],
-    work: "dental",
+    work: "vitalis",
     addons: ["pages", "copywriting", "multilingual", "gbp"],
     addonsTitle: "Popular with practices",
     faq: [
@@ -406,7 +406,7 @@ export const LANDINGS_EN: Landing[] = [
         list: ["A distinctive design of your own", "Services and way of working per target group", "A form for a free valuation or an introductory meeting", "Room for the team and your knowledge of the region", "A link to your current listings", "A foundation for being found on 'estate agent' plus your town"],
       },
     ],
-    work: "real-estate",
+    work: "haven",
     addons: ["pages", "copywriting", "seo", "analytics"],
     addonsTitle: "Popular with estate agents",
     faq: [
@@ -446,7 +446,7 @@ export const LANDINGS_EN: Landing[] = [
         body: [
           "An online shop isn't finished on the day it goes live. Products change, prices change and orders have to be processed. Expect to spend time yourself on your range, your customer service and sending out parcels. We build the shop and make sure it keeps running technically.",
           "Your own online shop doesn't bring in buyers by itself either. Clear product pages and a tidy technical foundation help you get found, but you'll also work on raising your shop's profile yourself, for example with social media or a newsletter. We don't give guarantees about positions in Google.",
-          "You can see what an online shop can look like in our demo design [Lune Atelier](/en/work/fashion): a shop for a fictional fashion brand, with collections, product filters, sizes and a working shopping basket. It's a demo, not a client project.",
+          "You can see how a shop can present itself online in our demo design [Maison Weyts](/en/work/noire): a fashion boutique for a fictional business, with a collection in chapters and a sheet per piece. It's a demo, not a client project.",
         ],
       },
       {
@@ -468,7 +468,7 @@ export const LANDINGS_EN: Landing[] = [
         ],
       },
     ],
-    work: "fashion",
+    work: "noire",
     addons: ["photography", "copywriting", "multilingual", "analytics"],
     addonsTitle: "Useful for an online shop",
     faq: [
@@ -477,7 +477,7 @@ export const LANDINGS_EN: Landing[] = [
       { q: "Can the online shop be connected to my stock or accounting?", a: "That depends on the systems you use. Name them in your request and you'll get an honest answer about what's possible and what it costs. A connection makes the daily work lighter, but it counts towards the price." },
       { q: "Is an online shop suitable for a small business owner?", a: "Yes, if you want to sell products online regularly and have time to process orders. Start small, with your most important products, and expand later. If you only sell a few products, a regular website with an order button is sometimes the wiser and cheaper choice." },
       { q: "How long does it take to have an online shop made?", a: "That depends on the size of the shop and on how quickly product details, photos and copy are complete. As soon as you accept the quote, we agree on a schedule together." },
-      { q: "Is Lune Atelier a real client?", a: "No. Lune Atelier is a demo design by HOPI for a fictional fashion brand. It shows how an online shop can look and work, with collections, filters and a shopping basket. It isn't a client project." },
+      { q: "Is Maison Weyts a real client?", a: "No. Maison Weyts is a demo design by HOPI for a fictional fashion boutique. It shows how a shop can present its collection online. It isn't a client project." },
     ],
     related: ["/en/website-design", "/en/website-design/freelancers", "/en/website-maintenance", "/en/blog/how-much-does-a-website-cost"],
   },

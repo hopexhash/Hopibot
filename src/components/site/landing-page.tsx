@@ -16,14 +16,14 @@ import { SiteHeader } from "./site-client";
 
 /** Preview shown in the hero of pages that are not about one industry. */
 const VISUAL: Record<string, [browser: string, phone: string]> = {
-  "/website-laten-maken": ["real-estate", "beauty-salon"],
-  "/website-laten-maken/zzp": ["creative-agency", "fitness"],
-  "/website-laten-maken/mkb": ["dental", "fitness"],
-  "/website-onderhoud": ["automotive", "dental"],
-  "/website-redesign": ["real-estate", "automotive"],
-  "/webdesign": ["creative-agency", "hotel"],
-  "/gratis-websiteontwerp": ["restaurant", "beauty-salon"],
-  "/website-laten-maken/belgie": ["real-estate", "fitness"],
+  "/website-laten-maken": ["haven", "aura"],
+  "/website-laten-maken/zzp": ["creative-agency", "pulseclub"],
+  "/website-laten-maken/mkb": ["vitalis", "forma"],
+  "/website-onderhoud": ["veloce", "vitalis"],
+  "/website-redesign": ["noire", "veloce"],
+  "/webdesign": ["creative-agency", "atelier"],
+  "/gratis-websiteontwerp": ["casaverde", "goldenhour"],
+  "/website-laten-maken/belgie": ["legalis", "casaverde"],
 };
 
 export async function landingMetadata(landing: Landing): Promise<Metadata> {
@@ -147,8 +147,8 @@ export async function LandingPage({ landing: l }: { landing: Landing }) {
   const work0 = l.work ? workByKey(l.work) : undefined;
   const work = work0 && en ? { ...work0, note: (DEMO_EN as Record<string, { line: string }>)[work0.key]?.line ?? work0.note } : work0;
   const [vb, vp] = VISUAL[nlPath] ?? [];
-  const heroWork = work ?? workByKey(vb ?? "automotive") ?? WORK[0];
-  const heroPhone = work ?? workByKey(vp ?? "restaurant");
+  const heroWork = work ?? workByKey(vb ?? "veloce") ?? WORK[0];
+  const heroPhone = work ?? workByKey(vp ?? "casaverde");
   const quote = l.pricing === "quote";
   const crumbs = crumbsFor(l, lang);
   const [first, ...rest] = l.sections;

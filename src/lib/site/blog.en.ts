@@ -383,7 +383,7 @@ The subscriptions are meant for websites we have built ourselves. More informati
     published: "2026-11-28",
     modified: "2026-11-28",
     readMinutes: 7,
-    image: { src: "/site/work/restaurant-d-1440.webp", alt: "HOPI demo design for a restaurant website (Vesper, a fictional restaurant)", width: 1440, height: 900 },
+    image: { src: "/site/work/casaverde-d-1440.webp", alt: "HOPI demo design for a restaurant website (Taverna Olea, a fictional restaurant)", width: 1440, height: 900 },
     body: `A restaurant website should at least have your menu as normal text, a way to book directly, up-to-date opening hours, your address with directions and photos that show what the place really looks like. On top of that, you tell guests how they can get information about allergens, and you make sure everything works on a phone, because that's where most people look when they're searching for a restaurant. Below we go through the points one by one, so you can check your own website or know what to ask for when you have one made.
 
 ## What does a guest look for on your website?
@@ -438,12 +438,12 @@ Also look at how easily you can change things. A restaurant changes more often t
 
 ## What a restaurant website from HOPI looks like
 
-On our website you'll find [Vesper, a demo design for a fictional restaurant](/en/work/restaurant). It shows how the points above come together: the menu as text, a booking button that's always in view and opening hours you don't have to search for. It's an example, not a client. What we make for restaurants, and what extras such as a digital menu or a link to your reservation system involve, is on the page [website design for your restaurant](/en/website-design/restaurant).
+On our website you'll find [Taverna Olea, a demo design for a fictional restaurant](/en/work/casaverde). It shows how the points above come together: the menu as text, a booking button that's always in view and opening hours you don't have to search for. It's an example, not a client. What we make for restaurants, and what extras such as a digital menu or a link to your reservation system involve, is on the page [website design for your restaurant](/en/website-design/restaurant).
 
 Want to know what this would look like for your restaurant? We first make a free design of your own website, with your own name and opening hours in it. Only if you like it do you choose a package.
 
 > [Request a free design](#contact) and view your own restaurant on your phone.`,
-    related: ["/en/website-design/restaurant", "/en/website-design/hospitality", "/en/work/restaurant", "/en/blog/get-more-customers-from-your-website"],
+    related: ["/en/website-design/restaurant", "/en/website-design/hospitality", "/en/work/casaverde", "/en/blog/get-more-customers-from-your-website"],
     sources: [
       { label: "KHN: What does the allergen legislation mean for me? (Dutch)", url: "https://khn.nl/kennis/wat-betekent-de-wetgeving-allergenen-voor-je" },
       { label: "FAVV: Questions and answers on allergen information, Belgium (Dutch)", url: "https://favv-afsca.be/sites/default/files/2023-08/2015-07-14_QenAallergenen_nl_corr.pdf" },

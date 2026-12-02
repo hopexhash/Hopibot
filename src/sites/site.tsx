@@ -60,6 +60,11 @@ export type RenderOptions = {
   seedKey: string;
   /** Where a visitor of the concept can order it (the design page); shown as a button in the demonstration notice. */
   orderUrl?: string;
+  /**
+   * Shown as one of HOPI's own portfolio demos (a fictional business): the notice becomes the
+   * HOPI bar with a way back to the portfolio (`back`) and to "I want this" (`get`).
+   */
+  showcase?: { back: string; get: string };
 };
 
 const T = {

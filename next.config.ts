@@ -45,6 +45,11 @@ const nextConfig: NextConfig = {
     };
     return [
       { source: "/demos", destination: "/werk", permanent: false },
+      // Demos that left the portfolio (their pages stay at /demos/<slug>): the closest current demo.
+      ...Object.entries({ restaurant: "casaverde", "beauty-salon": "aura", "real-estate": "haven", fitness: "pulseclub", automotive: "veloce", "law-firm": "legalis", fashion: "noire", dental: "vitalis", hotel: "casaverde", construction: "forma", saas: "" }).flatMap(([from, to]) => [
+        { source: `/werk/${from}`, destination: to ? `/werk/${to}` : "/werk", permanent: true },
+        { source: `/en/work/${from}`, destination: to ? `/en/work/${to}` : "/en/work", permanent: true },
+      ]),
       // Pages that were taken off the site: visitors and search engines land on the closest page.
       { source: "/ai-website-laten-maken", destination: "/website-laten-maken", permanent: true },
       { source: "/blog/hoe-werkt-een-ai-website-builder", destination: "/blog/website-laten-maken-of-zelf-bouwen", permanent: true },
@@ -60,7 +65,11 @@ const nextConfig: NextConfig = {
   },
   // Short public address for a template's sample build: /voorbeeld/<template>(-<colourway>).
   async rewrites() {
-    return [{ source: "/voorbeeld/:key([a-z0-9-]+)", destination: "/site-assets/templates/:key.html" }];
+    return [
+      { source: "/voorbeeld/:key([a-z0-9-]+)", destination: "/site-assets/templates/:key.html" },
+      // Portfolio demos made from a template (src/demos/catalog-templates.ts); the hand-built demos are app routes.
+      { source: "/demos/:key([a-z0-9]+)", destination: "/site-assets/showcase/:key.html" },
+    ];
   },
   async headers() {
     return [

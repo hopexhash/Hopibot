@@ -1,11 +1,11 @@
-import type { DemoSlug } from "./images";
+import { TEMPLATE_DEMO_EN } from "./catalog-templates.en";
 
 /**
  * English texts of the demo websites in ./catalog.ts, shown on the English portfolio and project
  * pages. The names of the fictional businesses, their cities and the typefaces are not here:
  * they stay as they are. The demo websites themselves stay Dutch.
  */
-export const DEMO_EN: Record<DemoSlug, { category: string; line: string; summary: string; concept: string; sections: string[] }> = {
+export const DEMO_EN: Record<string, { category: string; line: string; summary: string; concept: string; sections: string[] }> = {
   restaurant: {
     category: "Restaurant & fine dining",
     line: "An evening restaurant that reads like a magazine.",
@@ -90,4 +90,5 @@ export const DEMO_EN: Record<DemoSlug, { category: string; line: string; summary
     concept: "A creative agency has to be daring on its own website. So the grid breaks, text runs off the screen and the page changes colour for each section. Beneath all that force, the structure stays simple: work, services, contact.",
     sections: ["Typographic opening", "Manifesto", "Projects with previews", "Services", "How we work", "The team", "Clients", "Contact"],
   },
+  ...TEMPLATE_DEMO_EN,
 };

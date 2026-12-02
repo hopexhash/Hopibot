@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import type { DemoSlug } from "./images";
+import { TEMPLATE_DEMOS } from "./catalog-templates";
 
 /**
  * The demo websites. Every one is a complete website HOPI designed and built for a business
@@ -8,7 +8,9 @@ import type { DemoSlug } from "./images";
  * concept. A real client project never goes in this list.
  */
 export type Demo = {
-  slug: DemoSlug;
+  slug: string;
+  /** Rendered by the template family of this key (src/sites/families) instead of its own page. */
+  template?: true;
   /** Name of the fictional business. */
   name: string;
   category: string;
@@ -200,15 +202,21 @@ export const ALL_DEMOS: Demo[] = [
  * The demos that are finished and checked. Only these are shown in the portfolio, the sitemap
  * and the tests; a demo that is still being built stays out of sight until it is added here.
  */
-const LIVE = new Set<DemoSlug>(["restaurant", "beauty-salon", "real-estate", "fitness", "automotive", "law-firm", "fashion", "dental", "saas", "hotel", "creative-agency"]);
+ALL_DEMOS.push(...TEMPLATE_DEMOS);
 
-export const DEMOS: Demo[] = ALL_DEMOS.filter((d) => LIVE.has(d.slug));
+/**
+ * The twelve demos shown in the portfolio, in this order (the first six are on the homepage).
+ * Chosen for range: twelve industries and twelve visual directions. The others stay available.
+ */
+const LIVE = ["noire", "casaverde", "veloce", "atelier", "aura", "creative-agency", "pulseclub", "haven", "forma", "goldenhour", "vitalis", "legalis"];
+
+export const DEMOS: Demo[] = LIVE.map((slug) => ALL_DEMOS.find((d) => d.slug === slug)!);
 
 export const demoBySlug = (slug: string) => ALL_DEMOS.find((d) => d.slug === slug);
 export const demoPath = (slug: string) => `/demos/${slug}`;
 
 /** Metadata of a demo page. Demos are for showing, not for search engines. */
-export function demoMeta(slug: DemoSlug): Metadata {
+export function demoMeta(slug: string): Metadata {
   const d = demoBySlug(slug)!;
   return {
     title: `${d.name} · demo-ontwerp van HOPI`,

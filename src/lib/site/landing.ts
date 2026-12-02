@@ -111,7 +111,7 @@ export const LANDINGS: Landing[] = [
         list: ["Een eigen ontwerp dat past bij je keuken en je gasten", "Menukaart die je makkelijk laat bijwerken", "Reserveerknop, of een koppeling met je reserveringssysteem", "Openingstijden, adres en routekaart", "Aparte aandacht voor groepen en besloten avonden", "Een basis om gevonden te worden op 'restaurant' plus je plaats"],
       },
     ],
-    work: "restaurant",
+    work: "casaverde",
     addons: ["menu", "booking", "photography", "gbp"],
     addonsTitle: "Veel gekozen door restaurants",
     faq: [
@@ -161,7 +161,7 @@ export const LANDINGS: Landing[] = [
         ],
       },
     ],
-    work: "restaurant",
+    work: "casaverde",
     addons: ["menu", "booking", "gbp", "photography"],
     addonsTitle: "Veel gekozen door horecazaken",
     faq: [
@@ -198,7 +198,7 @@ export const LANDINGS: Landing[] = [
         list: ["Een eigen ontwerp in de sfeer van je salon", "Prijslijst per behandeling", "Afspraakknop, of een koppeling met je online agenda", "Ruimte voor foto's van je werk en je team", "WhatsApp-knop voor snelle vragen", "Een basis om gevonden te worden op 'kapper' plus je plaats"],
       },
     ],
-    work: "beauty-salon",
+    work: "goldenhour",
     addons: ["booking", "whatsapp", "gbp", "photography"],
     addonsTitle: "Veel gekozen door kappers",
     faq: [
@@ -233,7 +233,7 @@ export const LANDINGS: Landing[] = [
         list: ["Een eigen ontwerp in de sfeer van je salon", "Overzicht van behandelingen met prijzen en duur", "Boekknop, of een koppeling met je boekingssysteem", "Een pagina of sectie over jou en je werkwijze", "Ruimte voor acties en cadeaubonnen", "Een basis om gevonden te worden op 'schoonheidssalon' plus je plaats"],
       },
     ],
-    work: "beauty-salon",
+    work: "aura",
     addons: ["booking", "whatsapp", "copywriting", "gbp"],
     addonsTitle: "Veel gekozen door salons",
     faq: [
@@ -268,7 +268,7 @@ export const LANDINGS: Landing[] = [
         list: ["Een zakelijk, eigen ontwerp", "Diensten overzichtelijk op een rij", "Knop voor een werkplaatsafspraak en een directe belknop", "Ruimte voor merken, keurmerken en je team", "Adres, route en openingstijden", "Een basis om gevonden te worden op 'garage' of 'APK' plus je plaats"],
       },
     ],
-    work: "automotive",
+    work: "veloce",
     addons: ["booking", "whatsapp", "gbp", "seo"],
     addonsTitle: "Veel gekozen door garages",
     faq: [
@@ -303,7 +303,7 @@ export const LANDINGS: Landing[] = [
         list: ["Een opvallend, eigen ontwerp", "Diensten en werkgebied in één oogopslag", "Vaste belknop op de telefoon", "Offerteformulier voor grotere klussen", "Ruimte voor erkenningen en foto's van je werk", "Een basis om gevonden te worden op 'loodgieter' plus je plaats"],
       },
     ],
-    work: "real-estate",
+    work: "forma",
     addons: ["whatsapp", "seo", "gbp", "pages"],
     addonsTitle: "Veel gekozen door installateurs",
     faq: [
@@ -338,7 +338,7 @@ export const LANDINGS: Landing[] = [
         list: ["Een betrouwbaar, eigen ontwerp", "Projectenoverzicht met foto's", "Diensten per type werk", "Offerteformulier bovenaan en onderaan", "Ruimte voor keurmerken en garanties", "Een basis om gevonden te worden op 'aannemer' of 'bouwbedrijf' plus je regio"],
       },
     ],
-    work: "real-estate",
+    work: "forma",
     addons: ["pages", "photography", "seo", "copywriting"],
     addonsTitle: "Veel gekozen door bouwbedrijven",
     faq: [
@@ -373,7 +373,7 @@ export const LANDINGS: Landing[] = [
         list: ["Een modern, geruststellend ontwerp", "Inschrijf- en afspraakformulier", "Spoedinformatie op een vaste plek", "Teampagina en uitleg per behandeling", "Praktische informatie: bereikbaarheid, parkeren, toegankelijkheid", "Een basis om gevonden te worden op 'tandarts' plus je plaats"],
       },
     ],
-    work: "dental",
+    work: "vitalis",
     addons: ["pages", "copywriting", "multilingual", "gbp"],
     addonsTitle: "Veel gekozen door praktijken",
     faq: [
@@ -408,7 +408,7 @@ export const LANDINGS: Landing[] = [
         list: ["Een uitgesproken, eigen ontwerp", "Diensten en werkwijze per doelgroep", "Formulier voor een gratis waardebepaling of kennismaking", "Ruimte voor het team en je kennis van de regio", "Verwijzing naar je actuele aanbod", "Een basis om gevonden te worden op 'makelaar' plus je plaats"],
       },
     ],
-    work: "real-estate",
+    work: "haven",
     addons: ["pages", "copywriting", "seo", "analytics"],
     addonsTitle: "Veel gekozen door makelaars",
     faq: [
@@ -446,7 +446,7 @@ export const LANDINGS: Landing[] = [
         body: [
           "Een webshop is niet klaar op de dag dat hij live gaat. Producten wisselen, prijzen veranderen en bestellingen moeten verwerkt worden. Reken erop dat je zelf tijd kwijt bent aan je assortiment, je klantenservice en het versturen van pakketten. Wij bouwen de winkel en zorgen dat hij technisch blijft draaien.",
           "Een eigen webshop brengt ook niet vanzelf kopers. Duidelijke productpagina's en een nette technische basis helpen om gevonden te worden, maar je werkt zelf ook aan de bekendheid van je winkel, bijvoorbeeld met sociale media of een nieuwsbrief. Garanties over posities in Google geven we niet.",
-          "Hoe een webshop eruit kan zien, zie je in ons demo-ontwerp [Lune Atelier](/werk/fashion): een winkel voor een fictief modemerk, met collecties, productfilters, maten en een werkend winkelmandje. Het is een demo, geen klantproject.",
+          "Hoe een winkel online kan presenteren, zie je in ons demo-ontwerp [Maison Weyts](/werk/noire): een modeboetiek voor een fictief bedrijf, met een collectie in hoofdstukken en een fiche per stuk. Het is een demo, geen klantproject.",
         ],
       },
       {
@@ -468,7 +468,7 @@ export const LANDINGS: Landing[] = [
         ],
       },
     ],
-    work: "fashion",
+    work: "noire",
     addons: ["photography", "copywriting", "multilingual", "analytics"],
     addonsTitle: "Handig voor een webshop",
     faq: [
@@ -477,7 +477,7 @@ export const LANDINGS: Landing[] = [
       { q: "Kan de webshop gekoppeld worden aan mijn voorraad of boekhouding?", a: "Dat hangt af van de systemen die je gebruikt. Noem ze in je aanvraag, dan hoor je eerlijk wat mogelijk is en wat het kost. Een koppeling maakt het dagelijkse werk lichter, maar telt mee in de prijs." },
       { q: "Is een webshop geschikt voor een kleine ondernemer?", a: "Ja, als je regelmatig producten online wilt verkopen en tijd hebt om bestellingen te verwerken. Begin dan klein, met je belangrijkste producten, en breid later uit. Verkoop je maar een paar producten, dan is een gewone website met een bestelknop soms verstandiger en goedkoper." },
       { q: "Hoe lang duurt het om een webshop te laten maken?", a: "Dat hangt af van de omvang van de winkel en van hoe snel productgegevens, foto's en teksten compleet zijn. Zodra je akkoord geeft op de offerte, spreken we samen een planning af." },
-      { q: "Is Lune Atelier een echte klant?", a: "Nee. Lune Atelier is een demo-ontwerp van HOPI voor een fictief modemerk. Het laat zien hoe een webshop eruit kan zien en werkt, met collecties, filters en een winkelmandje. Het is geen klantproject." },
+      { q: "Is Maison Weyts een echte klant?", a: "Nee. Maison Weyts is een demo-ontwerp van HOPI voor een fictieve modeboetiek. Het laat zien hoe een winkel zijn collectie online kan tonen. Het is geen klantproject." },
     ],
     related: ["/website-laten-maken", "/website-laten-maken/zzp", "/website-onderhoud", "/blog/wat-kost-een-website-laten-maken"],
   }),

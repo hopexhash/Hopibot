@@ -775,6 +775,29 @@ export function renderSection(s: SiteSection, c: Ctx, n: number): ReactNode {
 
 /** The demonstration notice: always visible, never dismissible. */
 function Notice({ c }: { c: Ctx }) {
+  const sc = c.opts.showcase;
+  if (sc) {
+    // HOPI's own portfolio demo: a fictional business, with the way back to the portfolio.
+    return (
+      <aside className="demo-bar is-showcase" aria-label="Over deze demo" data-showcase>
+        <a href={sc.back} className="sc-back" target="_top">
+          <span aria-hidden="true">←</span> <b>HOPI</b>
+          <i aria-hidden="true" />
+          <em>portfolio</em>
+        </a>
+        <p>
+          <strong>Demo-ontwerp van HOPI</strong>
+          <span> · {c.spec.business.name.replace(/\[MOCK\]\s*/g, "")} is een fictief bedrijf</span>
+        </p>
+        <a href={sc.get} className="sc-get" target="_top">
+          Dit wil ik ook <span aria-hidden="true">→</span>
+        </a>
+        <button type="button" className="sc-x" aria-label="Verberg deze balk" data-sc-x>
+          ×
+        </button>
+      </aside>
+    );
+  }
   return (
     <div className="demo-bar" role="note">
       <strong>{c.t.demoA}</strong>

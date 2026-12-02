@@ -406,7 +406,7 @@ De abonnementen zijn bedoeld voor websites die wij zelf hebben gebouwd. Meer uit
     published: "2026-11-28",
     modified: "2026-11-28",
     readMinutes: 6,
-    image: { src: "/site/work/restaurant-d-1440.webp", alt: "Demo-ontwerp van HOPI voor een restaurantwebsite (Vesper, fictief restaurant)", width: 1440, height: 900 },
+    image: { src: "/site/work/casaverde-d-1440.webp", alt: "Demo-ontwerp van HOPI voor een restaurantwebsite (Taverna Olea, fictief restaurant)", width: 1440, height: 900 },
     body: `Op een restaurantwebsite staan in elk geval je menukaart als gewone tekst, een manier om direct te reserveren, actuele openingstijden, je adres met route en foto's die laten zien hoe het er echt uitziet. Daarnaast vertel je gasten hoe ze informatie over allergenen krijgen en zorg je dat alles werkt op een telefoon, want daar kijken de meeste mensen als ze een restaurant zoeken. Hieronder lopen we de punten één voor één langs, zodat je je eigen website kunt nalopen of weet wat je vraagt als je er een laat maken.
 
 ## Wat zoekt een gast op je website?
@@ -461,12 +461,12 @@ Let ook op hoe makkelijk je dingen aanpast. Een restaurant verandert vaker dan d
 
 ## Hoe een restaurantwebsite van HOPI eruitziet
 
-Op onze website staat [Vesper, een demo-ontwerp voor een fictief restaurant](/werk/restaurant). Daarin zie je hoe de punten hierboven samenkomen: de kaart als tekst, een reserveringsknop die altijd in beeld is en openingstijden die je niet hoeft te zoeken. Het is een voorbeeld, geen klant. Wat we voor restaurants maken, en wat extra's zoals een digitale menukaart of een koppeling met je reserveringssysteem inhouden, staat op de pagina [website laten maken voor je restaurant](/website-laten-maken/restaurant).
+Op onze website staat [Taverna Olea, een demo-ontwerp voor een fictief restaurant](/werk/casaverde). Daarin zie je hoe de punten hierboven samenkomen: de kaart als tekst, een reserveringsknop die altijd in beeld is en openingstijden die je niet hoeft te zoeken. Het is een voorbeeld, geen klant. Wat we voor restaurants maken, en wat extra's zoals een digitale menukaart of een koppeling met je reserveringssysteem inhouden, staat op de pagina [website laten maken voor je restaurant](/website-laten-maken/restaurant).
 
 Wil je weten hoe dit er voor jouw zaak uitziet? We maken eerst gratis een ontwerp van je eigen website, met je eigen naam en openingstijden erin. Pas als het je bevalt, kies je een pakket.
 
 > [Vraag een gratis ontwerp aan](#contact) en bekijk je eigen restaurant op je telefoon.`,
-    related: ["/website-laten-maken/restaurant", "/website-laten-maken/horeca", "/werk/restaurant", "/blog/meer-klanten-via-je-website"],
+    related: ["/website-laten-maken/restaurant", "/website-laten-maken/horeca", "/werk/casaverde", "/blog/meer-klanten-via-je-website"],
     sources: [
       { label: "KHN: Wat betekent de allergenenwetgeving voor mij?", url: "https://khn.nl/kennis/wat-betekent-de-wetgeving-allergenen-voor-je" },
       { label: "FAVV: Vragen en antwoorden over allergeneninformatie (België)", url: "https://favv-afsca.be/sites/default/files/2023-08/2015-07-14_QenAallergenen_nl_corr.pdf" },

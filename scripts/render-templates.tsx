@@ -9,6 +9,7 @@ import { colorwayCount } from "../src/sites/colorways";
 import { renderSite } from "../src/sites/render";
 import { SAMPLE_SITES } from "../src/sites/samples";
 import { sampleSpec } from "./render-family";
+import { TEMPLATE_DEMOS } from "../src/demos/catalog-templates";
 
 const OUT = "public/site-assets/templates";
 mkdirSync(OUT, { recursive: true });
@@ -27,3 +28,14 @@ for (const d of live) {
   }
 }
 console.log(`Rendered ${n} template previews to ${OUT}`);
+
+// The portfolio demos made from a template: its own demo content with the HOPI bar (served at /demos/<key>).
+const SHOWCASE = "public/site-assets/showcase";
+mkdirSync(SHOWCASE, { recursive: true });
+for (const d of TEMPLATE_DEMOS) {
+  const spec = SAMPLE_SITES[d.slug];
+  if (!spec) throw new Error(`no demo content for ${d.slug}`);
+  const [index] = renderSite(structuredClone(spec), { agencyName: "HOPI", seedKey: d.slug, assetBase: "/site-assets/", showcase: { back: `/werk/${d.slug}`, get: `/werk/${d.slug}#contact` } });
+  writeFileSync(`${SHOWCASE}/${d.slug}.html`, index.content);
+}
+console.log(`Rendered ${TEMPLATE_DEMOS.length} portfolio demos to ${SHOWCASE}`);
