@@ -146,13 +146,15 @@ html{scroll-behavior:smooth;scroll-padding-top:88px}
 export const BASE_JS = `(function(){var d=document,b=d.querySelector('.fam')||d.body,W=window;
 var q=function(s,r){return [].slice.call((r||d).querySelectorAll(s))};
 var reduce=W.matchMedia&&W.matchMedia('(prefers-reduced-motion: reduce)').matches;
-var rv=q('[data-rv]');
+var rv=q('[data-rv]'),pend=null,io=null;
 if(reduce||!('IntersectionObserver' in W)){rv.forEach(function(n){n.classList.add('in')})}
-else{var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px',threshold:0.08});rv.forEach(function(n){io.observe(n)})}
+else{io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px',threshold:0.08});rv.forEach(function(n){io.observe(n)});pend=rv.slice()}
 var near=[],px=reduce||!('IntersectionObserver' in W)?[]:q('[data-px]');
 if(px.length){var pio=new IntersectionObserver(function(es){es.forEach(function(e){var k=near.indexOf(e.target);if(e.isIntersecting&&k<0)near.push(e.target);if(!e.isIntersecting&&k>=0)near.splice(k,1)})},{rootMargin:'20% 0px'});px.forEach(function(n){pio.observe(n)})}
 var raf=0,sc=null;
 function frame(){raf=0;var vh=W.innerHeight,s=W.scrollY>40;if(s!==sc){sc=s;b.classList.toggle('is-scrolled',s)}
+/* A fast scroll can skip past an element before the observer sees it: whatever is already above the bottom of the screen is shown. */
+if(pend&&pend.length)pend=pend.filter(function(n){if(n.classList.contains('in'))return false;if(n.getBoundingClientRect().top<vh*0.92){n.classList.add('in');if(io)io.unobserve(n);return false}return true});
 near.forEach(function(n){var r=n.getBoundingClientRect(),p=(r.top+r.height/2-vh/2)/(vh/2+r.height/2);n.style.setProperty('--p',Math.max(-1,Math.min(1,p)).toFixed(3))})}
 function onScroll(){if(!raf)raf=requestAnimationFrame(frame)}
 frame();W.addEventListener('scroll',onScroll,{passive:true});W.addEventListener('resize',onScroll);

@@ -17,6 +17,12 @@ const text = (html: string) =>
   html
     .replace(/<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>|<head[\s\S]*?<\/head>/g, " ")
     .replace(/<[^>]+>/g, " ")
+    // Text as a visitor reads it: entities decoded ("Bobbie &amp; Bles" is "Bobbie & Bles").
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#x27;|&#39;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
     .replace(/\s+/g, " ");
 
 /** Words that only exist in the demos' fictional content. */
