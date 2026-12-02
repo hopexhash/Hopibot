@@ -13,7 +13,8 @@ import { colorwayCount, hueDistance, hueOf, shiftHex } from "@/sites/colorways";
 import { fontOptions, pickFonts, validFontChoice } from "@/sites/font-pairs";
 import { FONT_FAMILIES } from "@/sites/fonts";
 import { db, schema } from "../db";
-import { claudeStructured } from "../integrations/anthropic";
+import { AgentError, claudeStructured } from "../integrations/anthropic";
+import { isPhotoLimitError, PHOTO_LIMIT, photoLimitMinutes } from "../integrations/photo-limit";
 import { IntegrationUnavailableError } from "../integrations/credentials";
 import { advanceStage, notifyEvent } from "../orchestrator/tasks";
 import type { AgentContext, AgentHandler } from "../orchestrator/types";
@@ -194,6 +195,8 @@ export const websiteBuilder: AgentHandler = async (ctx) => {
   let brief: CreativeBrief | null = null;
   const stage = (n: number, detail: string, status: "running" | "completed" | "warning" = "running") => ctx.log("info", `${stageLabel(n)}: ${detail}`, stageEvent(n, status));
   const photoProvider = type !== "generate_website" && type !== "refine_design" ? null : (await ctx.mode("pexels")) === "live" ? "pexels" : (await ctx.mode("unsplash")) === "live" ? "unsplash" : null;
+  // Known to be over its hourly photo limit: wait before writing anything (writing costs AI credits).
+  if (photoProvider && type === "generate_website" && photoLimitMinutes(photoProvider)) throw new AgentError(`${photoProvider === "pexels" ? "Pexels" : "Unsplash"} hourly photo limit reached; waiting for it to reset.`, PHOTO_LIMIT, true);
 
   if (type === "generate_website") {
     const profile = industryProfile(b.category);
@@ -449,6 +452,8 @@ export const websiteBuilder: AgentHandler = async (ctx) => {
       spec = r.spec;
       await stage(6, `${r.added} licensed photograph(s) placed`, "completed");
     } catch (err) {
+      // An hourly limit is temporary: the build waits for it instead of going without photographs.
+      if (isPhotoLimitError(err)) throw new AgentError(`${photoProvider === "pexels" ? "Pexels" : "Unsplash"} hourly photo limit reached; waiting for it to reset.`, PHOTO_LIMIT, true);
       await stage(6, `photographs could not be loaded (${(err as Error).message.slice(0, 120)}); the site is built typography-led`, "warning");
     }
   } else if (type === "generate_website") {

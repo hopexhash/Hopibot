@@ -161,7 +161,8 @@ describe("hero arrangement per business", () => {
     const spec = (hero?: string) => ({ theme: { hero } }) as never;
     expect(heroVariantOf(spec("cover"), FAMILIES.kade, true)).toBe("cover");
     expect(heroVariantOf(spec("cover"), FAMILIES.kade, false)).toBeNull();
-    expect(heroVariantOf(spec("mirror"), FAMILIES.kade, false)).toBe("mirror");
+    expect(heroVariantOf(spec("mirror"), FAMILIES.kade, false)).toBeNull();
+    expect(heroVariantOf(spec("mirror"), FAMILIES.kade, true)).toBe("mirror");
     expect(heroVariantOf(spec(undefined), FAMILIES.kade, true)).toBeNull();
     const without = Object.values(FAMILIES).find((f) => !f.heroVariants)!;
     expect(heroVariantOf(spec("mirror"), without, true)).toBeNull();

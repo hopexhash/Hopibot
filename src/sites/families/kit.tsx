@@ -66,11 +66,12 @@ export const heroSizes = (c: Ctx, normal: string) => {
   return normal;
 };
 
-/** The hero arrangement a site gets: only one its design supports; "cover" only with a photograph. */
+/** The hero arrangement a site gets: only one its design supports, and only with a hero photograph. */
 export function heroVariantOf(spec: SiteSpec, fam: Pick<Family, "heroVariants">, hasPhoto: boolean): HeroVariant | null {
   const v = spec.theme.hero;
   if (!v || !fam.heroVariants?.includes(v)) return null;
-  return (v === "cover" || v === "split") && !hasPhoto ? null : v;
+  // Every arrangement moves or enlarges the hero photograph: without one, the design's own layout is used.
+  return hasPhoto ? v : null;
 }
 
 export type HeadProps = { kicker?: string; title: string; intro?: string; id?: string };

@@ -3,6 +3,7 @@ import { and, count, eq } from "drizzle-orm";
 import { AGENT_META, type AgentKey, type RuntimeKey } from "@/lib/constants";
 import { AgentError, NO_CREDIT } from "../integrations/anthropic";
 import { pushSafely } from "../push";
+import { PHOTO_LIMIT, photoLimitMinutes } from "../integrations/photo-limit";
 import { IntegrationUnavailableError, integrationMode } from "../integrations/credentials";
 import { checkBudget } from "../costs/usage";
 import { db, schema } from "../db";
@@ -162,16 +163,17 @@ export async function executeTask(taskId: string): Promise<"ran" | "skipped" | "
     const retryable =
       err instanceof AgentError ? err.retryable : err instanceof IntegrationUnavailableError ? false : !(e as { code?: string }).code?.startsWith("SSRF");
     const code = (err as { code?: string }).code ?? "ERROR";
-    if (code === NO_CREDIT) {
-      // No credits: not this task's fault. It waits and tries again, without using up its attempts.
-      await log("warn", "Paused: the Anthropic credit balance is empty. Retrying automatically every 20 minutes.", { code, kind: "task.waiting", status: "waiting" });
+    if (code === NO_CREDIT || code === PHOTO_LIMIT) {
+      // A temporary limit, not this task's fault: it waits and tries again, without using up its attempts.
+      const minutes = code === NO_CREDIT ? 20 : Math.max(5, Math.min(65, photoLimitMinutes("unsplash") || photoLimitMinutes("pexels") || 60) + 1);
+      await log("warn", code === NO_CREDIT ? "Paused: the Anthropic credit balance is empty. Retrying automatically every 20 minutes." : `Paused: the hourly photo limit is reached. Continuing in about ${minutes} minutes.`, { code, kind: "task.waiting", status: "waiting" });
       const next = await transitionTask(task.id, "RUNNING", "PENDING", {
         error: { message: e.message, code, retryable: true },
         attempts: Math.max(0, claimed.attempts - 1),
-        scheduledAt: new Date(Date.now() + 20 * 60_000),
+        scheduledAt: new Date(Date.now() + minutes * 60_000),
       });
       if (next) await safeEnqueue(next);
-      await warnNoCredit(claimed.organizationId);
+      if (code === NO_CREDIT) await warnNoCredit(claimed.organizationId);
       if (task.runId) await refreshRunStatus(task.runId);
       clearInterval(hb);
       return "ran";

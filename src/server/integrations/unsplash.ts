@@ -1,4 +1,5 @@
 import "../guard";
+import { markPhotoLimit } from "./photo-limit";
 import { getCredential, IntegrationUnavailableError, touchIntegrationSuccess } from "./credentials";
 import type { StockPhoto } from "./pexels";
 
@@ -25,6 +26,7 @@ const ref = (url: string) => `${url}${url.includes("?") ? "&" : "?"}${UNSPLASH_R
 
 async function call(accessKey: string, url: string) {
   const res = await fetch(url, { headers: { Authorization: `Client-ID ${accessKey}`, "Accept-Version": "v1" }, signal: AbortSignal.timeout(15000) });
+  if (res.status === 403 || res.status === 429) markPhotoLimit("unsplash");
   if (!res.ok) throw new Error(`Unsplash error: HTTP ${res.status}${res.status === 401 ? " (invalid Access Key)" : res.status === 403 || res.status === 429 ? " (hourly limit reached)" : ""}`);
   return res.json();
 }

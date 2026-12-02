@@ -1,4 +1,5 @@
 import "../guard";
+import { markPhotoLimit } from "./photo-limit";
 import { getCredential, IntegrationUnavailableError, touchIntegrationSuccess } from "./credentials";
 
 /**
@@ -11,6 +12,7 @@ type Raw = { id: number; width: number; height: number; url: string; alt?: strin
 
 async function call(apiKey: string, params: Record<string, string>) {
   const res = await fetch(`https://api.pexels.com/v1/search?${new URLSearchParams(params)}`, { headers: { Authorization: apiKey }, signal: AbortSignal.timeout(15000) });
+  if (res.status === 429) markPhotoLimit("pexels");
   if (!res.ok) throw new Error(`Pexels error: HTTP ${res.status}${res.status === 401 ? " (invalid API key)" : res.status === 429 ? " (rate limit reached)" : ""}`);
   return (await res.json()) as { photos?: Raw[]; total_results?: number };
 }
