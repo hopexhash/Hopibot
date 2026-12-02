@@ -8,6 +8,8 @@
 
 /** Moves the colours whose hue lies in [h0, h1] (wrapping past 360) and whose saturation and lightness lie in [s0, s1] and [l0, l1]. */
 type Rule = { h: [number, number]; s?: [number, number]; l?: [number, number]; dh: number; ds?: number; dl?: number };
+import { WAVE3 } from "./wave3";
+
 export type Colorway = { name: string; swatch: string; rules: Rule[] };
 
 const any: [number, number] = [0, 360];
@@ -198,6 +200,8 @@ export const COLORWAYS: Record<string, Colorway[]> = {
     { name: "Marigold & teal", swatch: "#f4c04e", rules: [{ h: [10, 35], s: [0.4, 1], l: [0, 0.92], dh: 18, ds: 0.95 }, { h: [100, 170], dh: 30, ds: 1.05 }] },
   ],
 };
+// The third wave of original templates brings its colourways along (src/sites/wave3).
+for (const m of WAVE3) if (m.colorways?.length) COLORWAYS[m.design.key] = m.colorways;
 
 /** How many looks a family has: its original colours plus its colourways. */
 export const colorwayCount = (family: string) => 1 + (COLORWAYS[family]?.length ?? 0);

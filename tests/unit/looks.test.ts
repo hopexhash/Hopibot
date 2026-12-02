@@ -80,7 +80,7 @@ describe("look selection", () => {
 
   it("is not affected by other kinds of business", () => {
     const used: UsedLook[] = [{ family: "ostara", variation: 0, category: "lawyer", city: "Rotterdam" }];
-    expect(selectLook(biz("Restaurant Eén"), used).design.key).toBe("ostara");
+    expect(selectLook(biz("Restaurant Eén"), used).design.key).toBe(selectLook(biz("Restaurant Eén"), []).design.key);
   });
 
   it("is deterministic", () => {
@@ -178,7 +178,7 @@ describe("hero arrangements declared by designs", () => {
     expect(heroVariantOf(spec("split"), FAMILIES.ostara, false)).toBeNull();
     expect(heroVariantOf(spec("mirror"), FAMILIES.ostara, true)).toBeNull();
     for (const f of Object.values(FAMILIES))
-      for (const v of f.heroVariants ?? []) expect(f.extra.includes(`[data-hero=${v}]`), `${f.key} ${v}`).toBe(true);
+      for (const v of f.heroVariants ?? []) expect(new RegExp(`\\[data-hero="?${v}"?\\]`).test(f.extra), `${f.key} ${v}`).toBe(true);
   });
 });
 

@@ -28,7 +28,7 @@ mkdirSync(tmp, { recursive: true });
       await Promise.all([...document.images].map((i) => i.decode().catch(() => null)));
     });
     // Let the opening animations finish, then hide the demo bar.
-    await p.waitForTimeout(3500);
+    await p.waitForTimeout(6000);
     await p.addStyleTag({ content: ".demo-bar{display:none!important}" });
     await p.waitForTimeout(200);
     const top = await p.screenshot();

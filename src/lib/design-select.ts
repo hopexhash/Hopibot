@@ -1,6 +1,7 @@
 import { BUSINESS_CATEGORIES } from "@/lib/constants";
 import { DESIGNS, getDesign, type Design } from "@/sites/designs";
 import { colorwayCount, colorwayName } from "@/sites/colorways";
+import { WAVE3 } from "@/sites/wave3";
 
 /**
  * Design selection engine (rule-based, free, deterministic).
@@ -131,6 +132,18 @@ export const LOOKS_OF_CATEGORY: Record<string, string[]> = {
 };
 
 /**
+ * The third wave of templates (src/sites/wave3): each one leads the category it was designed
+ * for and comes second in the other categories it suits, so new sites actually get them.
+ */
+for (const m of WAVE3) {
+  m.categories.forEach((cat, n) => {
+    const list = (LOOKS_OF_CATEGORY[cat] ??= []);
+    if (list.includes(m.design.key)) return;
+    list.splice(n === 0 ? 0 : Math.min(1, list.length), 0, m.design.key);
+  });
+}
+
+/**
  * Extra light designs per group, so every kind of business has enough light designs to choose
  * from (websites are light by default): neighbours of the same kind should not look alike.
  */
@@ -197,7 +210,7 @@ const LOOKS_OF_INDUSTRY: Record<string, string[]> = {
  */
 export const RETIRED_FAMILIES = new Set(["kade", "torque"]);
 
-export const DARK_FAMILIES = new Set(["obsidian", "velours", "apex", "veldwerk", "vesper", "skyline", "frame", "monolith", "forge", "cutline", "ivoor", "etoile"]);
+export const DARK_FAMILIES = new Set(["obsidian", "velours", "apex", "veldwerk", "vesper", "skyline", "frame", "monolith", "forge", "cutline", "ivoor", "etoile", "veloce", "pulseclub", "goldenhour"]);
 export type Tone = "light" | "dark";
 export const toneOf = (family: string): Tone => (DARK_FAMILIES.has(family) ? "dark" : "light");
 /** When no design of the wanted tone suits the category: calm, versatile ones of that tone. */

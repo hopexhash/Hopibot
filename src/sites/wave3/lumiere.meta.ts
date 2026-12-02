@@ -1,0 +1,40 @@
+import type { WaveMeta } from "./types";
+
+export const meta: WaveMeta = {
+  design: {
+    key: "lumiere", name: "Lumière", demo: "lumiere", original: true, industry: "Photography, weddings & events", group: "general", legacy: "service", mode: "light", radius: "sharp", art: "service",
+    description: "Image-first and quiet as a gallery wall: paper white and ink with one cyanotype blue, wide Syne over small spaced captions, a full-screen slideshow that wipes from frame to frame, an index that opens like an aperture and portfolio series in sideways strips with a lightbox.",
+    type: ["Syne", "Mulish", 600],
+    colors: ["#f2f0eb", "#e7e4dd", "#faf9f6", "#111111", "#111111", "#5c5a55", "#111111", "#1e3f94", "#111111", "#e7e4dd"],
+    features: ["Full-screen slideshow with wipe transitions", "Aperture index with chapter previews", "Portfolio series in sideways strips", "Lightbox with keys and swipe", "Expanding commission panels", "Shoot request with subject picker"],
+    upsells: ["booking", "seo", "copywriting", "gbp", "multilingual"],
+  },
+  samples: { all: ["Studio Kaderwerk", "photographer", "studio"], plain: ["Weddingplanner Juni", "wedding_planner", "studio"] },
+  photos: {
+    "couple-hills": "1532712938310-34cb3982ef74",
+    "photo-studio": "1471341971476-ae15ff5dd4ea",
+    "veil-field": "1546032996-6dfacbacbf3f",
+    "portrait-pink": "1531746020798-e6953c6e8e04",
+    "white-tower": "1496307653780-42ee777d4833",
+    "misty-hills": "1470071459604-3b5ec3a7fe05",
+    "beach-veil": "1537633552985-df8429e8048b",
+    "portrait-dark": "1506794778202-cad84cf45f1d",
+    "curved-facade": "1527576539890-dfa815648363",
+    "sunset-couple": "1460364157752-926555421a7e",
+    "portrait-blue": "1534528741775-53994a69daeb",
+    "white-panels": "1497604401993-f2e922e5cb0a",
+    "bouquet": "1525258946800-98cfd641d0de",
+    "portrait-curls": "1519699047748-de8e457a634e",
+    "balconies": "1488972685288-c3fd157d7c7a",
+    "couple-palms": "1606216794074-735e91aa2c92",
+    "portrait-studio": "1500648767791-00dcc994a43e",
+    "towers-mist": "1449157291145-7efd050a4d0e",
+    "wedding-table": "1519225421980-715cb0215aed",
+    "jacket-portrait": "1544022613-e87ca75a784a",
+  },
+  colorways: [
+    { name: "Sepia", swatch: "#7d5636", rules: [{ h: [200, 250], s: [0.3, 1], dh: -196, ds: 0.62 }] },
+    { name: "Darkroom", swatch: "#a3281e", rules: [{ h: [200, 250], s: [0.3, 1], dh: 138, ds: 0.95 }] },
+  ],
+  categories: ["photographer", "wedding_planner", "event_business"],
+};

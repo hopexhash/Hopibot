@@ -2,6 +2,7 @@ import type { TemplateKey } from "@/lib/site-spec";
 import { FONT_FAMILIES, type FontFamily } from "./fonts";
 import { isDark, type Identity } from "./identity";
 import { contrast, ensureContrast, mix } from "./color";
+import { WAVE3 } from "./wave3";
 
 /**
  * The template library. A design is a complete visual identity: its own typography,
@@ -370,7 +371,7 @@ export const DESIGNS: Design[] = [
  * stylesheet (they are used for e-mails and previews); the page itself is rendered by the
  * family of the same key in src/sites/families.
  */
-type FamilyInput = Pick<Design, "key" | "name" | "demo" | "original" | "industry" | "group" | "description" | "legacy" | "mode" | "radius" | "art" | "features" | "upsells"> & {
+export type FamilyInput = Pick<Design, "key" | "name" | "demo" | "original" | "industry" | "group" | "description" | "legacy" | "mode" | "radius" | "art" | "features" | "upsells"> & {
   type: [display: FontFamily, body: FontFamily, weight: number];
   colors: [bg: string, alt: string, surface: string, ink: string, text: string, muted: string, primary: string, accent: string, footer: string, footerInk: string];
 };
@@ -753,6 +754,8 @@ export const FAMILY_DESIGNS: Design[] = [
     upsells: ["photography", "seo", "gbp", "email", "whatsapp"],
   }),
 ];
+// The third wave of original templates (src/sites/wave3).
+FAMILY_DESIGNS.push(...WAVE3.map((m) => family(m.design)));
 DESIGNS.push(...FAMILY_DESIGNS);
 
 export const DESIGN_KEYS = DESIGNS.map((x) => x.key);

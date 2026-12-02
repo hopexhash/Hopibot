@@ -45,6 +45,26 @@ import { kinetik } from "./kinetik";
 import { vow } from "./vow";
 import { lexis } from "./lexis";
 import { snuf } from "./snuf";
+import { elan } from "./elan";
+import { noire } from "./noire";
+import { casaverde } from "./casaverde";
+import { veloce } from "./veloce";
+import { aura } from "./aura";
+import { atelier } from "./atelier";
+import { pulseclub } from "./pulseclub";
+import { haven } from "./haven";
+import { brewhaus } from "./brewhaus";
+import { lumiere } from "./lumiere";
+import { forma } from "./forma";
+import { bloom } from "./bloom";
+import { vitalis } from "./vitalis";
+import { nomad } from "./nomad";
+import { studio09 } from "./studio09";
+import { petco } from "./petco";
+import { goldenhour } from "./goldenhour";
+import { solaris } from "./solaris";
+import { legalis } from "./legalis";
+import { sweettheory } from "./sweettheory";
 
 /**
  * The template families: the demo websites of the portfolio, as templates the website
@@ -98,6 +118,26 @@ export const FAMILIES: Record<string, Family> = {
   vow,
   lexis,
   snuf,
+  elan,
+  noire,
+  casaverde,
+  veloce,
+  aura,
+  atelier,
+  pulseclub,
+  haven,
+  brewhaus,
+  lumiere,
+  forma,
+  bloom,
+  vitalis,
+  nomad,
+  studio09,
+  petco,
+  goldenhour,
+  solaris,
+  legalis,
+  sweettheory,
 };
 
 export const familyOf = (designKey: string | undefined): Family | undefined => (designKey ? FAMILIES[designKey] : undefined);

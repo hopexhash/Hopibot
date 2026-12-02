@@ -11,6 +11,7 @@ import { FAMILIES } from "../src/sites/families";
 import { renderSite } from "../src/sites/render";
 import { SAMPLE_SITES } from "../src/sites/samples";
 import PHOTOS from "./family-sample-photos.json";
+import { WAVE3 } from "../src/sites/wave3";
 
 const url = (id: string, w = 1920) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&q=75&w=${w}`;
 
@@ -63,6 +64,7 @@ export const SAMPLES: Record<string, { all: [string, string, string]; plain: [st
   lexis: { all: ["Advocatenkantoor Verbeek", "lawyer", "estate"], plain: ["Administratiekantoor De Wit", "accountant", "estate"] },
   snuf: { all: ["Lunchroom De Kwispel", "coffee_shop", "coffee-shop"], plain: ["Boekhandel Het Hoekje", "shop", "studio"] },
 };
+for (const m of WAVE3) SAMPLES[m.design.key] = m.samples;
 
 /** Sample photographs of the original templates (they have no demo of their own): borrowed from a demo of the same trade. */
 const PHOTO_SET: Record<string, string> = {
@@ -151,7 +153,8 @@ export function sampleSpec(key: string, variant: "all" | "plain", published = fa
   spec.sections = [...[...spec.sections.filter((s) => s.type !== "contact"), ...EXTRA.filter((s) => !have.has(s.type))].slice(0, 14 - contact.length), ...contact];
   if (published) spec.sections = spec.sections.filter((s) => !["testimonials", "team", "packages", "beforeafter"].includes(s.type));
   // Photographs: the ones of the family's own demo, from Unsplash.
-  const ids = Object.entries((PHOTOS as Record<string, Record<string, string>>)[PHOTO_SET[key] ?? design.demo!]);
+  const own = WAVE3.find((m) => m.design.key === key)?.photos;
+  const ids = Object.entries(own && Object.keys(own).length ? own : (PHOTOS as Record<string, Record<string, string>>)[PHOTO_SET[key] ?? design.demo!] ?? (PHOTOS as Record<string, Record<string, string>>).restaurant);
   const refs = new Set<string>([spec.hero.image, "art:about2", "art:cta", "art:side1", "art:side2"]);
   for (const s of spec.sections) {
     if (s.type === "about" || s.type === "showcase") refs.add(s.image);
