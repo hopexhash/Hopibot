@@ -34,10 +34,12 @@ for (const [v, spec] of Object.entries(specs)) writeFileSync(`${dir}/${v}.html`,
       p.on("response", (r) => r.status() >= 400 && errors.push(`http ${r.status()}: ${r.url().slice(0, 120)}`));
       await p.goto(`file://${dir}/${v}.html`, { waitUntil: "load" });
       await p.evaluate(async () => {
+        // Smooth scrolling would stop the scripted scroll early: scroll instantly here.
+        document.documentElement.style.scrollBehavior = "auto";
         await document.fonts.ready;
         // Scroll through the page so lazy images and scroll reveals run.
-        for (let y = 0; y < document.body.scrollHeight; y += 500) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); }
-        window.scrollTo(0, 0);
+        for (let y = 0; y < document.body.scrollHeight; y += 500) { window.scrollTo({ top: y, behavior: "instant" }); await new Promise((r) => setTimeout(r, 60)); }
+        window.scrollTo({ top: 0, behavior: "instant" });
         await new Promise((r) => setTimeout(r, 400));
       });
       const r = await p.evaluate(() => {
