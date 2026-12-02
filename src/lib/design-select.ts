@@ -26,7 +26,7 @@ const SIGNALS: { design: string; re: RegExp; why: string }[] = [
   { design: "coffee-shop", re: /\b(koffie|coffee|espresso|barista|lunchroom|brunch|caf[eé])\b/i, why: "coffee / lunch" },
   { design: "fine-dining", re: /\b(fine dining|michelin|chef\'?s table|gastronom|tasting menu|degustatie)\b/i, why: "fine-dining positioning" },
   { design: "barbershop", re: /\b(barber\w*|barbier\w*|herenkapper\w*|gents)\b/i, why: "barbershop" },
-  { design: "car-detailing", re: /\b(detailing|poets\w*|polijst\w*|coating|car ?wash|carwash|autowas\w*)\b/i, why: "detailing services" },
+  { design: "car-detailing", re: /\b(detailing|autopoets\w*|polijst\w*|car ?wash|carwash|autowas\w*)\b/i, why: "detailing services" },
   { design: "landscaping", re: /\b(hovenier\w*|tuin\w*|landscap\w*|garden\w*|groenvoorziening)\b/i, why: "garden / landscaping" },
   { design: "cleaning", re: /\b(schoonmaak\w*|cleaning|glazenwasser\w*|reiniging)\b/i, why: "cleaning services" },
   { design: "beauty-salon", re: /\b(beauty|schoonheid|nagel|nails|lash|wimper|skin|huid|spa)\b/i, why: "beauty treatments" },
@@ -58,8 +58,12 @@ export function selectDesign(b: { category: string; name: string; text?: string 
 export function selectIndustry(b: { category: string; name: string; text?: string | null }): DesignChoice {
   const cat = BUSINESS_CATEGORIES.find((c) => c.key === b.category);
   const fallback = getDesign(cat?.design ?? "local-service");
-  const haystack = `${b.name} ${b.text ?? ""}`.slice(0, 4000);
   const categoryIsFood = FOOD.has(fallback.key);
+  // The research text may only refine a broad category (a restaurant's cuisine, a general local
+  // service). A specific category such as cleaning is decided by its name: a cleaner whose
+  // research mentions "coating" or "poetsen" (Flemish for cleaning) stays a cleaner.
+  const broad = categoryIsFood || b.category === "local_service" || fallback.key === "local-service" || fallback.key === "studio";
+  const haystack = (broad ? `${b.name} ${b.text ?? ""}` : b.name).slice(0, 4000);
   for (const s of SIGNALS) {
     if (!s.re.test(haystack)) continue;
     // A name signal may refine within the same sector, never move a business across sectors
@@ -92,14 +96,14 @@ export const LOOKS_OF_CATEGORY: Record<string, string[]> = {
   hair_salon: ["sage", "noord", "lune", "helder", "ostara", "cutline"],
   beauty_salon: ["sage", "noord", "lune", "serene", "helder", "ostara", "flora"],
   beauty_clinic: ["sage", "serene", "puur", "noord", "velours", "helder", "lune"],
-  car_detailing: ["obsidian", "torque", "apex", "forge", "ambacht", "kade"],
-  car_repair: ["obsidian", "torque", "ambacht", "apex", "kade", "forge"],
-  car_dealer: ["obsidian", "apex", "torque", "meridiaan", "forge"],
+  car_detailing: ["obsidian", "apex", "forge", "ambacht", "kade"],
+  car_repair: ["obsidian", "ambacht", "apex", "kade", "forge"],
+  car_dealer: ["obsidian", "apex", "meridiaan", "forge"],
   construction: ["kade", "beton", "ambacht", "monolith", "atlas", "meridiaan", "aerden", "forge"],
   roofing: ["kade", "beton", "ambacht", "atlas", "monolith", "meridiaan", "forge"],
   plumber: ["ambacht", "stroom", "kade", "helder", "meridiaan"],
   electrician: ["ambacht", "stroom", "kade", "helder", "veldwerk"],
-  local_service: ["kade", "ambacht", "stroom", "helder", "beton", "meridiaan", "torque"],
+  local_service: ["kade", "ambacht", "stroom", "helder", "beton", "meridiaan"],
   cleaning: ["helder", "ambacht", "fjord", "stroom", "kade", "nimbus", "sage"],
   landscaping: ["meridiaan", "flora", "ambacht", "atlas", "kade", "sage"],
   dentist: ["helder", "puur", "fjord", "noord", "sage", "serene", "aerden"],
@@ -132,12 +136,12 @@ export const LOOKS_OF_CATEGORY: Record<string, string[]> = {
  */
 const LIGHT_EXTRA: Record<string, string[]> = {
   food: ["ostara", "brasa", "zondag", "kiosk", "lune", "maison", "shiro", "sage", "linnen", "meridiaan"],
-  car: ["torque", "kade", "ambacht", "beton", "stroom", "atlas", "helder", "meridiaan", "kinetik"],
+  car: ["kade", "ambacht", "beton", "stroom", "atlas", "helder", "meridiaan", "kinetik"],
   beauty: ["noord", "sage", "lune", "serene", "helder", "puur", "flora", "maison", "linnen"],
-  trade: ["kade", "ambacht", "stroom", "beton", "helder", "atlas", "meridiaan", "torque"],
+  trade: ["kade", "ambacht", "stroom", "beton", "helder", "atlas", "meridiaan"],
   care: ["helder", "puur", "fjord", "noord", "sage", "serene", "nimbus", "aerden"],
   pro: ["aerden", "lexis", "ledger", "nimbus", "atlas", "meridiaan", "kinetik", "linnen"],
-  sport: ["pulse", "vigor", "antipode", "kinetik", "torque", "noord", "helder"],
+  sport: ["pulse", "vigor", "antipode", "kinetik", "noord", "helder"],
   shop: ["lune", "kiosk", "zondag", "aurum", "linnen", "snuf", "flora", "sage", "maison"],
   event: ["vow", "flora", "ostara", "zondag", "voyage", "maison", "lune", "kinetik"],
 };

@@ -180,3 +180,15 @@ describe("hero arrangements declared by designs", () => {
       for (const v of f.heroVariants ?? []) expect(f.extra.includes(`[data-hero=${v}]`), `${f.key} ${v}`).toBe(true);
   });
 });
+
+describe("research text does not move a specific category", () => {
+  it("a cleaner whose research mentions poetsen or coating stays a cleaner, and no site gets Torque", async () => {
+    const { selectIndustry, looksFor, selectLook } = await import("@/lib/design-select");
+    const b = { category: "cleaning", name: "MaxiClean Sint-Niklaas", text: "Wij poetsen ramen, coating en autowassen" };
+    expect(selectIndustry(b).design.key).toBe("cleaning");
+    expect(looksFor(b)).not.toContain("torque");
+    for (const category of ["car_repair", "car_detailing", "car_dealer", "local_service", "gym", "cleaning"]) expect(selectLook({ category, name: "Test" }, []).design.key).not.toBe("torque");
+    // A restaurant may still be refined by its research (its cuisine).
+    expect(selectIndustry({ category: "restaurant", name: "De Hoek", text: "verse sushi en sashimi" }).design.key).toBe("sushi");
+  });
+});
