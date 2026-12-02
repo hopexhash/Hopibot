@@ -219,6 +219,10 @@ describe("stock photo fit", () => {
   it("leaves other industries untouched", () => {
     const list = [photo(1, "A hotel lobby"), photo(2, "Barber cutting hair")];
     expect(fitPhotos(list, "barber", "hero")).toHaveLength(2);
+    // Animals only when the search asked for them.
+    const zoo = [{ id: 7, alt: "A sea lion rests on a wooden surface" }, { id: 8, alt: "Woman wiping a wooden table" }, { id: 9, alt: "Clean bright living room" }] as never[];
+    expect(fitPhotos(zoo, "cleaning", "detail", "hand wiping wooden table").map((p) => p.id)).toEqual([8, 9]);
+    expect(fitPhotos(zoo, "service", "hero", "happy dog at the groomer").map((p) => p.id)).toEqual([7, 8, 9]);
   });
 });
 

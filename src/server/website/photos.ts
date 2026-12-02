@@ -52,9 +52,14 @@ const FOOD_MISFIT = /hotel|lobby|bedroom|office|laptop|phone|wedding|conference|
 /** Landmarks, skylines and signage make a stock photo recognisably somewhere else. */
 const PLACE_MISFIT = /church|cathedral|kerk|tower|toren|station|skyline|cityscape|aerial|landmark|monument|canal|gracht|bridge|street sign|signage|\bsign\b|billboard|flag|museum|palace|castle|windmill/i;
 
-export function fitPhotos(list: StockPhoto[], scene: ArtScene, slot: "hero" | "about" | "gallery" | "detail"): StockPhoto[] {
+/** Animals in a photo for a business that has nothing to do with animals (a sea lion for a cleaning company). */
+const ANIMAL = /\b(sea ?lions?|seals?|dogs?|pupp(y|ies)|cats?|kittens?|birds?|horses?|cows?|sheep|goats?|pigs?|deer|fox(es)?|bears?|lions?|tigers?|monkeys?|animals?|ducks?|rabbits?|squirrels?|owls?|parrots?|pets?|hamsters?|wildlife)\b/i;
+
+export function fitPhotos(list: StockPhoto[], scene: ArtScene, slot: "hero" | "about" | "gallery" | "detail", query = ""): StockPhoto[] {
   const generic = list.filter((p) => !PLACE_MISFIT.test(p.alt));
   list = generic.length >= 2 ? generic : list;
+  // Only a search for animals may return animals; otherwise they are left out (never kept as a fallback).
+  if (!ANIMAL.test(query)) list = list.filter((p) => !ANIMAL.test(p.alt));
   if (!FOOD_SCENES.has(scene)) return list;
   const ok = list.filter((p) => !FOOD_MISFIT.test(p.alt));
   const want = slot === "detail" ? new RegExp(`${FOOD_FIT.gallery.source}|${FOOD_FIT.hero.source}`, "i") : FOOD_FIT[slot];
@@ -103,10 +108,10 @@ export async function attachStockPhotos(
   const has = new Set(spec.images.filter((i) => i.license !== "generated").map((i) => i.key));
   const offset = hashString(seed);
   const [heroRaw, aboutRaw, galleryRaw, detailRaw] = await Promise.all([pool(organizationId, provider, dir.hero, "landscape"), pool(organizationId, provider, dir.about, "portrait"), pool(organizationId, provider, dir.gallery, "square"), pool(organizationId, provider, dir.detail, "landscape")]);
-  const hero = fitPhotos(heroRaw, scene, "hero");
-  const about = fitPhotos(aboutRaw, scene, "about");
-  const gallery = fitPhotos(galleryRaw, scene, "gallery");
-  const detail = fitPhotos(detailRaw, scene, "detail");
+  const hero = fitPhotos(heroRaw, scene, "hero", dir.hero);
+  const about = fitPhotos(aboutRaw, scene, "about", dir.about);
+  const gallery = fitPhotos(galleryRaw, scene, "gallery", dir.gallery);
+  const detail = fitPhotos(detailRaw, scene, "detail", dir.detail);
   const used = new Set<number | string>();
   const placed: StockPhoto[] = [];
   const pick = (list: StockPhoto[], n: number) => {
