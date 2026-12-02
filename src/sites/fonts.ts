@@ -66,6 +66,17 @@ export const FONTS = {
   Mulish: { slug: "mulish", weights: "variable", fallback: SANS },
   "Instrument Sans": { slug: "instrument-sans", weights: "variable", axis: "wdth", stretch: "75% 100%", fallback: SANS },
   "IBM Plex Sans": { slug: "ibm-plex-sans", weights: "variable", fallback: SANS },
+  // Added for the third template wave.
+  Gloock: { slug: "gloock", weights: [400], fallback: SERIF },
+  "Young Serif": { slug: "young-serif", weights: [400], fallback: SERIF },
+  "Libre Caslon Display": { slug: "libre-caslon-display", weights: [400], fallback: SERIF },
+  "Gilda Display": { slug: "gilda-display", weights: [400], fallback: SERIF },
+  "Bricolage Grotesque": { slug: "bricolage-grotesque", weights: "variable", fallback: SANS },
+  "Schibsted Grotesk": { slug: "schibsted-grotesk", weights: "variable", italic: true, fallback: SANS },
+  "Red Hat Display": { slug: "red-hat-display", weights: "variable", italic: true, fallback: SANS },
+  "Familjen Grotesk": { slug: "familjen-grotesk", weights: "variable", italic: true, fallback: SANS },
+  Fredoka: { slug: "fredoka", weights: "variable", fallback: SANS },
+  "IBM Plex Mono": { slug: "ibm-plex-mono", weights: [400, 500], fallback: 'ui-monospace, "SFMono-Regular", Menlo, monospace' },
 } satisfies Record<string, FontDef>;
 
 export type FontFamily = keyof typeof FONTS;
