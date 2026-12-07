@@ -86,21 +86,21 @@ describe("public website: SEO content", () => {
       for (const k of l.addons ?? []) expect(addonKeys.has(k), `${l.path}: add-on ${k}`).toBe(true);
       if (l.work) expect(workKeys.has(l.work), `${l.path}: demo ${l.work}`).toBe(true);
     }
-    // Every demo is labelled as a demo and points at an industry page that exists.
+    // Every entry is a demo, or a client project with its live website, and points at an industry page that exists.
     for (const w of WORK) {
-      expect(w.demo).toBe(true);
+      expect(w.demo || /^https:\/\//.test(w.url ?? ""), w.key).toBe(true);
       if (w.industry) expect(PATHS.has(`/website-laten-maken/${w.industry}`), w.key).toBe(true);
     }
   });
 
   it("shows only concept work whose files exist, and says that it is concept work", () => {
     expect(selectedProjects()).toHaveLength(6);
-    expect(PROJECTS).toHaveLength(DEMOS.length);
-    expect(DEMOS.length).toBeGreaterThanOrEqual(7);
+    expect(PROJECTS.length).toBeGreaterThanOrEqual(7);
     for (const p of PROJECTS) {
       const w = workByKey(p.key);
-      expect(w?.demo, p.key).toBe(true);
-      expect(p.concept).toBe(true);
+      // A demo is concept work; a client project is not, and links to its live website.
+      expect(w?.demo, p.key).toBe(p.concept);
+      if (!p.concept) expect(p.url && w?.url, p.key).toMatch(/^https:\/\//);
       expect(p.idea.length, p.key).toBeGreaterThan(80);
       expect(p.sections.length, p.key).toBeGreaterThanOrEqual(6);
       for (const f of ["d-1440", "d-720", "m-780", "m-390", "tall-960", "scroll-720", "mtall-390"]) expect(existsSync(`public/site/work/${p.key}-${f}.webp`), `${p.key}-${f}`).toBe(true);

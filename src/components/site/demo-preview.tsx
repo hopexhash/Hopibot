@@ -38,10 +38,13 @@ const T = {
  *    hand, on desktop and in the phone frame.
  * The pictures are real screenshots of the live demo (scripts/shoot-demos.mjs).
  */
-export function DemoPreview({ slug, name, mode, eager = false }: { slug: string; name: string; mode: "card" | "viewer"; eager?: boolean }) {
+export function DemoPreview({ slug, name, mode, eager = false, client = false }: { slug: string; name: string; mode: "card" | "viewer"; eager?: boolean; client?: boolean }) {
   const [device, setDevice] = useState<"desktop" | "phone">("desktop");
   const load = eager ? "eager" : "lazy";
-  const t = T[useLang()];
+  const base = T[useLang()];
+  // A client website is not a demo: its pictures are not called a demo design.
+  const plain = (f: (n: string) => string) => (n: string) => f(n).replace(/ \((demo-ontwerp|demo design)\)$/, "");
+  const t = client ? { ...base, cardDesktop: plain(base.cardDesktop), fullDesktop: plain(base.fullDesktop), cardPhone: plain(base.cardPhone), fullPhone: plain(base.fullPhone) } : base;
   return (
     <div className={`pv pv-${mode}`} data-device={device}>
       <div className="pv-switch mono" role="group" aria-label={t.group(name)}>

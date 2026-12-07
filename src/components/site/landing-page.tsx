@@ -17,11 +17,11 @@ import { SiteHeader } from "./site-client";
 /** Preview shown in the hero of pages that are not about one industry. */
 const VISUAL: Record<string, [browser: string, phone: string]> = {
   "/website-laten-maken": ["haven", "aura"],
-  "/website-laten-maken/zzp": ["creative-agency", "pulseclub"],
+  "/website-laten-maken/zzp": ["aura", "pulseclub"],
   "/website-laten-maken/mkb": ["vitalis", "forma"],
   "/website-onderhoud": ["veloce", "vitalis"],
   "/website-redesign": ["noire", "veloce"],
-  "/webdesign": ["creative-agency", "atelier"],
+  "/webdesign": ["atelier", "noire"],
   "/gratis-websiteontwerp": ["casaverde", "goldenhour"],
   "/website-laten-maken/belgie": ["legalis", "casaverde"],
 };

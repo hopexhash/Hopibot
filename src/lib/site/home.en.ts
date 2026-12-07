@@ -30,7 +30,7 @@ export const HOME_EN = {
   work: {
     label: "Selected work",
     title: ["Selected", "work"] as const,
-    note: "Demo websites: complete websites we designed and built for fictional businesses, to show what we deliver. They are not client projects.",
+    note: "A real client website and demo websites. The demos are complete websites we designed and built for fictional businesses, to show what we deliver: they are not client projects.",
     all: "See all work",
   },
 

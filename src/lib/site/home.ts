@@ -32,7 +32,7 @@ export const HOME = {
   work: {
     label: "Geselecteerd werk",
     title: ["Geselecteerd", "werk"] as const,
-    note: "Demo-websites: complete websites die wij ontwierpen en bouwden voor fictieve bedrijven, om te laten zien wat we leveren. Het zijn geen klantprojecten.",
+    note: "Een echte klantwebsite en demo-websites. De demo's zijn complete websites die wij ontwierpen en bouwden voor fictieve bedrijven, om te laten zien wat we leveren: het zijn geen klantprojecten.",
     all: "Bekijk al het werk",
   },
 

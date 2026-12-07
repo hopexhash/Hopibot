@@ -692,7 +692,7 @@ export const LANDINGS: Landing[] = [
         body: ["Bij ons heeft een website een vaste prijs, ontwerp en bouw inbegrepen: {starter} voor een one-page website, {business} voor een complete website en {premium} voor een op maat ontworpen website. Alle prijzen zijn inclusief {vat} btw. Webshops en webapplicaties maken we op offerte. Het volledige overzicht staat bij [prijzen](/prijzen)."],
       },
     ],
-    work: "creative-agency",
+    work: "atelier",
     addons: ["logo", "copywriting", "photography", "multilingual"],
     addonsTitle: "Aanvullend ontwerpwerk",
     faq: [

@@ -8,6 +8,7 @@ import { Words } from "@/components/site/split";
 import { industriesOf } from "@/lib/site/content";
 import { href, type Locale } from "@/lib/site/i18n";
 import type { Landing } from "@/lib/site/landing";
+import { clientByKey } from "@/lib/site/clients";
 import { inLang, PROJECTS, projectByKey, projectPathIn, type ProjectView } from "@/lib/site/projects";
 import { breadcrumbLd } from "@/lib/site/seo";
 import { seoMeta } from "@/lib/site/seo-meta";
@@ -70,6 +71,47 @@ const T = {
   },
 };
 
+/** Texts that differ for a real client website. */
+const CLIENT = {
+  nl: {
+    metaBase: (name: string, industry: string, line: string) => `${name}: website voor ${industry.toLowerCase()}, gemaakt door HOPI. ${line}`,
+    metaMore: " Bekijk het ontwerp op desktop en mobiel en open de live website.",
+    titles: (name: string, industry: string) => [`${name}: website ${industry.toLowerCase()} | HOPI`, `${name}: klantwebsite | HOPI`],
+    kind: "Klantproject",
+    live: "Bekijk de live website",
+    dutch: null,
+    projectText: (domain: string) => `Klantproject: ontworpen en gebouwd door HOPI, live op ${domain}.`,
+    note: (name: string) =>
+      `${name} is een echte klantwebsite: ontworpen en gebouwd door HOPI voor een bestaand bedrijf, en live te bekijken. De inhoud van de website, zoals diensten, contactgegevens en beoordelingen, is van de klant zelf.`,
+    contactTitle: "Zo'n website voor *jouw bedrijf*?",
+    contactText: () =>
+      "Vertel kort over je bedrijf. We maken een ontwerp met je eigen naam, diensten en foto's. Gratis en vrijblijvend: je betaalt pas als het ontwerp bevalt en je een pakket kiest.",
+  },
+  en: {
+    metaBase: (name: string, industry: string, line: string) => `${name}: a website for an ${industry.toLowerCase()}, made by HOPI. ${line}`,
+    metaMore: " See the design on desktop and mobile and open the live website.",
+    titles: (name: string, industry: string) => [`${name}: ${industry.toLowerCase()} website | HOPI`, `${name}: client website | HOPI`],
+    kind: "Client project",
+    live: "View the live website",
+    dutch: null,
+    projectText: (domain: string) => `Client project: designed and built by HOPI, live at ${domain}.`,
+    note: (name: string) =>
+      `${name} is a real client website: designed and built by HOPI for an existing business, and live to view. The content of the website, such as services, contact details and ratings, is the client's own.`,
+    contactTitle: "A website like this for *your business*?",
+    contactText: () =>
+      "Tell us briefly about your business. We will make a design with your own name, services and photos. Free and without obligation: you only pay if you like the design and choose a package.",
+  },
+};
+
+/** The texts for this project: those of a demo, or of a client website. */
+function textsFor(p: ProjectView, lang: Locale) {
+  const base = T[lang];
+  const c = clientByKey(p.key);
+  if (!c) return { ...base, projectText: base.projectText as string };
+  const o = CLIENT[lang];
+  return { ...base, ...o, projectText: o.projectText(c.domain) };
+}
+
 /** The project with this key, with its texts in the given language. */
 export function findProject(key: string, lang: Locale): ProjectView | undefined {
   const p = projectByKey(key);
@@ -77,7 +119,7 @@ export function findProject(key: string, lang: Locale): ProjectView | undefined 
 }
 
 export function workProjectMetadata(p: ProjectView, lang: Locale) {
-  const t = T[lang];
+  const t = textsFor(p, lang);
   const base = t.metaBase(p.work.name, p.industry, p.line);
   const more = t.metaMore;
   return seoMeta({
@@ -91,7 +133,7 @@ export function workProjectMetadata(p: ProjectView, lang: Locale) {
 
 export async function WorkProjectPage({ project: p, lang }: { project: ProjectView; lang: Locale }) {
   const data = await getSiteData();
-  const t = T[lang];
+  const t = textsFor(p, lang);
   const work = href("/werk", lang);
   const path = projectPathIn(p.key, lang);
   const index = PROJECTS.findIndex((x) => x.key === p.key);
@@ -144,7 +186,7 @@ export async function WorkProjectPage({ project: p, lang }: { project: ProjectVi
         </section>
 
         <section className="pj-view" style={tone} aria-label={t.preview}>
-          <DemoPreview slug={p.key} name={p.work.name} mode="viewer" eager />
+          <DemoPreview slug={p.key} name={p.work.name} mode="viewer" eager client={!p.concept} />
         </section>
 
         <section className="pj-body">

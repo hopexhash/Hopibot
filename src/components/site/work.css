@@ -648,6 +648,18 @@
 .hopi.v3 .sg-n span {
   color: var(--accent-ink);
 }
+.hopi.v3 .sg-n .sg-kind {
+  margin-left: 2px;
+  padding: 3px 9px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+.hopi.v3 .sg-n .sg-kind.is-client {
+  border-color: currentColor;
+  color: var(--accent-ink);
+}
 .hopi.v3 .sg-n i {
   width: 28px;
   height: 1px;

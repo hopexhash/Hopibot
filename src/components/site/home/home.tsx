@@ -126,13 +126,13 @@ export function Home({ data, lang = "nl" }: { data: SiteData; lang?: Locale }) {
                           src={`/site/work/${p.key}-d-1440.webp`}
                           srcSet={`/site/work/${p.key}-d-720.webp 720w, /site/work/${p.key}-d-1440.webp 1440w`}
                           sizes="(min-width: 1000px) 56vw, 84vw"
-                          alt={en ? `Demo website of ${p.work.name}, ${p.industry.toLowerCase()}` : `Demo-website van ${p.work.name}, ${p.industry.toLowerCase()}`}
+                          alt={p.concept ? (en ? `Demo website of ${p.work.name}, ${p.industry.toLowerCase()}` : `Demo-website van ${p.work.name}, ${p.industry.toLowerCase()}`) : en ? `Website of ${p.work.name}, ${p.industry.toLowerCase()}, made by HOPI` : `Website van ${p.work.name}, ${p.industry.toLowerCase()}, gemaakt door HOPI`}
                           width={1440}
                           height={900}
                           loading="lazy"
                           decoding="async"
                         />
-                        <span className="chip mono">Demo</span>
+                        <span className="chip mono">{p.concept ? "Demo" : en ? "Client" : "Klant"}</span>
                       </div>
                       <div className="wx-meta">
                         <span className="mono wx-n">{no(i)}</span>
@@ -150,7 +150,7 @@ export function Home({ data, lang = "nl" }: { data: SiteData; lang?: Locale }) {
                 <li className="wx-item wx-end">
                   <Link href={en ? "/en/work" : "/werk"} className="wx-all" data-cursor="Open" data-pt={en ? "Work" : "Werk"}>
                     <span className="mono">
-                      {no(allProjects().length - 1)} {en ? "demo websites" : "demo-websites"}
+                      {no(allProjects().length - 1)} websites
                     </span>
                     <ArrowUpRight aria-hidden="true" />
                     <span className="wx-all-t">{HOME.work.all}</span>
